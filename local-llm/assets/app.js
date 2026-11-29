@@ -257,7 +257,7 @@
     const rules = document.getElementById('gate-rules');
     g.rules.forEach((r) => rules.append(el('li', null, [el('strong', { text: r.label + '。' }), r.text])));
     const t = document.getElementById('gate-table');
-    const cols = ['模型', '放得下', 'DeepSWE v1.1 自報', 'DeepSWE（Mercor 重跑）', 'Terminal-Bench 4.1（tbench.ai）', 'Vals Terminal-Bench 4.0', 'Vals Index', '結果'];
+    const cols = ['模型', '放得下', 'DeepSWE v1.1 自報', 'DeepSWE（Mercor 重跑）', 'Terminal-Bench 4.1（tbench.ai）', 'Vals Terminal-Bench 4.0', 'Artificial Analysis（FC2／TB4.1／CA v2.1）', 'Vals Index', '結果'];
     t.append(el('thead', null, el('tr', null, cols.map((h) => el('th', { scope: 'col', text: h })))));
     const tb = el('tbody');
     g.rows.forEach((r) => {
@@ -269,6 +269,7 @@
         el('td', { class: 'num', text: r.mercor }),
         el('td', { class: 'num', text: r.tb41 }),
         gateCell(r.vals, r.vals.v),
+        el('td', { class: 'num', text: r.aa || '—' }),
         el('td', { class: 'num', text: r.valsIndex }),
         el('td', null, [el('span', { class: 'verdict', 'data-v': v, text: label }), r.why ? el('div', { class: 'note', text: r.why }) : null]),
       ]));
