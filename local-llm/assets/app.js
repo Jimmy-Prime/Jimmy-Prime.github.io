@@ -210,7 +210,7 @@
   }
 
   function macText(m) {
-    const map = { yes: '✓', no: '✕', main: '△ 只有 main 分支', rc: '△ 只有 rc 版', bug: '△ prompt cache 有 bug', ggufbug: '△ prompt cache 有 bug，高精度 GGUF 讀錯', pr: '△ PR 中', cpu: '△ 主線支援，NVFP4 experts 在 Metal 上退回 CPU', nvfp4new: '△ 主線支援，Metal 的 NVFP4 kernel 11/23 才進來，沒人驗證' };
+    const map = { yes: '✓', no: '✕', main: '△ 只有 main 分支', dev: '△ 0.8.5.dev1 開發版支援', rc: '△ 只有 rc 版', bug: '△ prompt cache 有 bug', ggufbug: '△ prompt cache 有 bug，高精度 GGUF 讀錯', pr: '△ PR 中', cpu: '△ 主線支援，NVFP4 experts 在 Metal 上退回 CPU', nvfp4new: '△ 主線支援，Metal 的 NVFP4 kernel 11/23 才進來，沒人驗證' };
     return 'oMLX ' + map[m.mac.omlx] + '　llama.cpp ' + map[m.mac.llamacpp] + '　mlx-lm ' + map[m.mac.mlxlm];
   }
 
