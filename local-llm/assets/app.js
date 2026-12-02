@@ -502,25 +502,49 @@
     });
   }
 
-  // ---------- 目錄與主題 ----------
+  // ---------- 駕駛艙動態摘要（同步 data.js） ----------
 
-  function initToc() {
-    const links = Array.from(document.querySelectorAll('.toc a'));
-    const byId = new Map(links.map((a) => [a.getAttribute('href').slice(1), a]));
-    if (!('IntersectionObserver' in window)) return;
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((e) => {
-        if (!e.isIntersecting) return;
-        links.forEach((a) => a.removeAttribute('aria-current'));
-        const a = byId.get(e.target.id);
-        if (a) a.setAttribute('aria-current', 'true');
-      });
-    }, { rootMargin: '-20% 0px -70% 0px' });
-    byId.forEach((_, id) => { const s = document.getElementById(id); if (s) io.observe(s); });
+  function shortLicense(lic) {
+    if (!lic) return '';
+    if (lic.includes('非商用')) return '社群授權（預設非商用）';
+    return lic.split(/[：:（(]/)[0].trim();
   }
+
+  function renderCockpitMetrics() {
+    const modelsBox = document.getElementById('cockpit-mac-models');
+    if (modelsBox) {
+      modelsBox.replaceChildren();
+      P.models.forEach((m, idx) => {
+        const { q, b } = recBudget(m);
+        const rank = idx === 0 ? '#1 主力' : idx === 1 ? '#2 第二候選' : '#3 第三候選';
+        modelsBox.append(el('div', { class: 'mini-model' + (m.id === P.primary ? ' is-primary' : '') }, [
+          el('div', { class: 'mm-rank', text: rank + ' · ' + shortLicense(m.license) }),
+          el('div', { class: 'mm-name', text: m.short }),
+          el('div', { class: 'mm-stat', text: fmtGiB(b.total) + ' GiB · ' + range(q.decode.lo, q.decode.hi) + ' tok/s' }),
+        ]));
+      });
+    }
+
+    const m = model(P.primary);
+    const { q, b } = recBudget(m);
+    const wired = P.hardware.wiredRaisedGiB;
+    const left = Math.max(0, wired - b.total);
+
+    const setTxt = (id, txt) => { const n = document.getElementById(id); if (n) n.textContent = txt; };
+    setTxt('kpi-mac-ram', fmtGiB(b.total) + ' GiB');
+    setTxt('kpi-mac-left', '餘裕 ' + fmtGiB(left) + ' GiB');
+    setTxt('kpi-mac-ssd', b.ssdGiB > 0 ? fmtGiB(b.ssdGiB) + ' GiB' : '0 GiB');
+    setTxt('kpi-mac-prefill', range(q.prefill.lo, q.prefill.hi));
+    setTxt('kpi-mac-decode', range(q.decode.lo, q.decode.hi));
+    const ttftLo = BENCH_CTX / q.prefill.hi, ttftHi = BENCH_CTX / q.prefill.lo;
+    setTxt('kpi-mac-ttft', duration(ttftLo, ttftHi));
+  }
+
+  // ---------- 主題 ----------
 
   function initTheme() {
     const btn = document.querySelector('.theme-toggle');
+    if (!btn) return;
     btn.addEventListener('click', () => {
       const root = document.documentElement;
       const cur = root.getAttribute('data-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
@@ -541,8 +565,9 @@
   renderSpeed();
   initPlanner();
   renderSources();
-  initToc();
+  renderCockpitMetrics();
   initTheme();
+  window.__fitMaps = fitLabels;
   requestAnimationFrame(() => fitLabels());
   let t;
   window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => fitLabels(), 120); });
