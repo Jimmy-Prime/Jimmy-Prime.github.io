@@ -20,7 +20,7 @@
   <div class="topbar">
     <p class="brand">
       <span class="brand-title">本機 LLM 規劃</span>
-      <span class="brand-meta">UPDATED 2026-12-02 · 4 RIGS</span>
+      <span class="brand-meta">UPDATED 2026-12-04 · 4 RIGS</span>
     </p>
     <div class="topbar-actions">
       <button type="button" class="tool-btn" id="search-open-btn" aria-label="搜尋全部章節">
@@ -72,7 +72,7 @@
       <div class="mission-title-wrap">
         <div class="mission-kicker">
           <span class="pill accent">4 台硬體分工矩陣</span>
-          <span>2026-12-02 狀態</span>
+          <span>2026-12-04 狀態</span>
         </div>
         <h1>本機 LLM 機隊總覽</h1>
         <p class="mission-one-liner">
@@ -97,7 +97,7 @@
           <div class="kpi"><span class="kpi-label">台灣售價</span><span class="kpi-val">NT$805,400</span></div>
         </div>
         <div class="bc-foot">
-          <div class="bc-tags"><span class="bc-tag">oMLX 0.8.4+</span><span class="bc-tag">CED + DSpark</span><span class="bc-tag">3 候選過關</span></div>
+          <div class="bc-tags"><span class="bc-tag">oMLX 0.8.5</span><span class="bc-tag">CED + DSpark</span><span class="bc-tag">3 候選過關</span></div>
           <span>進入駕駛艙 →</span>
         </div>
       </button>
@@ -130,14 +130,14 @@
           </div>
           <span class="pill good">日常輕量主力</span>
         </div>
-        <p class="bc-summary">瓶頸在算力而非記憶體。棄用 27B dense（30K 首字需 9–10 分鐘），日常用 Qwen3.6-35B-A3B（3B active，首字 ~75 秒）；M5 Ultra 到貨後改當純 client。</p>
+        <p class="bc-summary">瓶頸在算力而非記憶體。12/04 日常主力升級為 <strong>Qwen4-35B-A3B</strong>（oQ3e-mtp 開 SSD N-gram Offload，RAM 僅 18.1 GB，DeepSWE 61.8 / AA TB4.1 21.2）；M5 Ultra 到貨後改當純 client。</p>
         <div class="rig-specs">
-          <div class="kpi"><span class="kpi-label">日常主力</span><span class="kpi-val">Qwen3.6 35B-A3B</span></div>
-          <div class="kpi"><span class="kpi-label">Decode / 30K首字</span><span class="kpi-val">30–55 <small>/ ~75s</small></span></div>
-          <div class="kpi"><span class="kpi-label">聰明備選</span><span class="kpi-val">Inkling 2 Mini</span></div>
+          <div class="kpi"><span class="kpi-label">日常主力</span><span class="kpi-val">Qwen4 35B-A3B</span></div>
+          <div class="kpi"><span class="kpi-label">DeepSWE / TB4.1</span><span class="kpi-val">61.8 <small>/ 21.2 (AA)</small></span></div>
+          <div class="kpi"><span class="kpi-label">穩定備援</span><span class="kpi-val">Qwen3.6 35B</span></div>
         </div>
         <div class="bc-foot">
-          <div class="bc-tags"><span class="bc-tag">oMLX 0.8.4</span><span class="bc-tag">FP16 Activations</span><span class="bc-tag">64K ctx</span></div>
+          <div class="bc-tags"><span class="bc-tag">oMLX 0.8.5</span><span class="bc-tag">SSD N-gram</span><span class="bc-tag">64K ctx</span></div>
           <span>進入駕駛艙 →</span>
         </div>
       </button>
@@ -150,14 +150,14 @@
           </div>
           <span class="pill good">過渡 / RAG 前處理</span>
         </div>
-        <p class="bc-summary">8GB 顯存＋16GB DDR4。到貨前用 llama.cpp 跑 Qwen3.6-35B-A3B 3-bit 頂著用；M5 Ultra 到貨後轉職專跑批次 OCR、文件解析與大量 embedding。</p>
+        <p class="bc-summary">8GB 顯存＋16GB DDR4。到貨前用 llama.cpp b12973+ 並排實測 Qwen4-35B-A3B UD-IQ2_S（Engram 放 SSD）與 Qwen3.6 3-bit；M5 Ultra 到貨後轉職專跑批次 OCR、文件解析與大量 embedding。</p>
         <div class="rig-specs">
-          <div class="kpi"><span class="kpi-label">到貨前主力</span><span class="kpi-val">35B-A3B IQ3</span></div>
-          <div class="kpi"><span class="kpi-label">Decode / Prefill</span><span class="kpi-val">20–26 <small>/ 350–1K</small></span></div>
+          <div class="kpi"><span class="kpi-label">到貨前候選</span><span class="kpi-val">Qwen4 IQ2_S</span></div>
+          <div class="kpi"><span class="kpi-label">對照備案</span><span class="kpi-val">Qwen3.6 IQ3</span></div>
           <div class="kpi"><span class="kpi-label">到貨後任務</span><span class="kpi-val">OCR + Embed</span></div>
         </div>
         <div class="bc-foot">
-          <div class="bc-tags"><span class="bc-tag">llama.cpp CUDA</span><span class="bc-tag">模板須修補</span><span class="bc-tag">批次管線</span></div>
+          <div class="bc-tags"><span class="bc-tag">llama.cpp b12973+</span><span class="bc-tag">Engram SSD</span><span class="bc-tag">批次管線</span></div>
           <span>進入駕駛艙 →</span>
         </div>
       </button>
@@ -175,7 +175,7 @@
         </div>
         <div class="route-box">
           <h3>高隱私／離線隨身開發</h3>
-          <p><strong>M1 Pro 32GB</strong> 跑 Qwen3.6-35B-A3B 64K；短文本 diff review 可偶爾喚起 27B。</p>
+          <p><strong>M1 Pro 32GB</strong> 跑 Qwen4-35B-A3B oQ3e-mtp（oMLX 0.8.5 開 SSD N-gram Offload，64K）；Qwen3.6 留作備援。</p>
         </div>
         <div class="route-box">
           <h3>大量文件 OCR 與切塊</h3>
@@ -197,28 +197,28 @@
       <div class="mission-title-wrap">
         <div class="mission-kicker">
           <span class="pill accent">主力定案</span>
-          <span>更新 2026-12-02</span>
+          <span>更新 2026-12-04</span>
           <span>NT$805,400（2TB SSD）</span>
           <span>預計 2027/01 到貨</span>
         </div>
         <h1>M5 Ultra 512GB 駕駛艙</h1>
         <p class="mission-one-liner">
-          主力 <strong>DeepSeek V4.1 Flash 1017</strong> 原精度不重壓（Engram 放 SSD），搭 <strong>oMLX 0.8.4+ / CED / DSpark</strong>；原生 1M context 仍保有充裕 prompt cache。點任一卡片於右側滑出詳解。
+          主力 <strong>DeepSeek V4.1 Flash 1017</strong> 原精度不重壓（Engram 放 SSD），搭 <strong>oMLX 0.8.5 / CED / DSpark</strong>；原生 1M context 仍保有充裕 prompt cache。點任一卡片於右側滑出詳解。
         </p>
       </div>
       <div class="mission-quick">
         <button type="button" class="chip-btn primary" data-open-sections="memory" data-group-title="記憶體配置與試算器">試算器 ↗</button>
-        <button type="button" class="chip-btn" data-open-sections="changelog" data-group-title="更新紀錄">更新紀錄 (13)</button>
+        <button type="button" class="chip-btn" data-open-sections="changelog" data-group-title="更新紀錄">更新紀錄 (14)</button>
         <button type="button" class="chip-btn" data-open-sections="sources" data-group-title="參考來源">來源清單</button>
       </div>
     </header>
 
     <details class="brief-disclosure">
-      <summary>展開完整背景導讀與 12/02 摘要註記（含社群實測提醒）</summary>
+      <summary>展開完整背景導讀與 12/04 摘要註記（含社群實測提醒）</summary>
       <div class="brief-body">
-        <p class="hero-meta">資料整理於 2026 年 10 月 20 日，<time datetime="2026-12-02">12 月 2 日</time>更新。M5 Ultra 512GB 10 月 29 日才在台灣開放選配，訂單標 10–12 週，大約 2027 年 1 月到貨；台灣售價 NT$805,400（2TB SSD）。同樣預算的兩台 256GB 串聯見<a href="#duo">兩台 M5 Ultra 256GB 分頁</a>，公司的 M1 Pro 32GB 筆電能跑哪些小模型見 <a href="#m1p">M1 Pro 32GB 分頁</a>，手上那台 RTX 3060 Ti 小機殼能做什麼見<a href="#sff">3060 Ti 小機殼分頁</a>。同預算自組 PC 的分頁 11/26 移除</p>
+        <p class="hero-meta">資料整理於 2026 年 10 月 20 日，<time datetime="2026-12-04">12 月 4 日</time>更新。M5 Ultra 512GB 10 月 29 日才在台灣開放選配，訂單標 10–12 週，大約 2027 年 1 月到貨；台灣售價 NT$805,400（2TB SSD）。同樣預算的兩台 256GB 串聯見<a href="#duo">兩台 M5 Ultra 256GB 分頁</a>，公司的 M1 Pro 32GB 筆電能跑哪些小模型見 <a href="#m1p">M1 Pro 32GB 分頁</a>，手上那台 RTX 3060 Ti 小機殼能做什麼見<a href="#sff">3060 Ti 小機殼分頁</a>。同預算自組 PC 的分頁 11/26 移除</p>
         <p class="lead">
-      Coding agent 和長文件分析最吃 prefill 跟 prompt cache。主力先用 <strong>DeepSeek V4.1 Flash 1017</strong>：experts 和 Engram 查表都維持官方精度不重新量化，Engram 放 SSD，用 oMLX 0.8.0 以上跑 DSpark，CED prefill 0.8.0 起預設開啟。這樣開到原生 1M context，RAM 內的模型也只佔約 290 GiB，還能留 64 GiB 給 prompt cache。512GB 的社群上傳（跟這頁的配置相同：CED 開、A8 關）32K–195K 仍分成兩群（快群 3,525–4,060、慢群 3,009–3,335，12/01 的 0.8.5.dev1 195K 上傳亦見 2,531–2,865），原因不明，prefill 暫維持 3,000–4,050 tok/s。11/26 起主力候選先過一道 <a href="#gate">benchmark 門檻</a>（放得下 ≥4-bit、DeepSWE 自報 ≥ 70、第三方不低於領先者一半）：12/02 起過關候選為 <strong>DeepSeek V4.1 Flash 1017</strong>（主力）、<strong>MiniMax M3.1 Flash</strong>（第二候選），以及剛取得 oMLX 0.8.5.dev1 原生支援與 Artificial Analysis 獨立分數的 <strong>ERNIE 5.5 Flash Preview</strong>（第三候選／Preview，165.9 GB、Apache-2.0）。12/01 新發布的 <strong>Amazon Ergo</strong>（1.1T／55B active）分數極強，但官方 MXFP4 達 626 GB（583 GiB）放不進 512GB 且本機頻寬上限過慢，不列入本機規劃。
+      Coding agent 和長文件分析最吃 prefill 跟 prompt cache。主力先用 <strong>DeepSeek V4.1 Flash 1017</strong>：experts 和 Engram 查表都維持官方精度不重新量化，Engram 放 SSD，用 oMLX 0.8.5 正式版跑 DSpark，CED prefill 0.8.0 起預設開啟。這樣開到原生 1M context，RAM 內的模型也只佔約 290 GiB，還能留 64 GiB 給 prompt cache。512GB 的社群上傳（跟這頁的配置相同：CED 開、A8 關）32K–195K 仍分成兩群（快群 3,525–4,060、慢群 3,009–3,335，12/01 的 0.8.5.dev1 195K 上傳亦見 2,531–2,865），原因不明，prefill 暫維持 3,000–4,050 tok/s。11/26 起主力候選先過一道 <a href="#gate">benchmark 門檻</a>（放得下 ≥4-bit、DeepSWE 自報 ≥ 70、第三方不低於領先者一半）：過關候選為 <strong>DeepSeek V4.1 Flash 1017</strong>（主力）、<strong>MiniMax M3.1 Flash</strong>（第二候選），以及 12/04 已隨 oMLX 0.8.5 進入正式版支援的 <strong>ERNIE 5.5 Flash Preview</strong>（第三候選／Preview，165.9 GB、Apache-2.0）。12/04 新釋出的 <strong>Qwen4-35B-A3B</strong>（DeepSWE 61.8、AA TB4.1 21.2）未達 512GB 主力門檻，但以 10,640–11,071 tok/s prefill 取代 Flash-Next 成為最強高速輔助／視覺影片模型（並在 <a href="#m1p">M1 Pro 32GB</a> 升為新日常主力）；12/01 的 <strong>Amazon Ergo</strong>（1.1T／55B active）放不進 512GB 且本機頻寬上限過慢，不列入本機規劃。
     </p>
         <p class="note">M5 Ultra 512GB 的公開數字都是社群自行回報：oMLX benchmark 11/9 起每天都有（11/12 起 leaderboard 會標出 CED、A8、MTP，detail 頁有完整設定）、TensorFold、一份 GLM 的 1M 測試，沒有媒體評測，見<a href="#speed">速度</a>的「其他實測」。頁面上標成「推估」的數字都要等到貨後驗證，標成「實測」的多半來自 256GB 版本（頻寬一樣是 1.2 TB/s）。Apple 子公司 Claris 11/10 曝光的 Harbor（Mac 本機推論 server，Thunderbolt 5 自動組叢集）還在 private preview，見<a href="#hybrid">混合部署</a>。各次更新見<a href="#changelog">更新紀錄</a>。</p>
       </div>
@@ -246,8 +246,8 @@
         </button>
         <button type="button" class="dec-tile" data-open-sections="servers,spec,fireworks,deepinfer" data-focus-section="servers" data-group-title="Server 與加速架構">
           <span class="dec-k">Server <span class="arr">↗</span></span>
-          <span class="dec-v">oMLX 0.8.4+（備案 ds4）</span>
-          <span class="dec-s">0.8.5.dev1 含 ERNIE 5.5 與 #5693</span>
+          <span class="dec-v">oMLX 0.8.5（備案 ds4）</span>
+          <span class="dec-s">正式版含 ERNIE 5.5、Qwen4 與 #5693</span>
         </button>
         <button type="button" class="dec-tile" data-open-sections="servers,spec,fireworks,deepinfer" data-focus-section="spec" data-group-title="Server 與加速架構">
           <span class="dec-k">加速堆疊 <span class="arr">↗</span></span>
@@ -257,12 +257,12 @@
         <button type="button" class="dec-tile" data-open-sections="models,gate" data-focus-section="gate" data-group-title="主力候選與 Benchmark 門檻">
           <span class="dec-k">第二／三候選 <span class="arr">↗</span></span>
           <span class="dec-v">MiniMax M3.1 &amp; ERNIE 5.5</span>
-          <span class="dec-s">12/02 ERNIE 過關；GLM-5.3 當備援</span>
+          <span class="dec-s">GLM-5.3 備援；Qwen4 35B 高速輔助</span>
         </button>
         <button type="button" class="dec-tile" data-open-sections="risks" data-group-title="風險與待確認">
           <span class="dec-k">還在等驗證 <span class="arr">↗</span></span>
           <span class="dec-v">256K+ Prefill &amp; #30944</span>
-          <span class="dec-s">快慢兩群原因、0.8.5 正式版、MiniMax 實測</span>
+          <span class="dec-s">快慢兩群原因、ERNIE 正式版、MiniMax 實測</span>
         </button>
       </div>
     </div>
@@ -334,7 +334,7 @@
         </div>
         <p class="bc-summary">整併 Server 評比、Speculative Decoding（DSpark / TensorFold / dflash2）、Fireworks 1,500 tok/s 拆解與 DeepInfer CED 原理，在抽屜頂部一鍵切換。</p>
         <div class="pipe-flow" aria-label="主力推論管線">
-          <span class="pipe-node">oMLX 0.8.4+<small>主力 Server</small></span>
+          <span class="pipe-node">oMLX 0.8.5<small>主力 Server</small></span>
           <span class="pipe-arrow">→</span>
           <span class="pipe-node">CED Prefill<small>後 20 層稀疏</small></span>
           <span class="pipe-arrow">→</span>
@@ -487,7 +487,8 @@
       <div>
         <h3>GLM 和 Qwen 還能做什麼</h3>
         <p><strong>GLM-5.3-Flash</strong> 是最可惜的一個。三個來源的 DeepSWE 都落在 63–64（AA FrontierCode 2.0 亦為 17.2，Vals Vibe Code 19.4），SWE 類分數落後 DeepSeek；但 Terminal-Bench 與實戰 agent 榜皆與 DeepSeek 同級甚至小勝（tbench.ai Claude Code 37.0 對 38.5、Vals TB4.0 37.4 對 31.8、AA TB4.1 32.8 對 32.3、AA Coding Agent Index v2.1 Claude Code 38.9 勝過 DeepSeek 36.8），工具鏈也最齊（oMLX、llama.cpp、mlx-vlm、ds4 都能跑），8-bit（343 GB）加 1M context 放得下。DeepSeek 和 MiniMax 的 runtime 都出問題時，它是第一個備援。512GB 的社群上傳：官方 FP8／社群 oQ8e prefill 1,950–2,090、decode 40–55 <span class="conf" data-c="r">社群回報</span>。</p>
-        <p><strong>Qwen3.8-Flash-Next</strong> 在這頁的角色本來就是「最快讀完大量文件」，不是寫程式。DeepSWE 58.7（Tencent 重跑 65.1）未達 70；11/29 補回 Artificial Analysis 獨立分數：FrontierCode-AA 2.0 達 27.1（放得進 512GB 的模型裡僅次於 DeepSeek）、AA TB4.1 24.2（接近 MiniMax 25.8）。8-bit oQ8e-mtp（195 GB）128K prefill 4,855–4,914，仍是最快的 <span class="conf" data-c="r">社群回報</span>；原生 context 只有 262K，授權是 qwen-community-1.0。只要快速讀過大量文件、不改程式時再拿出來。</p>
+        <p><strong>Qwen4-35B-A3B（2026-12-04）</strong> 是 Qwen4 首款開源模型（Apache-2.0，35B／3B active + 20.5B Layer-2 PLE n-gram 查表 + 2B MTP，原生 1M context 與原生文字／圖片／影片輸入，BF16 113.7 GB／FP8 60.2 GB，1M BF16 KV 僅 20.6 GiB）<span class="conf" data-c="c">已確認</span>。DeepSWE <strong>61.8</strong> 未達 512GB 主力 70 門檻，但以小一個量級的尺寸在 DeepSWE（61.8 vs 58.7）、NL2Repo（51.7 vs 48.1）與 AutomationBench（57.9 vs 55.9）全面超越 180B 的 Qwen3.8-Flash-Next；Artificial Analysis 獨立跑分 Index <strong>24.7</strong>（xhigh）、AA TB4.1 <strong>21.2</strong>、FC2 <strong>16.1</strong>。oMLX 0.8.5（#5921）首日支援，M5 Ultra 256GB 官方實測 4K–64K prefill 高達 <strong>10,640–11,071 tok/s</strong>（64K 首字僅 6.15 秒）、decode <strong>277.6 tok/s</strong>（no-think）／<strong>247.4 tok/s</strong>（thinking，MTP 開）、8 併發 <strong>658.2 tok/s</strong> <span class="conf" data-c="r">社群回報</span>；<code>oQ6e-mtp</code> 完整放 RAM 僅佔 48.7 GB（4K 實測 10,090 / 189.0 tok/s）。在 512GB 上已取代 Flash-Next 成為<strong>極速讀檔、多模態視覺／長影片理解與高速背景 subagent</strong>首選（在 <a href="#m1p">M1 Pro 32GB</a> 更直接升格日常主力）。研究筆記在 <code>research_notes/2026-12-04 Qwen4-35B-A3B 與 oMLX 0.8.5 更新/qwen4_35b_a3b.md</code>。</p>
+        <p><strong>Qwen3.8-Flash-Next</strong> 在這頁的角色原本是「最快讀完大量文件」。DeepSWE 58.7（Tencent 重跑 65.1）未達 70；11/29 補回 Artificial Analysis 獨立分數：FrontierCode-AA 2.0 達 27.1（放得進 512GB 的模型裡僅次於 DeepSeek）、AA TB4.1 24.2（接近 MiniMax 25.8）、GPQA 91.7。8-bit oQ8e-mtp（195 GB）128K prefill 4,855–4,914 <span class="conf" data-c="r">社群回報</span>，原生 context 只有 262K、授權是 qwen-community-1.0。12/04 起純論極速讀檔已被更小且快兩倍以上的 Qwen4-35B-A3B 取代，僅在特別需要較高 FC2／知識密度時保留。</p>
         <p>兩個的量化和速度明細在 11/26 以前的版本裡（GitHub Pages repo 的歷史）。</p>
       </div>
     </div>
@@ -627,7 +628,9 @@
       <table class="measured">
         <thead><tr><th scope="col">機器</th><th scope="col">模型與量化</th><th scope="col">Engine</th><th scope="col">Prefill tok/s</th><th scope="col">Decode tok/s</th><th scope="col">來源</th></tr></thead>
         <tbody>
-          <tr><td>M5 Ultra 256GB</td><td>ERNIE 5.5 Flash Preview 官方 FP4（165.9 GB），MTP 開，temperature 1.0</td><td>oMLX 0.8.5.dev1（#5720）</td><td class="num">4K 2,201、16K 2,370、32K 2,312、64K 2,172、128K 1,951</td><td class="num">4K 76.1、16K 80.5、32K 79.3、64K 70.1、128K 60.3；128K 峰值 167.9 GiB</td><td>oMLX PR #5720（11/28）；12/01 omlx.ai 4K–16K 2,383–2,495</td></tr>
+          <tr><td>M5 Ultra 256GB</td><td>Qwen4-35B-A3B（oMLX 0.8.5 官方發版基準，MTP 開）</td><td>oMLX 0.8.5（#5921）</td><td class="num">4K 10,913（0.37s）、16K 11,071（1.48s）、32K 10,809（3.03s）、64K 10,640（6.15s）</td><td class="num">單請求 no-think 277.6／thinking 247.4（長文 189–224）；MTP 關 2/4/8 併發 330.7／480.7／658.2</td><td>oMLX 0.8.5 release notes（12/04）</td></tr>
+          <tr><td>M5 Ultra 256GB</td><td>Qwen4-35B-A3B oQ6e-mtp（48.7 GB 全放 RAM，峰值 47.0 GB）</td><td>oMLX 0.8.5</td><td class="num">1K 5,927、4K 10,090（TTFT 406 ms）</td><td class="num">1K 239.4、4K 189.0（4 併發 386.0）</td><td>omlx.ai 社群上傳（12/04，<code>a0gf2is3</code>／<code>999qf63o</code>）</td></tr>
+          <tr><td>M5 Ultra 256GB</td><td>ERNIE 5.5 Flash Preview 官方 FP4（165.9 GB），MTP 開，temperature 1.0</td><td>oMLX 0.8.5（#5720）</td><td class="num">4K 2,201、16K 2,370、32K 2,312、64K 2,172、128K 1,951</td><td class="num">4K 76.1、16K 80.5、32K 79.3、64K 70.1、128K 60.3；128K 峰值 167.9 GiB</td><td>oMLX PR #5720（11/28，12/04 進 0.8.5 正式版）；12/01 omlx.ai 4K–16K 2,383–2,495</td></tr>
           <tr><td>M5 Ultra 512GB</td><td>DeepSeek V4.1 Flash oQ4e-mtp，CED 開、A8 關、MTP 開（2 筆，macOS 27.2.1）</td><td>oMLX 0.8.5.dev1</td><td class="num">195K：2,531–2,865</td><td class="num">開 MTP：87.3–89.3；峰值 291.5–291.7 GB</td><td>omlx.ai 社群上傳，未驗證（12/01，<code>ohp98m79</code>／<code>k5hin0tq</code>）</td></tr>
           <tr><td>M5 Ultra 512GB</td><td>DeepSeek V4.1 Flash oQ4e-ngram-mtp／oQ4e-mtp，CED 開、A8 關、MTP 開，Engram 在 SSD 或 RAM（7 個 session）</td><td>oMLX 0.8.0–0.8.3 正式版</td><td class="num">32K–195K：快的一群 3,680–4,060、慢的一群 3,150–3,335</td><td class="num">開 MTP、32K–195K：57–94；峰值 294–297 GB（SSD）、409–411 GB（RAM）</td><td>omlx.ai 社群上傳，未驗證（11/21–11/25）</td></tr>
           <tr><td>M5 Ultra 512GB</td><td>DeepSeek V4.1 Flash 官方 FP8，不開 draft，context 131072</td><td>TensorFold main（11/24），Metal 4</td><td class="num">32K：1,505–1,512</td><td class="num">4K 50.4、32K 48.3</td><td>TensorFold #3547，社群回報（11/24）</td></tr>
@@ -671,9 +674,9 @@
           <tr><th scope="col">Server</th><th scope="col">DeepSeek</th><th scope="col">MiniMax M3.1</th><th scope="col">ERNIE 5.5</th><th scope="col">SSD prompt cache</th><th scope="col">Anthropic API</th><th scope="col">Speculative</th><th scope="col">判斷</th></tr>
         </thead>
         <tbody>
-          <tr class="pick"><th scope="row">oMLX<small>0.8.4 正式／0.8.5.dev1，Apache-2.0</small></th><td class="y">✓</td><td class="y">✓ 0.7.3 起；0.8.0 含 M5 prefill 加速（#5084、#5157）</td><td class="p">△ 0.8.5.dev1 起原生支援（#5720）</td><td class="y">✓ RAM＋SSD 分層，重開機還在</td><td class="y">✓</td><td>MTP、DSpark、DFlash</td><td><strong>主力。</strong>三個主力候選都能跑（GLM、Qwen、Inkling 2 也都支援）、原生稀疏 kernel、明確用 Neural Accelerator。最新正式版是 0.8.4（11/26），最新開發版是 0.8.5.dev1（11/28）：收進 ERNIE 5.5 Flash Preview（#5720，直接讀官方 FP4／FP8＋DSpark）、macOS 預設開 residency refresh 修好閒置重 wire watchdog panic（#5693）、DeepSeek 省 1.29 GiB 記憶體（#5695）、GLM 稀疏 prefill guard 修正（#5717）與 Inkling 2 並發加速（#5680）。0.8.4 已含 MLX 0.32.5（#5652，含 RDMA 斷線修正 #4767）、DeepSeek 多請求並發 decode 快 10–24%（#5651、#5549）、MTP 預讀整批 Engram（#5464）、叢集並發 prefill（#5668）與 300s 逾時修正（#5643）、MiniMax 工具參數修正（#5639）。0.8.3 起 DeepSeek Lightning MTP 預設深度 5（#5527）、支援 Claude Code WebSearch（#5342）。0.8.0 起 CED 預設開、A8 預設關。缺 kernel 時會靜默退回慢路徑，要看 log；從原始碼裝升級後要重跑 <code>make install</code> 重建 MLX 0.32.5 原生 kernel</td></tr>
+          <tr class="pick"><th scope="row">oMLX<small>0.8.5 正式版（12/04），Apache-2.0</small></th><td class="y">✓</td><td class="y">✓ 0.7.3 起；0.8.0 含 M5 prefill 加速（#5084、#5157）</td><td class="y">✓ 0.8.5 正式版原生支援（#5720）</td><td class="y">✓ RAM＋SSD 分層，重開機還在</td><td class="y">✓</td><td>MTP、DSpark、DFlash</td><td><strong>主力。</strong>三個主力候選都能在正式版原生跑（GLM、Qwen4 #5921、Qwen3.8、Inkling 2 也都支援）、原生稀疏 kernel、明確用 Neural Accelerator。最新正式版是 <strong>0.8.5（12/04）</strong>：收進 Qwen4 MoE（#5921，含 PLE SSD offload、MTP 與圖片輸入）、ERNIE 5.5 Flash Preview（#5720，直接讀官方 FP4／FP8＋DSpark）、實驗性 Transformers PyTorch 引擎（#5844）、macOS 預設開 residency refresh 修好閒置重 wire watchdog panic（#5693）、DeepSeek 省 1.29 GiB 記憶體（#5695）並讓重寫檔 MTP 快 +46%／16 併發 +24%（#5766/#5779）、GLM 4 併發 +26%、Inkling 2 affine8 KV（#5755）與 DFlash2（#5808）。0.8.4 已含 MLX 0.32.5（#5652，含 RDMA 斷線修正 #4767）、DeepSeek 多請求並發加速（#5651/#5549）、MTP 預讀整批 Engram（#5464）、叢集並發 prefill（#5668）與 300s 逾時修正（#5643）。0.8.3 起 DeepSeek Lightning MTP 預設深度 5（#5527）、支援 Claude Code WebSearch（#5342）。0.8.0 起 CED 預設開、A8 預設關。缺 kernel 時會靜默退回慢路徑，要看 log；從原始碼裝升級後要重跑 <code>make install</code> 重建原生 kernel</td></tr>
           <tr><th scope="row">DwarfStar ds4<small>antirez，MIT</small></th><td class="y">✓</td><td class="n">✕</td><td class="n">✕</td><td class="y">✓ <code>--kv-disk-dir</code></td><td class="y">✓ 有 Claude Code 文件</td><td>DSpark、MTP</td><td><strong>DeepSeek 的備案。</strong>DSML 工具呼叫逐 byte 重播，prefix cache 最穩。預設的 MTP 接受方式是 lossy，要加 <code>--mtp-exact-sampling</code>。Prefill 也會跳過後 20 層，但用精確重建（最後 2,541 個 token），跟 oMLX 的 CED 輸出會有些微差異</td></tr>
-          <tr><th scope="row">llama.cpp<small>1.0.0／b12913，MIT</small></th><td class="p">△ prompt cache 有 bug（#30944）；Unsloth 高精度檔讀錯</td><td class="p">△ #32301（11/15）合併；Metal NVFP4 11/23 進來（#32825，b12672 起），尚無 Metal 實測</td><td class="p">△ PR #31925 中</td><td class="p">△ 只能手動 slot 存讀</td><td class="p">△ b11756 起能用 <code>id_slot</code> 固定 slot</td><td>MTP、EAGLE-3、DFlash、DSpark、n-gram</td><td><strong>對照基準。</strong>要 b10733 以上、log 有 <code>has tensor = true</code>；<code>--cache-ram</code> 預設 8 GiB 要調大。DeepSeek 10/25 由 #31086 合併，但 #30944（prompt cache 單一 token 錯字）到 12/02（b12913）仍開著、Metal 沒人驗證，仍須 <code>--cache-ram 0</code>。Unsloth UD-Q3_K_XL 以上用非官方 type 43 存 MXFP8 Engram，b12000 起靜默輸出亂碼（#31385，b12233 起可用 <code>--ple</code> 改掛 Q6_K 表）。11/5 的 #31615 有 M5 Ultra DeepSeek MXFP4 數字（pp2048 632、tg128 49.0，無 spec）；12/01 新開 PR #33485 支援 Amazon Ergo</td></tr>
+          <tr><th scope="row">llama.cpp<small>1.0.0／b12973，MIT</small></th><td class="p">△ prompt cache 有 bug（#30944）；Unsloth 高精度檔讀錯</td><td class="p">△ #32301（11/15）合併；Metal NVFP4 11/23 進來（#32825，b12672 起），尚無 Metal 實測</td><td class="p">△ PR #31925 中</td><td class="p">△ 只能手動 slot 存讀</td><td class="p">△ b11756 起能用 <code>id_slot</code> 固定 slot</td><td>MTP、EAGLE-3、DFlash、DSpark、n-gram</td><td><strong>對照基準。</strong>要 b10733 以上、log 有 <code>has tensor = true</code>；<code>--cache-ram</code> 預設 8 GiB 要調大。DeepSeek 10/25 由 #31086 合併，但 #30944（prompt cache 單一 token 錯字）到 12/04（b12973）仍開著、Metal 沒人驗證，仍須 <code>--cache-ram 0</code>。Unsloth UD-Q3_K_XL 以上用非官方 type 43 存 MXFP8 Engram，b12000 起靜默輸出亂碼（#31385，b12233 起可用 <code>--ple</code> 改掛 Q6_K 表）。12/03 合併 PR #33626 原生支援 Qwen4（含 <code>--ple</code> 與內建 MTP），已收進 b12973；12/01 新開 PR #33485 支援 Amazon Ergo</td></tr>
           <tr><th scope="row">mlx-vlm server<small>0.8.2，MIT</small></th><td class="p">△ 0.8.1 起有 DSML 工具呼叫，全尺寸沒人驗證</td><td class="y">✓（#2580；0.8.2 含 #2839 修正）</td><td class="n">✕ #2829 未合併關閉</td><td class="y">✓</td><td class="y">✓</td><td>MTP、DSpark、DFlash2、EAGLE-3</td><td><strong>觀察。</strong>0.7.11 正式支援 MiniMax M3.1，0.8.0 加 DeepSeek 原生 DSpark（#2678），0.8.1 含 DeepSeek DSML 工具呼叫（#2544），最新 0.8.2（12/01）新增 MiniCPM5-15B-A2.5B + DSpark（#2866）與 MiniMax tag 修正（#2839）；有人驗證過全尺寸 DeepSeek 的工具呼叫之後是很強的備案</td></tr>
           <tr><th scope="row">Splash<small>1.7.5，Apache-2.0</small></th><td class="p">△ PR #619 還沒合併，只吃 GGUF；Engram 表只吃 IQ4_NL，官方 FP8 權重讀不了</td><td class="n">✕</td><td class="n">✕</td><td class="y">✓ 預設上限 32 GiB；要加 <code>--persistent-cache</code> 重開才還在</td><td class="y">✓ 有 <code>splash claude</code></td><td>DFlash2（tree 驗證＋prompt lookup）；#619 用 DSpark</td><td><strong>觀察。</strong>正式支援的只有已移出主力的 Qwen3.8-Flash-Next（1.7.1 起吃 MLX checkpoint）、Inkling 2 Mini 與 1.7.5（12/02）新增的 Ternary Bonsai 2.5 27B（vision＋speculative）；DeepSeek 的 #619、GLM 的 #740 到 12/02 仍沒動。1.7.4（11/28）大幅降低 SWA／GDN 模型 SSD cache 寫入 57–85% 並釋放未用 SWA KV；1.7.5 強化 agent tool call 穩定性與閒置釋放 prefix cache。M3 Ultra 512GB 社群實測（PR #619）：DeepSeek 2-bit～3-bit／MXFP4 混合檔 decode 36.6–41.8、prefill 約 405；M5 Max 128GB 跑 UD-Q4_K_XL 59.6K prompt 321 tok/s <span class="conf" data-c="r">社群回報</span>；M5 Ultra 512GB 尚無公開數字。常駐需 <code>--idle-release off</code>，可重現輸出需 <code>--verify-rows all</code>；掛在 oMLX 下仍有長 cached prompt 首字漂移（oMLX #5398）</td></tr>
           <tr><th scope="row">mlx_lm.server<small>0.32.2</small></th><td class="n">✕</td><td class="p">△ main 分支（#2003）</td><td class="n">✕</td><td class="n">✕</td><td class="n">✕</td><td>只有獨立 draft model</td><td>不適用。只能拿來先確認 MiniMax 權重能跑（#1416 tool parser 仍未合併）</td></tr>
@@ -806,7 +809,7 @@
       <li><strong>設定記憶體上限。</strong> 先看預設值：<code>sysctl iogpu.wired_limit_mb</code> 和 Metal 的 <code>recommendedMaxWorkingSetSize</code>。macOS 27.2 上 512GB 的預設 Metal 上限約 480 GB（11/13 一位 512GB 使用者的 oMLX log；改設 491520 跟不設沒差）。所以不要設 483328，改成確認預設值後明確設成同樣的值（例如 <code>491520</code>，480 GiB）寫進 LaunchDaemon。#5165（卸載模型把上限重設成 0）已在 oMLX 0.8.0 修好；明確設定的理由是 #4040：沒設時閒置約 2 秒後第一個 forward 卡約 900 ms。oQ4e-mtp 放 RAM 的峰值到 408 GB，上限要高於這個值。oMLX 0.8.0 的 Keep GPU Awake After Requests（預設 5 分鐘，可調長）處理閒置後收回 wired 記憶體，coding agent 兩次請求可能超過 5 分鐘，建議調長。原本要手動在 <code>omlx serve</code> 環境設 <code>MLX_METAL_RESIDENCY_REFRESH_INTERVAL_MS=1000</code> 避開閒置重 wire 的 watchdog panic（#4981），11/28 的 oMLX 0.8.5.dev1（#5693）起已在 macOS 上預設啟用並於 11/29 在 M5 Ultra 256GB 驗證通過；若仍用 0.8.4 正式版則照舊手動加。台灣訂單大約 2027 年 1 月才到，到時直接裝含 #5693 的 0.8.5 以上正式版。</li>
       <li><strong>確認 Neural Accelerator 有在用。</strong> MLX 0.32.5 以上（11/25 發版，多了一批 M5 的 NAX kernel，oMLX 0.8.4 已內建）；llama.cpp b10733 以上而且 log 出現 <code>has tensor = true</code>。不要拿 LM Studio 內建的 llama.cpp 當基準。</li>
       <li><strong>規劃 2TB SSD。</strong> 三個過關候選：DeepSeek oQ4e-ngram-mtp 512 GB、MiniMax 官方權重 252 GB、ERNIE 5.5 Flash Preview 官方 FP4 166 GB，合計約 930 GB，再加 SSD prompt cache 100–200 GB。要留 GLM-5.3-Flash 8-bit 當備援的話再加約 343 GB（合計約 1,470 GB）仍放得下，若改放 ERNIE FP8（302 GB）則會變緊。不要在本機留 BF16／FP8 原始檔；GLM 若要自己轉 8-bit，轉換時會同時佔 328＋343 GB，轉完就刪原檔。要拿 Unsloth 的 UD-Q8_K_XL 當精度對照的話，SSD 再多 508 GB，2TB 會放不下，用外接碟或做完就刪。冷備份放外接 Thunderbolt 5 SSD，但不要直接從外接碟讀。</li>
-      <li><strong>裝 oMLX 到貨時的最新正式版（至少 0.8.4），先跑主力配置。</strong> 0.8.4（11/26）已含 MLX 0.32.5、DeepSeek 多請求並發加速與 MTP 整批預讀 Engram；0.8.3 起 DeepSeek 的 Lightning MTP 預設深度是 5，以前手動存成 3 的會變回 Model default。DeepSeek oQ4e-ngram-mtp、Engram SSD offload、DSpark，prompt cache 熱層調到 64 GiB，SSD 層放內建 SSD。CED 0.8.0 起預設開，載入時 log 仍要出現 <code>CED prefill enabled: decoder tail 128</code>。A8 prefill（<code>a8_prefill_enabled</code>）維持關閉，只拿來做開、關對照；只有在 0.7.4.dev1 手動存過 A8 開的模型會保留，要改回。Advanced 的 Keep GPU Awake After Requests 調長（預設 5 分鐘）。不要開 MoE expert offload，會停用 DSpark。</li>
+      <li><strong>裝 oMLX 到貨時的最新正式版（至少 0.8.5），先跑主力配置。</strong> 0.8.5（12/04）已正式收進 #5693（預設開 residency refresh 修好 #4981 閒置重 wire watchdog panic）、#5695（DeepSeek 省 1.29 GiB）、DeepSeek 重寫檔 MTP +46% 與 16 併發 +24%、ERNIE 5.5 Flash Preview（#5720）與 Qwen4-35B-A3B（#5921）；0.8.3 起 DeepSeek 的 Lightning MTP 預設深度是 5，以前手動存成 3 的會變回 Model default。DeepSeek oQ4e-ngram-mtp、Engram SSD offload、DSpark，prompt cache 熱層調到 64 GiB，SSD 層放內建 SSD。CED 0.8.0 起預設開，載入時 log 仍要出現 <code>CED prefill enabled: decoder tail 128</code>。A8 prefill（<code>a8_prefill_enabled</code>）維持關閉，只拿來做開、關對照；只有在 0.7.4.dev1 手動存過 A8 開的模型會保留，要改回。Advanced 的 Keep GPU Awake After Requests 調長（預設 5 分鐘）。不要開 MoE expert offload，會停用 DSpark。</li>
       <li><strong>用自己的 agent trace 量測。</strong> 在 4K、64K、256K、1M 下量 prefill、decode、cache 命中率和峰值記憶體。每次 A/B 都在同一個 engine 裡開關 speculative decoding，thinking 設定一致，以 temperature 1 為準、0 當對照。DeepSeek 的 prefill 在 CED 開、關各量一次。連續跑冷的長 prompt 時 GPU 會降頻（oMLX #5121 在 M3 Ultra 上 prefill 最多掉 65%；回報者已確認是 GPU 超過 80–82 °C 降頻，風扇固定 3,200 rpm 以上就不掉），量測時把風扇固定在最高轉速，或每輪之間讓機器降溫。另一種情況不是過熱：TensorFold #1720 的測試者在 M5 Ultra 512GB 上跑了約半小時後，GPU 滿載但時脈很低，速度掉到三分之一，持續三小時，thermal pressure 一直是 nominal，重開機才恢復，原因不明。每輪量測前先跑一格固定的對照，數字掉了就重開機再量。</li>
       <li><strong>換第二候選跑同一組 trace。</strong> MiniMax M3.1 Flash 官方權重跑一次；時間夠的話也跑備援的 GLM-5.3-Flash 8-bit（在 512GB 上已有人用 recipe 版 oMLX 跑到 1.04M、峰值約 263 GB 沒有 OOM，用正式版再確認一次）。DeepSeek 也用 ds4（main，#1073 已在 11/2 合併；ds4 沒有 release）跑一次 MXFP4 GGUF 對照，中文文件要注意 #1255 的 tokenizer 差異（修正 #1346 未合併）。</li>
       <li><strong>檢查長 context 的正確性。</strong> 在 256K 和 1M 做 needle／多文件檢索，對照官方 API 的答案。</li>
@@ -844,10 +847,15 @@
       <li>台灣售價 NT$805,400（512GB／2TB），台灣訂單大約 2027 年 1 月才到貨。同樣預算的自組 PC（伺服器記憶體漲價，全新平台 RAM 最多 384GB）11/26 起移出規劃；12/01 因應 <code>05yuki/yuzuri</code> 將 DeepSeek 原生峰值 RAM 降至 333 GiB 重新檢視，在排除二手拆機貨（限全新台灣保固）且檢視消費級 AM5／Intel U9-285K 雙通道頻寬瓶頸後，仍維持不考慮自組 PC。</li>
       <li>廠商自訂的格式可能被 runtime 改版弄壞。Unsloth 用非官方的 type 43 存 MXFP8 Engram，主線 llama.cpp 10/29 把 43 號給了 FP8 之後，這些檔變成能載入但輸出亂碼。主力路線用 runtime 原生支援的格式（oMLX 的 oQ4e、ds4 專用的 MXFP4 GGUF），比較不會遇到這種事。</li>
       <li>Runtime 本身也有數值誤差。oMLX #4946 的 PR 量到 M5 的 prefill 目前的 activation 路徑跟 bf16 相比 KL 約 0.0165（A8 是 0.0148），跟 UD-Q4_K_XL 和 Q8_K_XL 之間約 0.004 的權重差距比並不小。#5058 在 oQ4e 上量到：MoE block 跟不量化 activation 的 float matmul 相比，現行 FP8 activation 路徑差 4.7%、A8 差 1.7%。另一方面 #5108 有使用者回報 A8 和 CED 一起開時 thinking 區塊出現不停的「Hmm —」、M5 Ultra 閒置後第一個請求就當機，兩個都關就沒事（沒有單獨測 CED）。到貨後的精度驗證，除了比權重版本，也要拿 bf16 路徑當參考，量 CED 和 A8 開、關的差異。</li>
-      <li>macOS 27 上大量 wired 記憶體的穩定性。oMLX #4981 在 11/28 的 0.8.5.dev1 已有內建解（#5693）：macOS 啟動時自動將 <code>MLX_METAL_RESIDENCY_REFRESH_INTERVAL_MS</code> 設成 1000，讓閒置模型維持 wired；11/29 有 M5 Ultra 256GB（macOS 27.2）使用者在 #4981 驗證原本會讓 0.8.3 當機的壓力測試（含 active prefill）不手動設環境變數即完全通過 <span class="conf" data-c="r">社群回報</span>。0.8.4 正式版仍需手動設該環境變數，512GB 也尚待實機驗證，見到貨後的第 1 步。原本的回報：M5 Ultra 256GB 跑 DeepSeek 服務 coding agent 時，wired 記憶體在請求之間會從約 188 GB 掉到 42–118 GB、2–5 秒後才恢復，10/29 有一次在約 235K context 時 watchdog kernel panic；較新的 build 跑 2 小時 25 分沒當，但仍有掉落。其他 runtime 在 M5 Max、M5 Pro 上也有類似的 watchdog panic 回報 <span class="conf" data-c="r">社群回報</span>。到貨後的 trace 要跑夠久，順便看 wired 記憶體有沒有掉。#5230：M3 Ultra 512GB 升 macOS 27.2.1 後 0.8.0rc1 載入 DeepSeek 每次都當，重灌系統才好（單一回報，11/15 關閉）。11/19 另一位 M3 Ultra 使用者在 0.8.0 也要把 Engram（oMLX 叫 n-gram）表或部分 experts 移出 RAM 才載得進 oQ4e-mtp；第三位把 oMLX 的 memory pressure 改成 Custom、上限設成跟 <code>sysctl</code> 一樣的 490GB 之後，Engram 放 RAM 也能跑，用量約 410GB；原回報者則說要設到 500GB，480、490 都不行，說法不一 <span class="conf" data-c="r">社群回報</span>。這頁的主力配置把 Engram 放 SSD，峰值低很多；到貨後 oMLX 的上限和 <code>iogpu.wired_limit_mb</code> 要一起設。</li>
+      <li>macOS 27 上大量 wired 記憶體的穩定性。oMLX #4981 的內建解（#5693：macOS 啟動時自動將 <code>MLX_METAL_RESIDENCY_REFRESH_INTERVAL_MS</code> 設成 1000 讓閒置模型維持 wired）已於 12/04 正式收進 <strong>oMLX 0.8.5 正式版</strong>（11/29 有 M5 Ultra 256GB 使用者在 #4981 驗證不手動設環境變數即完全通過壓力測試）<span class="conf" data-c="r">社群回報</span>；512GB 仍待實機驗證，見到貨後的第 1 步。原本的回報：M5 Ultra 256GB 跑 DeepSeek 服務 coding agent 時，wired 記憶體在請求之間會從約 188 GB 掉到 42–118 GB、2–5 秒後才恢復，10/29 有一次在約 235K context 時 watchdog kernel panic；較新的 build 跑 2 小時 25 分沒當，但仍有掉落。其他 runtime 在 M5 Max、M5 Pro 上也有類似的 watchdog panic 回報 <span class="conf" data-c="r">社群回報</span>。到貨後的 trace 要跑夠久，順便看 wired 記憶體有沒有掉。#5230：M3 Ultra 512GB 升 macOS 27.2.1 後 0.8.0rc1 載入 DeepSeek 每次都當，重灌系統才好（單一回報，11/15 關閉）。11/19 另一位 M3 Ultra 使用者在 0.8.0 也要把 Engram（oMLX 叫 n-gram）表或部分 experts 移出 RAM 才載得進 oQ4e-mtp；第三位把 oMLX 的 memory pressure 改成 Custom、上限設成跟 <code>sysctl</code> 一樣的 490GB 之後，Engram 放 RAM 也能跑，用量約 410GB；原回報者則說要設到 500GB，480、490 都不行，說法不一 <span class="conf" data-c="r">社群回報</span>。這頁的主力配置把 Engram 放 SSD，峰值低很多；到貨後 oMLX 的上限和 <code>iogpu.wired_limit_mb</code> 要一起設。</li>
     </ul>
   </section><section id="changelog" data-short-title="更新紀錄">
     <h2>更新紀錄</h2>
+    <h3>2026-12-04</h3>
+    <ul class="plain">
+      <li><strong>評估 Qwen4-35B-A3B（12/04 釋出，Apache-2.0，35B／3B active + 20.5B PLE 查表 + 2B MTP，原生 1M＋視覺影片）。</strong>直接核對 <code>Qwen/Qwen4-35B-A3B</code> <code>config.json</code>、safetensors header、官方 12 項基準圖表與 Artificial Analysis 獨立分數（Index 24.7、AA TB4.1 21.2、FC2 16.1、AutomationBench 57.9）：自報 DeepSWE <strong>61.8</strong> 未達 512GB 主力 70 門檻，不取代 DeepSeek／MiniMax／ERNIE，但以小一個量級的參數在 DeepSWE、NL2Repo（51.7）與 AutomationBench 全面勝過 180B 的 Qwen3.8-Flash-Next。oMLX 0.8.5 M5 Ultra 256GB 實測 4K–64K prefill 達 <strong>10,640–11,071 tok/s</strong>、decode <strong>247–278 tok/s</strong>（8 併發 658.2），<code>oQ6e-mtp</code> 全放 RAM 僅 48.7 GB，取代 Flash-Next 成為 512GB 最強高速輔助／視覺影片模型；並於 <a href="#m1p">M1 Pro 32GB</a> 升為新日常主力、<a href="#sff">3060 Ti 小機殼</a>列入優先實測候選。研究筆記在 <code>research_notes/2026-12-04 Qwen4-35B-A3B 與 oMLX 0.8.5 更新/qwen4_35b_a3b.md</code>。</li>
+      <li><strong>oMLX 0.8.5 正式版（12/04）與 llama.cpp b12973（12/03）。</strong>oMLX 0.8.5 正式收進 Qwen4 MoE（#5921）、ERNIE 5.5 Flash Preview（#5720，<code>mac.omlx</code> 升為正式支援）、#5693（預設開 residency refresh 修好 #4981）、#5695（DeepSeek 省 1.29 GiB）、DeepSeek 重寫檔 MTP +46%／16 併發 +24%、GLM 4 併發 +26%、實驗性 Transformers PyTorch 引擎（#5844）與 Inkling 2 affine8 KV（#5755）／DFlash2（#5808）。llama.cpp b12973 合併 #33626 原生支援 Qwen4 與 <code>--ple</code>。</li>
+    </ul>
     <h3>2026-12-02</h3>
     <ul class="plain">
       <li><strong>評估 Amazon Ergo（12/01，1.1T／55B active）：分數極強但本機不可行。</strong>直接核對 <code>Amazon-FMR/Ergo</code> 的 <code>config.json</code>、safetensors header、<code>modeling_ergo.py</code>、<code>llama.cpp#33485</code> 與 Artificial Analysis 獨立跑分（Index 38.0、AA TB4.1 49.0、FC2 28.8）：官方 MXFP4 達 626.1 GB（583.1 GiB），超出 480 GiB 上限 103 GiB（兩台 256GB 也放不下）；且 20.94B 非 routed 參數全為 BF16，每 token 必讀 59.84 GB，M5 Ultra 理論 decode 上限僅 16.9 tok/s（固定開推理更慢），無 Mac runtime。未過第 1 關移出，建議資料可出本機時直接走 Amazon Bedrock（$1／$3，Trainium3 &gt;400 tok/s）。</li>
@@ -974,7 +982,7 @@
     </ul>
   </section><section id="sources" data-short-title="參考來源">
     <h2>來源</h2>
-    <p class="measure">研究日期為 2026-10-20，2026-10-23、2026-10-25、2026-10-29、2026-10-31、2026-11-11、2026-11-12、2026-11-19、2026-11-21、2026-11-26、2026-11-27、2026-11-29、2026-12-01、2026-12-02 更新。信心標記：<span class="conf" data-c="c">已確認</span> 是官方或一手來源，<span class="conf" data-c="m">實測</span> 是公開的實測，<span class="conf" data-c="r">社群回報</span> 是社群或廠商自己公布的數字，<span class="conf" data-c="e">推估</span> 是這頁自己換算的。</p>
+    <p class="measure">研究日期為 2026-10-20，2026-10-23、2026-10-25、2026-10-29、2026-10-31、2026-11-11、2026-11-12、2026-11-19、2026-11-21、2026-11-26、2026-11-27、2026-11-29、2026-12-01、2026-12-02、2026-12-04 更新。信心標記：<span class="conf" data-c="c">已確認</span> 是官方或一手來源，<span class="conf" data-c="m">實測</span> 是公開的實測，<span class="conf" data-c="r">社群回報</span> 是社群或廠商自己公布的數字，<span class="conf" data-c="e">推估</span> 是這頁自己換算的。</p>
     <div id="source-list" class="source-list"></div>
   </section>
   </div>
@@ -1361,6 +1369,10 @@ ANTHROPIC_BASE_URL=http://127.0.0.1:8000 claude</code></pre>
     </ul>
   </section><section id="duo-changelog" data-short-title="更新紀錄">
     <h2>更新紀錄</h2>
+    <h3>2026-12-04</h3>
+    <ul class="plain">
+      <li><strong>oMLX 0.8.5 正式版與 Qwen4-35B-A3B。</strong>12/04 釋出的 oMLX 0.8.5 正式收進 #5693（預設開 residency refresh 修好 #4981 閒置重 wire watchdog panic）、#5806（Prefill Accelerator 4K DeepSeek 1,023 → 1,237 tok/s，+21%）與 Qwen4 MoE 支援（#5921）。新釋出的 Qwen4-35B-A3B（BF16 113.7 GB／FP8 60.2 GB）單機 256GB／512GB 皆輕鬆放得下；#5221、兩台 256GB 實機長跑驗證與 Harbor 仍無新進展，維持單台 512GB 建議。</li>
+    </ul>
     <h3>2026-12-02</h3>
     <ul class="plain">
       <li><strong>oMLX 0.8.5.dev1 與新模型巡查。</strong>11/28 的 oMLX 0.8.5.dev1（#5693）已在 macOS 上預設開 residency refresh，11/29 在 M5 Ultra 256GB 實機驗證修好 #4981 閒置重 wire watchdog panic；12/01 main 合併 #5806（Prefill Accelerator 改以短 chunk 起跑）。新發布的 Amazon Ergo（MXFP4 583 GiB）兩台 256GB（合計 ~460 GiB）一樣放不下；新過關的 ERNIE 5.5 Flash Preview（FP4 165.9 GB）單台 256GB 即放得下。#5221、TensorFold #3688、Harbor 與 TN3205（仍停在 4/13）均無新進展，建議維持單台 512GB。</li>
@@ -1551,7 +1563,7 @@ ANTHROPIC_BASE_URL=http://127.0.0.1:8000 claude</code></pre>
         </div>
         <h1>M1 Pro 32GB 小模型駕駛艙</h1>
         <p class="mission-one-liner">
-          這台卡在<strong>算力</strong>不是記憶體：日常主力用 <strong>Qwen3.6-35B-A3B</strong>（3B active，30K 首字 ~75 秒、decode 30–55 tok/s）；27B dense 首字要等 9–10 分鐘，不接 Claude Code。
+          這台卡在<strong>算力</strong>不是記憶體：12/04 起日常主力升級為 <strong>Qwen4-35B-A3B</strong>（oQ3e-mtp 開 SSD N-gram Offload，常駐 RAM 僅 18.1 GB、DeepSWE 61.8／AA TB4.1 21.2）；原主力 Qwen3.6 留作成熟備援，27B dense 不接 Claude Code。
         </p>
       </div>
       <div class="mission-quick">
@@ -1564,41 +1576,41 @@ ANTHROPIC_BASE_URL=http://127.0.0.1:8000 claude</code></pre>
     <details class="brief-disclosure">
       <summary>展開 M1 Pro 32GB 完整導讀與使用邊界</summary>
       <div class="brief-body">
-        <p class="hero-meta">整理於 2026 年 11 月 26 日，11 月 27 日、11 月 29 日、<time datetime="2026-12-02">12 月 2 日</time>更新。這個分頁評估新的公司筆電：MacBook Pro M1 Pro、32GB 統一記憶體。GPU 是 14 核還是 16 核、macOS 版本都還不確定。起因是朋友在 RTX 5090 上跑 Qwen3.8-27B Q4_K_M，覺得很聰明。M5 Ultra 的規劃見 <a href="#mac">M5 Ultra 512GB 分頁</a></p>
+        <p class="hero-meta">整理於 2026 年 11 月 26 日，11 月 27 日、11 月 29 日、12 月 2 日、<time datetime="2026-12-04">12 月 4 日</time>更新。這個分頁評估新的公司筆電：MacBook Pro M1 Pro、32GB 統一記憶體。GPU 是 14 核還是 16 核、macOS 版本都還不確定。起因是朋友在 RTX 5090 上跑 Qwen3.8-27B Q4_K_M，覺得很聰明。M5 Ultra 的規劃見 <a href="#mac">M5 Ultra 512GB 分頁</a></p>
         <p class="lead">
-      這台卡在算力，不是記憶體。Qwen3.8-27B 的 4-bit 放得下（約 19 GiB），但它是 dense 模型，同款機器實測 prefill 只有 52–55 tok/s、decode 約 10 tok/s。Claude Code 第一輪約 30K token，要等 9–10 分鐘才出第一個字；朋友的 5090 prefill 約 2,300 tok/s，同樣的 prompt 十幾秒就讀完。所以 27B 在這台只適合 8K 以內、可以等的單次問答。日常主力改用 <strong>Qwen3.6-35B-A3B</strong>（3B active 的 MoE，30K 首字約 71–79 秒、decode 30–55 tok/s，記憶體穩、速度最快），並和同架構微調 <strong>Ornith-1.5-35B-A3B</strong> 並排 A/B。<strong>Inkling 2 Mini</strong> 自報 DeepSWE 48.2 最高，且 11/26 的 oMLX 0.8.4 已修好 M1 threadgroup 上限並大幅加速，但它的第三方 Vals Terminal-Bench 4.0 只有 6.6（與 Inkling 2 Small 一樣有自報偏高落差）、長時間多輪 agent 仍有記憶體增長 bug（#5539 仍開著）、回答冗長且官方警告會不確認就刪檔，列為聰明但慢的備選。
+      這台卡在算力，不是記憶體。Qwen3.8-27B 的 4-bit 放得下（約 19 GiB），但它是 dense 模型，同款機器實測 prefill 只有 52–55 tok/s、decode 約 10 tok/s，Claude Code 第一輪 30K 要等 9–10 分鐘。12/04 新釋出的 <strong>Qwen4-35B-A3B</strong>（35B／3B active＋20.5B PLE 查表，Apache-2.0，原生 1M＋視覺影片）直接觸發本頁重評條件並升為新日常主力：搭同日釋出的 <strong>oMLX 0.8.5</strong> 開啟 SSD N-gram Offload 後，<code>oQ3e-mtp</code> 常駐 RAM 權重僅 <strong>18.1 GB（16.8 GiB）</strong>（比舊主力 Qwen3.6 <code>oQ3.5e-mtp</code> 的 18.75 GB 還小！另 12.8 GB n-gram 放 SSD），自報 DeepSWE 飆升至 <strong>61.8</strong>（勝過 180B 的 Qwen3.8-Flash-Next 58.7、Inkling 2 Mini 48.2 與 Qwen3.8-27B 42.2），Artificial Analysis 獨立跑分 <strong>AA TB4.1 達 21.2</strong>（近 4 倍於 Inkling 2 Mini 與 Qwen3.8-27B 的 5.6），且修掉了 Qwen3.x 遇中途 <code>system</code> 訊息回 500 的模板坑。因 12/04 剛釋出尚無 M1 Pro 實測，原主力 <strong>Qwen3.6-35B-A3B</strong> 保留為已驗證的穩定備援；<strong>Inkling 2 Mini</strong> 雖於 oMLX 0.8.5 再獲 affine8 KV 與 DFlash2 支援，但能力已被 Qwen4-35B-A3B 全面超越且 <code>#5539</code> 記憶體增長未解，退居觀察備選。
     </p>
-        <p class="note">這頁的速度都來自 omlx.ai 上同款機器（M1 Pro 16 核 GPU、32GB）的社群上傳，或從 M1 Max、M2 Max 的數字換算，沒有一筆是這台自己量的。分數都是各家自報，只有少數幾張表用同一套 harness 量了好幾個模型，見<a href="#m1p-models">門檻與候選</a>。研究筆記在 <code>research_notes/2026-11-26 全面更新/m1pro_32gb.md</code>。</p>
+        <p class="note">這頁的速度來自 omlx.ai 上同款機器（M1 Pro 16 核 GPU、32GB）的社群上傳，或從 M2 Ultra、M1 Max、M2 Max 換算；<strong>Qwen4-35B-A3B 截至 12/04 尚無 M1 Pro 實測</strong>，到手後優先用 oMLX 0.8.5 實測填回。分數與細節見<a href="#m1p-models">門檻與候選</a>，研究筆記在 <code>research_notes/2026-11-26 全面更新/m1pro_32gb.md</code> 與 <code>research_notes/2026-12-04 Qwen4-35B-A3B 與 oMLX 0.8.5 更新/qwen4_35b_a3b.md</code>。</p>
       </div>
     </details>
 
     <div class="hero-panel">
       <div class="hero-panel-top">
-        <span class="fig-title">32GB 記憶體主力切分（Qwen3.6-35B-A3B oQ3.5e-mtp · 64K ctx）</span>
-        <span class="fig-sub">GPU 預設上限約 21.3 GiB（macOS 13–15）或 25.0 GiB（macOS 26/27）</span>
+        <span class="fig-title">32GB 記憶體主力切分（Qwen4-35B-A3B oQ3e-mtp · SSD N-gram Offload · 64K ctx）</span>
+        <span class="fig-sub">GPU 預設上限約 21.3 GiB（macOS 13–15）或 25.0 GiB（macOS 26/27）· 11.9 GiB N-gram 留 SSD</span>
       </div>
       <div class="mini-bar-wrap">
-        <div class="mini-bar-track" role="img" aria-label="權重 17.5 GiB、KV 與暫存約 3.5 GiB、其餘留給 macOS 與工作 App">
-          <div class="mini-bar-seg weights" style="width: 55%">權重 17.5 GiB</div>
+        <div class="mini-bar-track" role="img" aria-label="常駐 RAM 權重 16.8 GiB、KV 與暫存約 3.5 GiB、其餘留給 macOS 與工作 App">
+          <div class="mini-bar-seg weights" style="width: 53%">RAM 權重 16.8 GiB</div>
           <div class="mini-bar-seg kv" style="width: 11%">KV+暫存 ~3.5</div>
-          <div class="mini-bar-seg reserve" style="width: 34%">macOS / IDE ~11 GiB</div>
+          <div class="mini-bar-seg reserve" style="width: 36%">macOS / IDE ~11.7 GiB</div>
         </div>
       </div>
       <div class="decisions-strip">
         <button type="button" class="dec-tile" data-open-sections="m1p-models" data-group-title="門檻與候選模型">
-          <span class="dec-k">日常主力 <span class="arr">↗</span></span>
-          <span class="dec-v">Qwen3.6-35B-A3B oQ3.5e-mtp</span>
-          <span class="dec-s">18.75 GB・oMLX 0.8.4・64K ctx</span>
+          <span class="dec-k">日常主力（12/04 新） <span class="arr">↗</span></span>
+          <span class="dec-v">Qwen4-35B-A3B oQ3e-mtp</span>
+          <span class="dec-s">18.1 GB RAM + 12.8 GB SSD・oMLX 0.8.5</span>
         </button>
         <button type="button" class="dec-tile" data-open-sections="m1p-models" data-group-title="門檻與候選模型">
-          <span class="dec-k">聰明但慢備選 <span class="arr">↗</span></span>
-          <span class="dec-v">Inkling 2 Mini oQ4e-mtp</span>
-          <span class="dec-s">16.85 GB・oMLX 0.8.4 加速 M1</span>
+          <span class="dec-k">已驗證穩定備援 <span class="arr">↗</span></span>
+          <span class="dec-v">Qwen3.6-35B-A3B oQ3.5e-mtp</span>
+          <span class="dec-s">18.75 GB・免 SSD offload・M1 實測已驗</span>
         </button>
         <button type="button" class="dec-tile" data-open-sections="m1p-qwen27b" data-group-title="Qwen3.8-27B 適不適合">
           <span class="dec-k">27B 判定 <span class="arr">↗</span></span>
           <span class="dec-v">僅限 ≤8K 單次問答</span>
-          <span class="dec-s">30K 首字 9–10 分鐘，不接 Agent</span>
+          <span class="dec-s">慢 5–7× 且分數已被 Qwen4 全面超越</span>
         </button>
       </div>
     </div>
@@ -1612,9 +1624,9 @@ ANTHROPIC_BASE_URL=http://127.0.0.1:8000 claude</code></pre>
           </div>
           <span class="bc-open" aria-hidden="true">↗</span>
         </div>
-        <p class="bc-summary">完整對照 Qwen3.6-35B-A3B（含 Ornith-1.5 微調）、Inkling 2 Mini 與其他輕量模型在 32GB 的智慧度、記憶體與速度取捨。</p>
+        <p class="bc-summary">完整對照新主力 Qwen4-35B-A3B（DeepSWE 61.8 / AA TB4.1 21.2）、備援 Qwen3.6-35B-A3B、Inkling 2 Mini 與其他輕量模型在 32GB 的智慧度、記憶體與速度取捨。</p>
         <div class="bc-foot">
-          <div class="bc-tags"><span class="bc-tag">候選比較表</span><span class="bc-tag">Ornith A/B</span></div>
+          <div class="bc-tags"><span class="bc-tag">Qwen4 新主力</span><span class="bc-tag">候選比較表</span></div>
           <span>完整表</span>
         </div>
       </button>
@@ -1657,7 +1669,7 @@ ANTHROPIC_BASE_URL=http://127.0.0.1:8000 claude</code></pre>
           </div>
           <span class="bc-open" aria-hidden="true">↗</span>
         </div>
-        <p class="bc-summary">oMLX 0.8.4 Float16 Activations 開關、環境變數與避免長等待逾時的實戰設定。</p>
+        <p class="bc-summary">oMLX 0.8.5 Trust Remote Code、SSD N-gram Offload、Float16 Activations 開關與 Claude Code 實戰設定。</p>
         <div class="prog-wrap">
           <div class="prog-bar"><div class="prog-fill" data-prog-fill="m1p-setup"></div></div>
           <span class="prog-text" data-prog-text="m1p-setup">0 / 5 步完成</span>
@@ -1714,16 +1726,17 @@ ANTHROPIC_BASE_URL=http://127.0.0.1:8000 claude</code></pre>
     <h2>門檻與候選</h2>
     <p class="measure">規則跟 Mac 分頁的 <a href="#gate">benchmark 門檻</a>一樣，換成這台放得下的模型，再加一條速度：</p>
     <ol class="principles">
-      <li><strong>DeepSWE v1.1 自報 ≥ 41。</strong>這台放得下的模型裡最高的是 Inkling 2 Mini 的 48.2，一樣減 7。這個尺寸有 DeepSWE 分數的很少，沒有的不能過這關。</li>
-      <li><strong>同一張第三方表上不能落後最高分 7 分以上。</strong>這個尺寸沒有 Vals 或 tbench.ai 的數字可以比（Vals 只有 Inkling 2 Mini：Terminal-Bench 4.0 6.6），所以用 KRAFTON 在 Raon-1-mini 卡上用 mini-SWE-agent 跑的 SWE-bench Verified（注意：該表未說明各家 baseline 是否皆以同一套流程重跑）：Flint 76.0、Qwen3.8-27B 74.6、Inkling 2 Mini 74.2、Qwen3.6-35B-A3B 63.2、Gemma 4 26B 61.6。</li>
+      <li><strong>DeepSWE v1.1 自報門檻（原 ≥ 41，12/04 隨 Qwen4 上修至 ≥ 55）。</strong>原本這台放得下的模型裡最高是 Inkling 2 Mini 的 48.2（減 7 為 41）；12/04 釋出的 Qwen4-35B-A3B 一舉拉高到 <strong>61.8</strong>（減 7 為 54.8），成為這台唯一跨越 55 分線的模型。</li>
+      <li><strong>第三方基準不崩盤。</strong>32GB 級過去缺乏統一的第三方 agent 跑分，但 Artificial Analysis 已補上 <strong>AA Terminal-Bench 4.1</strong> 與 <strong>FrontierCode-AA 2.0</strong>：Qwen4-35B-A3B 拿下 AA Index <strong>24.7</strong>、AA TB4.1 <strong>21.2</strong>、FC2 <strong>16.1</strong>、AutomationBench <strong>57.9</strong>（對照 Inkling 2 Mini 與 Qwen3.8-27B：AA Index 皆為 20、AA TB4.1 皆崩到 5.6、FC2 15.1／14.9）；舊有 KRAFTON mini-SWE-agent 表（Flint 76.0、Qwen3.8-27B 74.6、Inkling 2 Mini 74.2、Qwen3.6-35B-A3B 63.2，未確認 baseline 是否重跑）保留作歷史參考。</li>
       <li><strong>Claude Code 第一輪（約 30K token）5 分鐘內出第一個字。</strong>超過這個時間，每次 cache 沒命中都要等太久，也容易撞到串流逾時。</li>
     </ol>
     <div class="table-wrap">
       <table class="hybrid">
         <thead><tr><th scope="col">模型與量化</th><th scope="col">大小與記憶體</th><th scope="col">分數（harness）</th><th scope="col">這台的速度（tok/s）</th><th scope="col">判斷</th></tr></thead>
         <tbody>
-          <tr class="pick"><th scope="row">Qwen3.6-35B-A3B<br>oQ3.5e-mtp（Apache-2.0）</th><td>18.75 GB。35B／3B active，40 層裡 10 層 full attention，KV 每 token 20 KiB，64K 約 1.25 GiB。64K 合計約 21 GiB <span class="conf" data-c="e">推估</span></td><td>官方 SWE-bench Verified 73.4；NVIDIA 同 harness 70.1、Terminal-Bench 2.1 44.4；KRAFTON 63.2；Ornith 卡（Claude Code harness）DeepSWE 0、Terminal-Bench 2.1 49.2</td><td>同款機器：4K 515、16K 446–471（11/22 上傳皆開 4-bit KV＋FP16 activations），decode 31–55 <span class="conf" data-c="r">社群回報</span>；32K 380–420、64K 約 300 <span class="conf" data-c="e">推估</span>；30K 首字約 71–79 秒</td><td><span class="verdict" data-v="rec">日常主力</span><div class="note">速度最快、記憶體穩、無已知崩潰或外洩；適合短任務、文件問答、改一兩個檔案，長時程 agent 分數較弱，與 Ornith 並排 A/B</div></td></tr>
-          <tr><th scope="row">Inkling 2 Mini<br>oQ4e-mtp（Thinking Machines，Apache-2.0）</th><td>16.85 GB。26.4B／3.4B active 的 looped MoE，第 6–17 層跑 3 遍。只有每 6 層 1 層是 global attention，KV 每 token 32 KiB，32K 約 1 GiB，另有固定約 168 MB 的 sliding window。純權重＋KV 約 18–19 GiB，但實測顯示小 3.2 GB 的 oQ3e（13.67 GB）在 8K 就因 Metal activation／暫存開銷吃到 20.8 GB 並 swap（#5526）<span class="conf" data-c="r">社群回報</span>，因此 oQ4e 32K 實際峰值可能超過 22–24 GB <span class="conf" data-c="e">推估</span>。oMLX 0.8.4 新增 routed experts 放 SSD（#5657，24GB Mac 佔用 17.0 → 10.2 GB）</td><td>DeepSWE 48.2（mini-swe-agent）、Terminal-Bench 2.1 71.6（pi）、LongBench v2 66.9（官方）；KRAFTON 的 SWE-bench Verified 74.2、AA-LCR 80.7。但第三方 Vals Terminal-Bench 4.0 只有 6.6（AA TB4.1 5.6、AA FC2 15.1）</td><td>同款機器 11/24–25 上傳（開 4-bit KV＋FP16 activations，未逐頁核對 detail 頁 oMLX 版本）32K：prefill 172–214、decode 13–17，30K 首字約 2.5–3 分鐘 <span class="conf" data-c="r">社群回報</span>；oMLX 0.8.4 全面加速（M5 Ultra 上 prefill +51–124%、128K decode 2×、M1／M2 Float16 expert kernel 也有加速，M1 Pro 尚未有新版實測）</td><td><span class="verdict" data-v="alt">聰明但慢的備選</span><div class="note">oMLX 0.8.4 已修 M1 錯誤（#5570／#5563）並新增實驗性 LoopCD（#5640，decode 慢 9–13%）；但 Vals 分數僅 6.6、#5539 記憶體增長仍未修、回答冗長且會不確認就刪檔，不當日常主力；跑時務必開 SSD offload 或 4-bit KV</div></td></tr>
+          <tr class="pick"><th scope="row">Qwen4-35B-A3B<br>oQ3e-mtp（Apache-2.0，12/04）</th><td>總下載 30.86 GB；開 oMLX 0.8.5 <strong>SSD N-gram Offload</strong> 後常駐 RAM 權重僅 <strong>18.1 GB（16.8 GiB）</strong>（主幹 3.81 bpw，routed experts 3.5 bpw），12.8 GB（11.9 GiB）PLE 查表放 SSD 每 token 只讀 16 列 <span class="conf" data-c="c">已確認</span>。40 層裡 10 層 QSA 稀疏注意力，BF16 KV 每 token 20.6 KiB（64K 約 1.29 GiB），30 層 GDN 狀態 ~60 MiB；64K 估計總 RAM 約 <strong>20–21 GiB</strong> <span class="conf" data-c="e">推估</span>（對照 M5 Max <code>oQ4e-mtp</code> 開 offload：32K 峰值 24.3 GB、64K 25.3 GB，比 <code>oQ3e</code> 多 4.35 GB 權重）</td><td>自報 DeepSWE <strong>61.8</strong>、NL2Repo <strong>51.7</strong>、GPQA 86.9、Chartography 27.8、VideoIndex 52.9；Mercor APEX Agents v1.1 <strong>59.0</strong>；Artificial Analysis 獨立跑分：Index <strong>24.7</strong>（xhigh）、AA TB4.1 <strong>21.2</strong>、FC2 <strong>16.1</strong>、AutomationBench <strong>57.9</strong>、AA-Briefcase <strong>1486</strong> <span class="conf" data-c="c">已確認</span>。全面超越 Inkling 2 Mini 與 Qwen3.8-27B，多項勝過 180B Flash-Next</td><td>12/04 尚無 M1 Pro 實測；以 M2 Ultra 60c（<code>oQ4e</code> 4K 1,342 / 85.8）與 Qwen3.6 M1 Pro 實測推估（開 FP16 Activations）：32K prefill <strong>300–400</strong>、64K 約 <strong>250–320</strong>、decode <strong>22–38</strong>，30K 首字約 <strong>75–100 秒</strong> <span class="conf" data-c="e">推估</span>（MTP 在 M1 開關待實測）</td><td><span class="verdict" data-v="rec">新日常主力</span><div class="note">智慧度跨世代跳升、常駐 RAM 比 Qwen3.6 還小、原生 1M＋視覺影片、且修掉中途 <code>system</code> 模板報錯；載入須開 Trust Remote Code 與 SSD N-gram Offload，到機後優先實測驗證</div></td></tr>
+          <tr><th scope="row">Qwen3.6-35B-A3B<br>oQ3.5e-mtp（Apache-2.0）</th><td>18.75 GB（17.5 GiB），無需 SSD offload。35B／3B active，40 層裡 10 層 full attention，KV 每 token 20 KiB，64K 約 1.25 GiB。64K 合計約 21 GiB <span class="conf" data-c="e">推估</span></td><td>官方 SWE-bench Verified 73.4；NVIDIA 同 harness 70.1、Terminal-Bench 2.1 44.4；KRAFTON 63.2；Ornith 卡（Claude Code harness）DeepSWE 0、Terminal-Bench 2.1 49.2</td><td>同款機器：4K 515、16K 446–471（11/22 上傳皆開 4-bit KV＋FP16 activations），decode 31–55 <span class="conf" data-c="r">社群回報</span>；32K 380–420、64K 約 300 <span class="conf" data-c="e">推估</span>；30K 首字約 71–79 秒</td><td><span class="verdict" data-v="alt">成熟穩定備援</span><div class="note">已有 M1 Pro 實測、免 SSD offload 與 Trust Remote Code；若 Qwen4-35B-A3B 在 M1 上遇首日相容問題或追求最快 32K 反應時切回</div></td></tr>
+          <tr><th scope="row">Inkling 2 Mini<br>oQ4e-mtp（Thinking Machines，Apache-2.0）</th><td>16.85 GB。26.4B／3.4B active 的 looped MoE，第 6–17 層跑 3 遍。只有每 6 層 1 層是 global attention，KV 每 token 32 KiB，32K 約 1 GiB，另有固定約 168 MB 的 sliding window。純權重＋KV 約 18–19 GiB，但實測顯示小 3.2 GB 的 oQ3e（13.67 GB）在 8K 就因 Metal activation／暫存開銷吃到 20.8 GB 並 swap（#5526）<span class="conf" data-c="r">社群回報</span>，因此 oQ4e 32K 實際峰值可能超過 22–24 GB <span class="conf" data-c="e">推估</span>。oMLX 0.8.4 新增 routed experts 放 SSD（#5657），0.8.5 再加 affine8 KV（#5755）與 DFlash2（#5808）</td><td>DeepSWE 48.2（mini-swe-agent）、Terminal-Bench 2.1 71.6（pi）、NL2Repo 41.8；KRAFTON SWE-bench Verified 74.2。但第三方 Vals TB4.0 僅 6.6、AA Index 20、AA TB4.1 5.6、AA FC2 15.1、AutomationBench 41.8，已全面落後 Qwen4-35B-A3B</td><td>同款機器 11/24–25 上傳（開 4-bit KV＋FP16 activations）32K：prefill 172–214、decode 13–17，30K 首字約 2.5–3 分鐘 <span class="conf" data-c="r">社群回報</span>；oMLX 0.8.4／0.8.5 有加速但 M1 Pro 尚無新版實測</td><td><span class="verdict" data-v="watch">退居觀察備選</span><div class="note">所有核心基準皆已被 Qwen4-35B-A3B 大幅超越（DeepSWE 48.2 vs 61.8、AA TB4.1 5.6 vs 21.2），速度較慢、#5539 記憶體增長仍未解且回答冗長，不再建議優先測試</div></td></tr>
           <tr><th scope="row">Ornith-1.5-35B-A3B<br>oQ3e-mtp（Qwen3.6 的微調，MIT）</th><td>16.57 GB（<code>mlx-works/Ornith-1.5-35B-A3B-oQ3e-mtp</code>），架構跟 Qwen3.6-35B-A3B 相同</td><td>自報 DeepSWE 22、Terminal-Bench 2.1 68.5（Claude Code 2.1.126）、SWE-bench Verified 79（OpenHands），5 次平均；同一張表的 Qwen3.6-35B-A3B 是 0、49.2、73.4</td><td>沒有 M1 的數字，架構相同，推估跟 Qwen3.6 一樣 <span class="conf" data-c="e">推估</span></td><td><span class="verdict" data-v="watch">跟 Qwen3.6 A/B</span><div class="note">分數都是微調團隊自報。要換修過的 Qwen 模板；原版 MTP head 表現差</div></td></tr>
           <tr><th scope="row">Qwen3.8-27B<br>MLX 4-bit／Q4_K_M（Apache-2.0）</th><td>MLX 4-bit 16.05 GB、Q4_K_M 16.81 GB。dense，KV 每 token 64 KiB，32K 的 q8_0 KV 約 1.06 GiB。合計約 19 GiB <span class="conf" data-c="e">推估</span></td><td>DeepSWE 42.2（Claude Code harness）、Terminal-Bench 2.1 73.0、SWE-bench Pro 61.7（官方）；KRAFTON 的 SWE-bench Verified 74.6</td><td>同款機器 MLX 4-bit：prefill 52–55、decode 10.2–10.7 <span class="conf" data-c="r">社群回報</span>；30K 首字 9–10 分鐘</td><td><span class="verdict" data-v="no">不接 Claude Code</span><div class="note">分數過關，卡在速度。見<a href="#m1p-qwen27b">下一節</a></div></td></tr>
           <tr><th scope="row">Flint 40B-A2.5B<br>UD-Q3_K_XL</th><td>18.49 GB，KV 每 token 28 KiB</td><td>KRAFTON 的 SWE-bench Verified 76.0（這張表最高）、自報 Terminal-Bench 2.1 54.9；沒有 DeepSWE</td><td>沒有 M1 的數字。oMLX 的 fp16 會出 NaN（#4784），在 M1 上是問題</td><td><span class="verdict" data-v="watch">待定</span></td></tr>
@@ -1733,7 +1746,7 @@ ANTHROPIC_BASE_URL=http://127.0.0.1:8000 claude</code></pre>
         </tbody>
       </table>
     </div>
-    <p class="note">分數都是原始權重的，不是 3-bit、4-bit 的；量化對 agent 分數的影響沒有資料。跨表比較不可靠：Qwen3.6-35B-A3B 的 SWE-bench Verified 在三張表上分別是 73.4、70.1、63.2。Thinking Machines 的表上 Qwen3.8-27B 的 DeepSWE 42.2 跟 Qwen 自報的一模一樣，應該是直接引用。Qwen 沒有出 Qwen3.8 的小 MoE，HF 上只有 27B、Flash-Next（180B）和 2.4T 的版本 <span class="conf" data-c="c">已確認</span>。</p>
+    <p class="note">分數都是原始權重的，不是 3-bit、4-bit 的；量化對 agent 分數的影響沒有資料（Unsloth 對 Qwen4-35B-A3B 測出 <code>UD-Q3_K_XL</code> 四科 94.0% 對 BF16 95.3%、BFCL v3 工具呼叫 0.868 對 Q8 0.870、128K RULER 1.000；<code>oQ3e-mtp</code> 尚無公開 KLD 表）。跨表比較不可靠：Qwen3.6-35B-A3B 的 SWE-bench Verified 在三張表上分別是 73.4、70.1、63.2。Qwen 沒有出 Qwen3.8 的小 MoE，12/04 直接推出 Qwen4-35B-A3B <span class="conf" data-c="c">已確認</span>。</p>
   </section><section id="m1p-qwen27b" data-short-title="27B 適不適合">
     <h2>Qwen3.8-27B 適不適合</h2>
     <div class="cols">
@@ -1782,9 +1795,12 @@ ANTHROPIC_BASE_URL=http://127.0.0.1:8000 claude</code></pre>
           <tr><th scope="row">M1 Pro 16 核 32GB</th><td>Inkling 2 Mini oQ4e-mtp／oQ3e</td><td>oMLX（11/24–25）</td><td class="num">32K：172–214；oQ3e 64K：189</td><td class="num">12–17</td><td><span class="conf" data-c="r">社群回報</span></td></tr>
           <tr><th scope="row">M1 Pro 16 核 32GB</th><td>GPT-OSS-20B MXFP4</td><td>llama.cpp</td><td class="num">4K 508、16K 411、32K 325</td><td class="num">30–42</td><td><span class="conf" data-c="r">社群回報</span></td></tr>
           <tr><th scope="row">M1 Max 64GB</th><td>Qwen3.8-27B</td><td>llama.cpp b12370</td><td class="num">13,071 token：94.1</td><td class="num">—</td><td><span class="conf" data-c="r">社群回報</span></td></tr>
+          <tr><th scope="row">M2 Ultra 60 核 64GB</th><td>Qwen4-35B-A3B oQ4e-mtp（PLE 放 RAM，峰值 34.3 GB）</td><td>oMLX 0.8.5（12/04，<code>jphgc3ft</code>）</td><td class="num">1K 1,224、4K 1,342</td><td class="num">1K 105.8、4K 85.8</td><td><span class="conf" data-c="r">社群回報</span></td></tr>
+          <tr><th scope="row">M5 Max 40 核 128GB</th><td>Qwen4-35B-A3B oQ4e-mtp（開 SSD N-gram Offload）</td><td>oMLX 0.8.5（12/04，<code>orwur69l</code>／<code>puvv0yy7</code>／<code>hpy21wm1</code>）</td><td class="num">16K 4,182、32K 3,867、64K 3,648、128K 3,436、195K 2,818</td><td class="num">32K 111.3（峰值 24.3 GB）、64K 112.7（25.3 GB）、195K 86.4（29.7 GB）</td><td><span class="conf" data-c="r">社群回報</span></td></tr>
           <tr><th scope="row">RTX 5090</th><td>Qwen3.8-27B Q4_K_M、MTP 2</td><td>LM Studio</td><td class="num">2,268</td><td class="num">47.4</td><td><span class="conf" data-c="r">社群回報</span></td></tr>
           <tr><th scope="row">RTX 5090</th><td>Qwen3.8-27B Q6_K、MTP 2</td><td>llama.cpp</td><td class="num">2,430</td><td class="num">72.0</td><td><span class="conf" data-c="r">社群回報</span></td></tr>
-          <tr class="pick"><th scope="row">這台</th><td>Qwen3.6-35B-A3B oQ3.5e-mtp</td><td>oMLX，fp16、MTP 關</td><td class="num">32K 380–420、64K 約 300</td><td class="num">30–55</td><td><span class="conf" data-c="e">推估</span></td></tr>
+          <tr class="pick"><th scope="row">這台</th><td>Qwen4-35B-A3B oQ3e-mtp（開 SSD N-gram Offload）</td><td>oMLX 0.8.5，fp16（MTP 開關待測）</td><td class="num">32K 300–400、64K 約 250–320</td><td class="num">22–38</td><td><span class="conf" data-c="e">推估</span></td></tr>
+          <tr class="pick"><th scope="row">這台</th><td>Qwen3.6-35B-A3B oQ3.5e-mtp（備援）</td><td>oMLX，fp16、MTP 關</td><td class="num">32K 380–420、64K 約 300</td><td class="num">30–55</td><td><span class="conf" data-c="e">推估</span></td></tr>
           <tr class="pick"><th scope="row">這台</th><td>Qwen3.8-27B MLX 4-bit</td><td>oMLX，fp16</td><td class="num">4K 約 70、32K 60–65、64K 約 55</td><td class="num">4K 10.5、32K 約 9、64K 約 8</td><td><span class="conf" data-c="e">推估</span></td></tr>
           <tr class="pick"><th scope="row">這台</th><td>Qwen3.8-27B Q4_K_M</td><td>llama.cpp</td><td class="num">4K 45–50、32K 約 45、64K 約 40</td><td class="num">4K 8–9、32K 約 7.5、64K 約 6.5</td><td><span class="conf" data-c="e">推估</span></td></tr>
         </tbody>
@@ -1796,10 +1812,10 @@ ANTHROPIC_BASE_URL=http://127.0.0.1:8000 claude</code></pre>
     <p class="measure">Claude Code 第一次呼叫就有 21K–40K token（看開了哪些工具），之後每輪只算新增的部分，前提是 prefix cache 有命中。這台的 prefill 慢，cache 能不能穩定命中比什麼都重要，所以先用 oMLX（RAM＋SSD 的 prompt cache、Anthropic Messages API、內建 Claude Code 的啟動設定），llama.cpp 當備案。</p>
     <ul class="risks">
       <li><strong>context 要設對。</strong>Claude Code 2.1.323 起把不認得的模型 ID 當成 1M context，要設 <code>CLAUDE_CODE_MAX_CONTEXT_TOKENS</code> 等於 server 的 context（例如 65536），否則塞滿之後每輪都失敗。到 2.1.334（12/01）三個追蹤環境變數都沒改（2.1.334 新增 <code>/config</code> 的 Auto-compact window 設定，並把 1M 模型的 auto-compact 預設調至近 400K）。另外 <code>CLAUDE_CODE_AUTO_COMPACT_WINDOW</code> 在 CLI 最低不能設低於 100,000 token，所以 32K／64K server 無法靠自動壓縮，快滿時要手動跑 <code>/compact</code>。2.1.332 起，Desktop app 的 Code 分頁會忽略不是 <code>claude</code> 開頭的模型 ID 和低於 200K 的 <code>CLAUDE_CODE_AUTO_COMPACT_WINDOW</code>，接本機 server 用 CLI。</li>
-      <li><strong>Qwen 的模板要換。</strong>官方 <code>chat_template.jinja</code> 遇到 Claude Code 中途插入的 system 訊息會丟例外（<code>System message must be at the beginning.</code>），server 回 400／500；上游以 not planned 關閉，要用社群修過的模板（llama.cpp 用 <code>--chat-template-file</code>）。Qwen3.6、Qwen3.8、Ornith 都一樣。</li>
+      <li><strong>Qwen4 已修掉中途 <code>system</code> 訊息報錯；Qwen3.x 仍要換模板。</strong>直接核對 <code>Qwen/Qwen4-35B-A3B</code> 的官方 Python 編碼器 <code>encoding_qwen4.py</code> 與相容 Jinja 模板 <code>tokenizer-compat/chat_template.jinja</code>，兩者皆已接受對話中途的 <code>system</code>／<code>developer</code> 訊息，接 Claude Code <strong>不再報 400／500</strong>（在 oMLX 0.8.5 載入時記得開 <strong>Trust Remote Code</strong>）。但若切回 Qwen3.6、Qwen3.8 或 Ornith，仍會遇 <code>System message must be at the beginning.</code>，照舊需換社群修補模板。</li>
       <li><strong>llama.cpp 上 hybrid 模型的 prefix cache 還很脆。</strong>#24055 還開著、修正 #25592 沒合併；thinking 和 tool call 周圍的空白還原不回來會整段重算（#30357）。M1 Max 上有人每輪都從第 9K token 起重算 13K token，等 174 秒。checkpoint 不能關（<code>--ctx-checkpoints 0</code> 會每輪重算），在這台降到 8 個。</li>
       <li><strong>Inkling 2 Mini 的行為。</strong>官方自己寫它會卡在很長的推理迴圈、做 agent 時會不確認就刪檔或覆寫、回報的結果也不一定準。Claude Code 要維持一般的權限確認、限制 output token，不要讓它自己跑長任務。llama.cpp 上它在 <code>tool_choice=auto</code> 時 20 次有 8 次呼叫沒宣告的 <code>bash</code>（#32966）。</li>
-      <li><strong>thinking 會吃掉 decode 時間。</strong>Qwen3.x 預設 thinking 開、effort xhigh。這台 decode 只有 10–55 tok/s，短任務可以關 thinking（<code>enable_thinking: false</code>）或用 medium。Claude Code 送 <code>max</code>、<code>minimal</code> 的 effort 時，Qwen 的模板會回 400。</li>
+      <li><strong>thinking 會吃掉 decode 時間。</strong>Qwen4 支援 <code>reasoning_effort</code> 四檔：<code>xhigh</code>、<code>high</code>（預設）、<code>low</code>、<code>off</code>（不收 <code>medium</code>／<code>max</code>／<code>minimal</code>），官方指出 Qwen4 思考較 Qwen3.x 更精簡且分檔更明確；這台 decode 估計 22–38 tok/s，短任務可改 <code>low</code> 或 <code>off</code>（非 thinking 取樣 <code>temp=0.7, top_p=0.80, presence_penalty=1.5</code>）。Qwen3.x 預設 thinking 開、effort xhigh，短任務可設 <code>enable_thinking: false</code> 或 <code>medium</code>。</li>
       <li><strong>oMLX 0.8.3 起，Claude Code 的 WebSearch 工具可以在本機模型上用</strong>（#5342），由 oMLX 設定的搜尋服務回答。公司筆電上要確認這個搜尋服務能不能用。</li>
     </ul>
   </section><section id="m1p-setup" data-short-title="設定步驟">
@@ -1807,10 +1823,10 @@ ANTHROPIC_BASE_URL=http://127.0.0.1:8000 claude</code></pre>
     <ol class="steps">
       <li><strong>確認機器和權限。</strong>「關於這台 Mac」看 GPU 核數和 macOS 版本；問 IT 能不能裝 oMLX（DMG 要 macOS 15 以上）、能不能從 Hugging Face 下載約 20 GB 的權重、能不能用 sudo。</li>
       <li><strong>macOS 15 以前要調 GPU 上限。</strong>預設 21,845 MiB（21.33 GiB）放進主選約 21 GiB 後只剩 ~0.3 GiB 餘裕太緊，建議用 <code>sudo sysctl iogpu.wired_limit_mb=24576</code> 調到 24 GiB，重開機後要重設。macOS 26、27 的預設約 25,559 MiB，不用調。</li>
-      <li><strong>裝 oMLX 0.8.4 以上（最新正式版），先跑主力 Qwen3.6-35B-A3B oQ3.5e-mtp。</strong>Model Settings 打開 Float16 Activations、MTP 先關，context 64K，memory guard 用 balanced。用 oMLX 內建的 benchmark 量 4K、32K 的 prefill 和 decode，把數字填回這頁。</li>
-      <li><strong>開著 IDE 和瀏覽器再看一次記憶體。</strong>活動監視器的記憶體壓力維持綠色、沒有 swap 才算過。</li>
-      <li><strong>接 Claude Code。</strong>從 oMLX 的 Claude Code 啟動設定開，或自己設 <code>ANTHROPIC_BASE_URL</code>、<code>ANTHROPIC_MODEL</code>、<code>CLAUDE_CODE_MAX_CONTEXT_TOKENS=65536</code>。換掉 Qwen 的模板。用一組固定的小任務看 tool call 成功率和 cache 命中率，再換 Ornith 跑同一組。</li>
-      <li><strong>選擇性對照：用 oMLX 0.8.4 試跑 Inkling 2 Mini。</strong>0.8.4 已修好 M1 threadgroup 上限（#5570）並加入 M1／M2 Float16 expert kernel 加速與 routed experts 放 SSD（#5657）。context 設 32K；若不開 SSD offload，建議開 4-bit KV 並關掉不用的 app。注意 #5539 記憶體增長 bug 仍開著，長時間多輪對話要盯著活動監視器；比較成功率與耗時即可，不要開 bypass permissions。</li>
+      <li><strong>裝 oMLX 0.8.5 以上（12/04 正式版），先跑新主力 <code>mlx-community/Qwen4-35B-A3B-oQ3e-mtp</code>。</strong>總下載 30.9 GB，在 Model Settings 打開 <strong>Trust Remote Code</strong>、<strong>SSD N-gram Offload</strong>（常駐 RAM 壓到 18.1 GB／16.8 GiB）與 <strong>Float16 Activations</strong>，context 64K，memory guard 用 balanced。用 oMLX 內建 benchmark 量 4K、32K、64K，並各測一次 MTP 開／關把實測填回這頁；若遇 M1 首日相容問題或記憶體吃緊，改跑成熟備援 <code>Qwen3.6-35B-A3B oQ3.5e-mtp</code>。</li>
+      <li><strong>開著 IDE 和瀏覽器再看一次記憶體。</strong>活動監視器的記憶體壓力維持綠色、沒有 swap 才算過（<code>oQ3e-mtp</code> 開 SSD offload 預估 64K 佔 ~20–21 GiB；不要直接裝 <code>oQ4e-mtp</code>，其 RAM 權重達 20.9 GiB、32K 峰值 24.3 GB，開著 IDE 易進 swap）。</li>
+      <li><strong>接 Claude Code。</strong>從 oMLX 的 Claude Code 啟動設定開，或自己設 <code>ANTHROPIC_BASE_URL</code>、<code>ANTHROPIC_MODEL</code>、<code>CLAUDE_CODE_MAX_CONTEXT_TOKENS=65536</code>。跑 Qwen4-35B-A3B 不需替換中途 system 模板（切回 Qwen3.6／Ornith 時才需換修補模板）。用一組固定的小任務看 tool call 成功率、cache 命中率與 <code>reasoning_effort: high / low</code> 體感。</li>
+      <li><strong>選擇性對照（退居備選）：Qwen3.6-35B-A3B 或 Inkling 2 Mini。</strong>若需對照成熟度，用 <code>Qwen3.6-35B-A3B oQ3.5e-mtp</code> 跑同一組任務；Inkling 2 Mini 在 oMLX 0.8.5 雖已有 affine8 KV（#5755）、DFlash2（#5808）與 M1 修正，但分數已被 Qwen4 全面超越且 #5539 記憶體增長仍開著，不再優先推薦。</li>
       <li><strong>Qwen3.8-27B 只放著當問答用。</strong>MLX 4-bit、Float16 Activations、<code>reasoning_effort: medium</code>，prompt 8K 以內。</li>
     </ol>
   </section><section id="m1p-aux" data-short-title="其他用途">
@@ -1828,7 +1844,8 @@ ANTHROPIC_BASE_URL=http://127.0.0.1:8000 claude</code></pre>
   </section><section id="m1p-todo" data-short-title="風險與待確認">
     <h2>風險與待確認</h2>
     <ul class="risks">
-      <li>這台的 macOS 版本、GPU 核數、能不能用 sudo、公司政策都還不知道。</li>
+      <li><strong>Qwen4-35B-A3B 截至 12/04 尚無任何 M1 Pro 實測。</strong>目前 omlx.ai 最接近的是 M2 Ultra 64GB 與 M5 Max 128GB；這台開 Float16 Activations、SSD N-gram Offload 與 MTP 在 M1 上會不會遇到數值溢位、threadgroup 限制或 SSD 延遲，都必須上機實測確認（先留好 Qwen3.6-35B-A3B 當備援）。</li>
+      <li>這台的 macOS 版本、GPU 核數、能不能用 sudo、公司政策都還不知道（注意 oMLX 0.8.5 跑 Qwen4 須在 Model Settings 開啟 Trust Remote Code，從 HF 下載 <code>oQ3e-mtp</code> 約 30.9 GB）。</li>
       <li>速度全部來自同款機器的社群上傳或換算，沒有一筆是這台在開著 IDE 和瀏覽器時量的。Qwen3.6-35B-A3B 在 M1 Pro 上 32K、64K 的新版 oMLX 數字沒有（4 月的 0.3.5 在 14 核上 32K 是 236）。</li>
       <li>Inkling 2 Mini 的 M1 修正（#5570／#5563）與 M1／M2 Float16 expert kernel 加速已在 11/26 的 oMLX 0.8.4 正式版釋出，並新增 routed experts 放 SSD（#5657）；但 0.8.4 在 M1 Pro 32GB 開著 IDE 時的實測速度與是否 swap 還沒有資料。它在 oMLX 上跑長時間多輪 agent 時記憶體會一直漲（#5539，0.8.2 上 25 分鐘從 17.8 漲到 108.9 GB，11/27 仍開著）。</li>
       <li>3-bit 級（oQ3.5e、IQ3_M）對 agent 分數的影響沒有資料。</li>
@@ -1838,6 +1855,10 @@ ANTHROPIC_BASE_URL=http://127.0.0.1:8000 claude</code></pre>
     </ul>
   </section><section id="m1p-changelog" data-short-title="更新紀錄">
     <h2>更新紀錄</h2>
+    <h3>2026-12-04</h3>
+    <ul class="plain">
+      <li><strong>日常主力升級為 Qwen4-35B-A3B <code>oQ3e-mtp</code>（搭 oMLX 0.8.5 正式版）。</strong>12/04 釋出的 Qwen4-35B-A3B（Apache-2.0，35B／3B active＋20.5B PLE 查表＋2B MTP，原生 1M＋視覺影片）直接觸發重評條件：自報 DeepSWE <strong>61.8</strong>、NL2Repo <strong>51.7</strong>、Mercor APEX Agents <strong>59.0</strong>，Artificial Analysis 獨立跑分 Index <strong>24.7</strong>、AA TB4.1 <strong>21.2</strong>（近 4 倍於 Inkling 2 Mini 與 Qwen3.8-27B 的 5.6）、FC2 <strong>16.1</strong>、AutomationBench <strong>57.9</strong>，全面超越所有 32GB 級候選。搭 oMLX 0.8.5（#5921）開 SSD N-gram Offload 後，<code>oQ3e-mtp</code> 常駐 RAM 權重僅 <strong>18.1 GB（16.8 GiB）</strong>（另 12.8 GB 放 SSD），比舊主力 Qwen3.6 <code>oQ3.5e-mtp</code>（18.75 GB）還省 RAM，並修掉中途 <code>system</code> 訊息模板報錯。因尚無 M1 Pro 實測，Qwen3.6-35B-A3B 留作穩定備援，Inkling 2 Mini 退居觀察備選。研究筆記在 <code>research_notes/2026-12-04 Qwen4-35B-A3B 與 oMLX 0.8.5 更新/qwen4_35b_a3b.md</code>。</li>
+    </ul>
     <h3>2026-12-02</h3>
     <ul class="plain">
       <li><strong>工具與模型巡查（11/26–12/02）。</strong>oMLX 0.8.5.dev1（11/28）讓 Inkling 2 Mini 雙 98K 並發 decode 快 30%（#5680）、修 expert offload 資源上限錯誤（#5687）與無法解析的工具呼叫回報 <code>invalid_tool_call</code>（#5722），12/01 main 再補 M1／M2 shared-tile verify 修正；但 #5539（長時間多輪記憶體增長，11/27 有 0.8.4 在 >256K 仍會遇到的回報）尚未關閉，日常主力維持 Qwen3.6-35B-A3B（與 Ornith A/B）。Splash 1.7.4／1.7.5（11/28–12/02）降 SWA／GDN SSD cache 寫入 57–85% 並新增 Ternary Bonsai 2.5 27B 支援（Splash 仍只支援 M3 以上，此台不適用）；mlx-vlm 0.8.2 新增 MiniCPM5-15B-A2.5B（無 coding agent 分數）；Claude Code 2.1.334 未改三個追蹤環境變數。</li>
@@ -1856,11 +1877,15 @@ ANTHROPIC_BASE_URL=http://127.0.0.1:8000 claude</code></pre>
     </ul>
   </section><section id="m1p-sources" data-short-title="參考來源">
     <h2>來源</h2>
-    <p class="measure">研究日期為 2026-11-26，2026-11-27、2026-11-29、2026-12-02 更新。GitHub 的 issue、PR 狀態和 HF 的檔案大小都是查閱當天的。機器規格是使用者提供的，GPU 核數和 macOS 版本還不確定。信心標記：<span class="conf" data-c="c">已確認</span> 是官方或一手來源，<span class="conf" data-c="m">實測</span> 是附完整條件的公開實測，<span class="conf" data-c="r">社群回報</span> 是社群自己公布、沒附完整條件的數字，<span class="conf" data-c="e">推估</span> 是這個分頁自己換算的。</p>
+    <p class="measure">研究日期為 2026-11-26，2026-11-27、2026-11-29、2026-12-02、2026-12-04 更新。GitHub 的 issue、PR 狀態和 HF 的檔案大小都是查閱當天的。機器規格是使用者提供的，GPU 核數和 macOS 版本還不確定。信心標記：<span class="conf" data-c="c">已確認</span> 是官方或一手來源，<span class="conf" data-c="m">實測</span> 是附完整條件的公開實測，<span class="conf" data-c="r">社群回報</span> 是社群自己公布、沒附完整條件的數字，<span class="conf" data-c="e">推估</span> 是這個分頁自己換算的。</p>
     <div class="source-list">
       <div>
         <h3>模型與量化</h3>
         <ul>
+          <li><a href="https://huggingface.co/Qwen/Qwen4-35B-A3B" rel="noopener">Qwen/Qwen4-35B-A3B（12/04，model card、config、encoding_qwen4.py）</a></li>
+          <li><a href="https://huggingface.co/mlx-community/Qwen4-35B-A3B-oQ3e-mtp" rel="noopener">mlx-community/Qwen4-35B-A3B-oQ3e-mtp（18.1 GB RAM + 12.8 GB SSD）</a></li>
+          <li><a href="https://huggingface.co/mlx-community/Qwen4-35B-A3B-oQ4e-mtp" rel="noopener">mlx-community/Qwen4-35B-A3B-oQ4e-mtp（22.4 GB RAM + 12.8 GB SSD）</a></li>
+          <li><a href="https://artificialanalysis.ai/models/qwen4-35b-a3b" rel="noopener">Artificial Analysis：Qwen4-35B-A3B（Index 24.7、TB4.1 21.2、FC2 16.1）</a></li>
           <li><a href="https://huggingface.co/Qwen/Qwen3.8-27B" rel="noopener">Qwen/Qwen3.8-27B（model card、config、chat template）</a></li>
           <li><a href="https://huggingface.co/mlx-community/Qwen3.8-27B-4bit" rel="noopener">mlx-community/Qwen3.8-27B-4bit</a></li>
           <li><a href="https://huggingface.co/Jundot/Qwen3.8-27B-oQ4e-mtp" rel="noopener">Jundot/Qwen3.8-27B-oQ4e-mtp</a></li>
@@ -1884,6 +1909,7 @@ ANTHROPIC_BASE_URL=http://127.0.0.1:8000 claude</code></pre>
       <div>
         <h3>實測</h3>
         <ul>
+          <li><a href="https://omlx.ai/benchmarks/performance?model=Qwen4-35B-A3B" rel="noopener">omlx.ai：Qwen4-35B-A3B（M5 Max oQ4e SSD offload / M2 Ultra 實測）</a></li>
           <li><a href="https://omlx.ai/benchmarks?chip=M1&amp;device=%5B%22M1%22%2C%22Pro%22%5D&amp;model=Qwen3.8-27B" rel="noopener">omlx.ai：M1 Pro 跑 Qwen3.8-27B</a></li>
           <li><a href="https://omlx.ai/benchmarks?chip=M1&amp;device=%5B%22M1%22%2C%22Pro%22%5D&amp;model=Qwen3.6-35B" rel="noopener">omlx.ai：M1 Pro 跑 Qwen3.6-35B-A3B</a></li>
           <li><a href="https://omlx.ai/benchmarks?chip=M1&amp;device=%5B%22M1%22%2C%22Pro%22%5D&amp;model=Inkling" rel="noopener">omlx.ai：M1 Pro 跑 Inkling 2 Mini</a></li>
@@ -1899,6 +1925,7 @@ ANTHROPIC_BASE_URL=http://127.0.0.1:8000 claude</code></pre>
       <div>
         <h3>Runtime 與平台</h3>
         <ul>
+          <li><a href="https://github.com/jundot/omlx/releases/tag/v0.8.5" rel="noopener">oMLX 0.8.5 release notes（12/04，Qwen4 #5921、Inkling 2 affine8 KV #5755／DFlash2 #5808）</a></li>
           <li><a href="https://github.com/jundot/omlx/releases/tag/v0.8.4" rel="noopener">oMLX 0.8.4 release notes（11/26，Inkling 2 Mini 加速、M1／M2 修正、SSD expert offload #5657、LoopCD #5640）</a></li>
           <li><a href="https://github.com/jundot/omlx/releases/tag/v0.8.3" rel="noopener">oMLX 0.8.3 release notes（11/22）</a></li>
           <li><a href="https://github.com/jundot/omlx/issues/5570" rel="noopener">oMLX #5570：Inkling 2 Mini 在 M1 上超過 threadgroup 上限（11/23 #5563 合併，11/25 關閉）</a></li>
@@ -1935,7 +1962,7 @@ ANTHROPIC_BASE_URL=http://127.0.0.1:8000 claude</code></pre>
         </div>
         <h1>RTX 3060 Ti 小機殼雙階段規劃</h1>
         <p class="mission-one-liner">
-          8GB 顯存＋16GB RAM 雙重受限。<strong>階段一（到貨前）</strong>用 llama.cpp 跑 Qwen3.6-35B-A3B 3-bit 頂著用；<strong>階段二（到貨後）</strong>專職 RAG 批次 OCR、文件解析與大量 embedding。
+          8GB 顯存＋16GB RAM 雙重受限。<strong>階段一（到貨前）</strong>用 llama.cpp b12973+ 並排實測 <strong>Qwen4-35B-A3B UD-IQ2_S</strong>（Engram 放 SSD）與 <strong>Qwen3.6 3-bit</strong>；<strong>階段二（到貨後）</strong>專職 RAG 批次 OCR、文件解析與大量 embedding。
         </p>
       </div>
       <div class="mission-quick">
@@ -1948,9 +1975,9 @@ ANTHROPIC_BASE_URL=http://127.0.0.1:8000 claude</code></pre>
     <details class="brief-disclosure">
       <summary>展開 3060 Ti 小機殼完整導讀與硬體限制</summary>
       <div class="brief-body">
-        <p class="hero-meta">整理於 2026 年 11 月 12 日，11 月 19 日、11 月 21 日、11 月 26 日、11 月 27 日、11 月 29 日、<time datetime="2026-12-02">12 月 2 日</time>更新。這個分頁評估手上那台 Windows 小機殼：Ryzen 5 3600X、16GB DDR4、RTX 3060 Ti 8GB。主機板只有兩個記憶體插槽，這頁以現有規格為準，不假設升級。它取代 10/26 的附錄頁 <code>windows-3060ti.html</code>。M5 Ultra 的規劃見 <a href="#mac">M5 Ultra 512GB 分頁</a></p>
+        <p class="hero-meta">整理於 2026 年 11 月 12 日，11 月 19 日、11 月 21 日、11 月 26 日、11 月 27 日、11 月 29 日、12 月 2 日、<time datetime="2026-12-04">12 月 4 日</time>更新。這個分頁評估手上那台 Windows 小機殼：Ryzen 5 3600X、16GB DDR4、RTX 3060 Ti 8GB。主機板只有兩個記憶體插槽，這頁以現有規格為準，不假設升級。它取代 10/26 的附錄頁 <code>windows-3060ti.html</code>。M5 Ultra 的規劃見 <a href="#mac">M5 Ultra 512GB 分頁</a></p>
         <p class="lead">
-      這台撐不起 Claude Code 的主力後端，Mac 分頁追蹤的大模型也都跑不實用。它能做兩件事。M5 Ultra 到貨前，用 llama.cpp 跑 <strong>Qwen3.6-35B-A3B</strong> 的 3-bit 版，當輕量的 coding agent 和 32K–64K 的文件問答：experts 大部分放在 RAM，推估 decode 20–26 tok/s、prefill 350–1,000 tok/s。到貨後改當 RAG 的批次前處理機，跑 OCR、文件解析和大量 embedding，把吃 GPU 的批次工作從 Mac 移走。限制同時卡在 16GB RAM 和 8GB 顯存，而且 3600X 沒有內顯，螢幕和 Windows 桌面還要從顯卡吃掉約 1GB。
+      這台撐不起 Claude Code 的主力後端，Mac 分頁追蹤的大模型也都跑不實用。它能做兩件事。M5 Ultra 到貨前，用 llama.cpp b12973+（含 12/03 合併的 #33626）並排實測 <strong>Qwen4-35B-A3B</strong>（<code>UD-IQ2_S</code> 主幹 14.0 GB／<code>UD-IQ2_XS</code> 13.0 GB，11.52 GB Engram 查表留 SSD 按需讀取，原版 DeepSWE 61.8、AA TB4.1 21.2 且免修中途 <code>system</code> 模板）與原首選 <strong>Qwen3.6-35B-A3B</strong>（<code>UD-IQ3_XXS</code> 13.21 GB），當輕量的 coding agent 和 32K–64K 文件問答。到貨後改當 RAG 的批次前處理機，跑 OCR、文件解析和大量 embedding，把吃 GPU 的批次工作從 Mac 移走。限制同時卡在 16GB RAM 和 8GB 顯存，而且 3600X 沒有內顯，螢幕和 Windows 桌面還要從顯卡吃掉約 1GB。
     </p>
         <p class="note">這台的速度全部是推估。沒有人公開測過 3060 Ti 8GB 配 16GB RAM 在 Windows 上跑 Qwen3.6-35B-A3B（到 11/26 仍然沒有）。速度表裡最接近的幾台 RAM 都至少 24GB，有幾台沒寫，推法見<a href="#sff-speed">速度</a>。到手後第一件事是用 llama-bench 掃 <code>--n-cpu-moe</code> 和 <code>-ub</code>，把實測填回這頁。</p>
       </div>
@@ -1962,10 +1989,10 @@ ANTHROPIC_BASE_URL=http://127.0.0.1:8000 claude</code></pre>
         <span class="fig-sub">同時卡在 8GB VRAM 與 16GB RAM，把 GPU 留給最划算的工作</span>
       </div>
       <div class="kpi-row">
-        <div class="kpi"><span class="kpi-label">階段 1（到貨前）</span><span class="kpi-val">Qwen3.6 35B-A3B <small>IQ3_XXS · 13.2GB</small></span></div>
-        <div class="kpi"><span class="kpi-label">階段 1 推估速度</span><span class="kpi-val">20–26 <small>decode / 350–1K prefill</small></span></div>
+        <div class="kpi"><span class="kpi-label">階段 1（到貨前）</span><span class="kpi-val">Qwen4 IQ2_S <small>14GB 主幹 + SSD</small></span></div>
+        <div class="kpi"><span class="kpi-label">對照備案</span><span class="kpi-val">Qwen3.6 IQ3 <small>13.2GB · 20–26 tok/s</small></span></div>
         <div class="kpi"><span class="kpi-label">階段 2（到貨後）</span><span class="kpi-val">OCR + Embedding <small>Docling / PaddleOCR</small></span></div>
-        <div class="kpi"><span class="kpi-label">Runtime</span><span class="kpi-val">llama.cpp CUDA <small>b12913+ 含調參腳本</small></span></div>
+        <div class="kpi"><span class="kpi-label">Runtime</span><span class="kpi-val">llama.cpp CUDA <small>b12973+ 含 Qwen4</small></span></div>
       </div>
     </div>
 
@@ -1978,7 +2005,7 @@ ANTHROPIC_BASE_URL=http://127.0.0.1:8000 claude</code></pre>
           </div>
           <span class="bc-open" aria-hidden="true">↗</span>
         </div>
-        <p class="bc-summary">為什麼選 Qwen3.6-35B-A3B UD-IQ3_XXS（experts 放 RAM）而不是 9B 或 27B dense？完整對照表與頻寬推估細節。</p>
+        <p class="bc-summary">對照新釋出的 Qwen4-35B-A3B（UD-IQ2_S＋Engram 放 SSD）、Qwen3.6-35B-A3B UD-IQ3_XXS 與其他 8GB 可跑模型的記憶體、KLD 與速度推估。</p>
         <div class="bc-foot">
           <div class="bc-tags"><span class="bc-tag">模型比較表</span><span class="bc-tag">Decode/Prefill 推導</span></div>
           <span>2 個子頁籤</span>
@@ -1993,7 +2020,7 @@ ANTHROPIC_BASE_URL=http://127.0.0.1:8000 claude</code></pre>
           </div>
           <span class="bc-open" aria-hidden="true">↗</span>
         </div>
-        <p class="bc-summary">解掉 Qwen3.x 官方 chat template 遇中途 system 訊息回 500 的坑，以及脆弱 prefix cache 與 1M context 誤判修正。</p>
+        <p class="bc-summary">Qwen4 已修掉中途 system 訊息報錯；對照 Qwen3.x 模板修補、脆弱 prefix cache 與 1M context 誤判修正。</p>
         <div class="bc-foot">
           <div class="bc-tags"><span class="bc-tag">模板修正</span><span class="bc-tag">Prefix Cache</span></div>
           <span>避坑必讀</span>
@@ -2082,7 +2109,8 @@ ANTHROPIC_BASE_URL=http://127.0.0.1:8000 claude</code></pre>
       <table class="hybrid">
         <thead><tr><th scope="col">模型與量化</th><th scope="col">大小與放法</th><th scope="col">品質</th><th scope="col">速度（tok/s）</th><th scope="col">判斷</th></tr></thead>
         <tbody>
-          <tr class="pick"><th scope="row">Qwen3.6-35B-A3B<br>UD-IQ3_XXS</th><td>13.21GB。約 10 層 experts 放卡上，其餘在 RAM。只有 10 層是 full attention，q8_0 KV 每 token 約 10.9 KiB，64K 約 0.7GB</td><td>NVIDIA 用同一套 harness 量：SWE-bench Verified 70.1、Terminal-Bench 2.1 44.4、AA-LCR 61.1，這一級最好。3-bit 沒有公開的 KLD</td><td>decode 短 prompt 20–26、32K 16–21、64K 13–17；prefill 350–500（<code>-ub 512</code>）、600–1,000（<code>-ub 2048</code>） <span class="conf" data-c="e">推估</span></td><td><span class="verdict" data-v="rec">到貨前首選</span></td></tr>
+          <tr class="pick"><th scope="row">Qwen4-35B-A3B<br>UD-IQ2_S／UD-IQ2_XS（12/04，Engram 放 SSD）</th><td>下載 25.5／24.5 GB（拆 2 檔）：<strong>11.52 GB IQ4_NL Engram 留 SSD</strong>（<code>--load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU</code>，每 token 只讀 16 列），進記憶體主幹（含 0.49 GB 內建 MTP）僅 <strong>14.0／13.0 GB</strong>（MoE 11.6／10.4 GB，CPU 端 experts ~9.2／8.2 GB，加 Windows 共 ~12.7–14.2 GB 放得下 16GB DDR4）<span class="conf" data-c="c">已確認</span>。10 層 QSA 稀疏注意力，q8_0 KV 約 10.3 KiB/tok（64K ~0.65 GiB）。註：<code>UD-IQ3_XXS</code> 主幹達 17.21 GB 放不進 16GB Windows；<code>UD-IQ2_M</code>（15.09 GB）關瀏覽器才擦邊</td><td>原版 DeepSWE <strong>61.8</strong>、NL2Repo <strong>51.7</strong>、AA Index <strong>24.7</strong>、AA TB4.1 <strong>21.2</strong>、AutomationBench <strong>57.9</strong>（遠勝 Qwen3.6）。Unsloth 量化實測（<code>UD-IQ2_S</code>／<code>UD-IQ2_XS</code>）：Mean KLD 0.1312／0.1616、四科準確率 <strong>94.7%／93.8%</strong>（BF16 95.3%）、BFCL v3 工具呼叫 <strong>0.873／0.875</strong>（與 Q8 0.870 打平）、128K RULER 0.98–1.00 <span class="conf" data-c="r">社群回報</span>；免修中途 <code>system</code> 模板</td><td>Unsloth 文件列「8GB VRAM 開 <code>--moe-cache-mib</code> decode 95（一般 53）」為大 RAM 主機數字；在這台 3600X 6 核＋16GB DDR4 推估短 prompt decode <strong>16–24</strong>（開 <code>--spec-type draft-mtp --spec-draft-n-max 2</code> 估可 +20–30%）、prefill <strong>300–850</strong> <span class="conf" data-c="e">推估</span>。前提是 SSD 為 NVMe</td><td><span class="verdict" data-v="rec">優先實測首選</span><div class="note">原版能力跨世代領先、2-bit 工具呼叫不掉分且免換系統模板；與 Qwen3.6 並排實測，確認本機 SSD 不拖慢 mmap 即取代</div></td></tr>
+          <tr class="pick"><th scope="row">Qwen3.6-35B-A3B<br>UD-IQ3_XXS</th><td>13.21GB，無須 SSD 查表 offload。約 10 層 experts 放卡上，其餘在 RAM。只有 10 層是 full attention，q8_0 KV 每 token 約 10.9 KiB，64K 約 0.7GB</td><td>NVIDIA 用同一套 harness 量：SWE-bench Verified 70.1、Terminal-Bench 2.1 44.4、AA-LCR 61.1。3-bit 沒有公開的 KLD</td><td>decode 短 prompt 20–26、32K 16–21、64K 13–17；prefill 350–500（<code>-ub 512</code>）、600–1,000（<code>-ub 2048</code>） <span class="conf" data-c="e">推估</span></td><td><span class="verdict" data-v="alt">免 SSD 對照首選</span><div class="note">若這台 SSD 速度慢或 16GB Windows 上 Qwen4 Engram mmap 易換頁，維持用這支</div></td></tr>
           <tr><th scope="row">Qwen3.6-35B-A3B<br>UD-Q4_K_XL</th><td>22.36GB，RAM 加顯存放不下，部分 experts 要從 SSD 讀</td><td>精度比 3-bit 好</td><td>同樣 3060 Ti 8GB 配 16GB RAM 的 Ubuntu server 有人用 llama.cpp 日常跑 128K，沒附速度 <span class="conf" data-c="r">社群回報</span>。Windows 要多留 RAM 給系統，預期比 IQ3_XXS 慢</td><td><span class="verdict" data-v="watch">想要精度時試</span></td></tr>
           <tr><th scope="row">Qwen3.5-9B<br>Q4_K_M</th><td>5.68GB，整個放卡上。32K 的 q8_0 KV 約 0.5GB，64K 會很緊</td><td>BFCL-V4 66.1、LongBench v2 55.2（官方）；Terminal-Bench 2.1 約 21–30（衍生模型卡），比 Qwen3.6 低 15–23 分</td><td>decode 50–60、prefill 1,500–2,400 <span class="conf" data-c="e">推估</span></td><td><span class="verdict" data-v="alt">要速度的短任務</span></td></tr>
           <tr><th scope="row">SenseNova-Loop-9B<br>Q4（11/17）</th><td>社群 GGUF 4.97–5.63GB，整個放卡上；第 4–27 層各跑兩次，hybrid（每 4 層 1 層 full attention），q4_0 KV 開 100K 約 6.9GB 顯存。主線 llama.cpp 還不支援（#32588 在 11/19 才開），要用 fork</td><td>自報 Terminal-Bench 2.1 59.55（harness 沒寫），沒有 SWE-bench Verified；官方自己寫 coding 和 agent 任務不穩、工具定義多時會漏需求</td><td>RTX 4060 8GB（Windows、不接螢幕）實測：4.97–5.54 GB 檔短文 decode 25.9–28.3（滿 context 掉到 16.5–17.0）、prefill 702–772（7.02 GB 的 32K-HQ 版 prefill 964、decode 21.0）<span class="conf" data-c="r">社群回報</span>；這台推估短文 decode 38–46 <span class="conf" data-c="e">推估</span></td><td><span class="verdict" data-v="watch">等 llama.cpp 支援</span></td></tr>
@@ -2136,7 +2164,7 @@ ANTHROPIC_BASE_URL=http://127.0.0.1:8000 claude</code></pre>
       <table class="hybrid">
         <thead><tr><th scope="col">Runtime</th><th scope="col">Windows</th><th scope="col">Anthropic <code>/v1/messages</code></th><th scope="col">Experts 放 RAM</th><th scope="col">Prompt cache</th><th scope="col">判斷</th></tr></thead>
         <tbody>
-          <tr class="pick"><th scope="row">llama.cpp</th><td>官方需同時下載 <code>win-cpu-x64</code>（含 <code>llama-server.exe</code>、<code>llama-bench.exe</code> 與 <code>ggml-cpu-*.dll</code>）＋<code>win-cuda-12.4</code> 或 <code>13.5</code>（僅含 <code>ggml-cuda.dll</code>，皆支援 sm_86）＋對應 <code>cudart</code> zip。v1.0.0（11/13）是標 latest 的 tag，12/02 最新 build 是 b12913（已含 #32080 Windows <code>moe-cache-tune.py</code> 修正）</td><td>有，含 <code>count_tokens</code>、tools、thinking</td><td><code>--n-cpu-moe</code>、<code>-ot</code></td><td>hybrid 模型只能回到 checkpoint，很脆（#24055、#30357 到 12/02 仍開著，修正 PR #25592 還沒合併）</td><td><span class="verdict" data-v="rec">首選</span></td></tr>
+          <tr class="pick"><th scope="row">llama.cpp</th><td>官方需同時下載 <code>win-cpu-x64</code>（含 <code>llama-server.exe</code>、<code>llama-bench.exe</code> 與 <code>ggml-cpu-*.dll</code>）＋<code>win-cuda-12.4</code> 或 <code>13.5</code>（僅含 <code>ggml-cuda.dll</code>，皆支援 sm_86）＋對應 <code>cudart</code> zip。v1.0.0（11/13）是標 latest 的 tag，12/04 最新 build 是 <strong>b12973</strong>（已含 #33626 Qwen4 支援與 <code>--ple</code>，以及 #32080 Windows <code>moe-cache-tune.py</code> 修正）</td><td>有，含 <code>count_tokens</code>、tools、thinking</td><td><code>--n-cpu-moe</code>、<code>-ot</code>（含 <code>per_layer_token_embd=CPU</code>）</td><td>hybrid 模型只能回到 checkpoint，很脆（#24055、#30357 到 12/04 仍開著，修正 PR #25592 還沒合併）</td><td><span class="verdict" data-v="rec">首選</span></td></tr>
           <tr><th scope="row">LM Studio 0.4.29</th><td>有</td><td>有（0.4.1 起），官方有 Claude Code 的設定文件；沒有 <code>count_tokens</code></td><td>「force MoE weights onto CPU」的層數滑桿</td><td>有作用（6,030 token 命中 5,888），但 checkpoint 數和 cache 大小不能調</td><td><span class="verdict" data-v="alt">圖形介面的備案</span></td></tr>
           <tr><th scope="row">Ollama 0.40.18</th><td>有</td><td>有，但沒有 <code>count_tokens</code>、<code>tool_choice</code>、<code>cache_control</code></td><td>沒有（#11772）</td><td>自己排版 prompt，hybrid 模型在 system prompt 結尾不會產生 checkpoint（#30783）</td><td><span class="verdict" data-v="no">跑 MoE 不建議</span>，實測 decode 只有 llama.cpp 的 1/3–2/3</td></tr>
           <tr><th scope="row">ExLlamaV3 1.6.7＋TabbyAPI</th><td>有 wheel，要 triton-windows</td><td>沒有（PR #442 還開著），要經過 proxy</td><td>1.2.0 起可以</td><td>—</td><td><span class="verdict" data-v="no">16GB RAM 扣掉 pinned memory 太緊</span></td></tr>
@@ -2148,8 +2176,8 @@ ANTHROPIC_BASE_URL=http://127.0.0.1:8000 claude</code></pre>
     </div>
     <div class="cols">
       <div>
-        <h3>模板要換</h3>
-        <p>Claude Code 會在對話中途插入 <code>role: "system"</code> 的訊息，Qwen3.5、3.6、3.8 的官方 chat template 遇到就丟出「System message must be at the beginning」，server 回 400 或 500。llama.cpp #27367 已經以 not planned 關閉，不會修，要用 <code>--chat-template-file</code> 換成修過的 Jinja。thinking 也要靠模板保留：舊的 <code>&lt;think&gt;</code> 被刪掉的話，prefix 就變了，cache 打不中。到 11/26 上游仍沒修：Qwen 官方模板（HF 11/07 版）還是會丟這個例外，llama.cpp 也沒有改寫中途 system 訊息的選項。另一個相關問題已經修好：11/14 的 #32271 讓 Qwen3 系列寫在 thinking 區塊裡的 tool call 也會被解析（b12391 起），以前會被吞進 reasoning_content，那一輪就停住。</p>
+        <h3>模板要換（Qwen4 已修正）</h3>
+        <p><strong>Qwen4-35B-A3B 已解決此問題：</strong>官方 <code>encoding_qwen4.py</code> 與相容模板 <code>tokenizer-compat/chat_template.jinja</code> 皆直接接受對話中途的 <code>system</code>／<code>developer</code> 訊息，接 Claude Code 不再需要手動替換模板。若跑 <strong>Qwen3.5、3.6、3.8</strong>，官方模板遇到中途 <code>role: "system"</code> 仍會丟出「System message must be at the beginning」（回 400／500；llama.cpp #27367 以 not planned 關閉），照舊要用 <code>--chat-template-file</code> 換修過的 Jinja。thinking 也要靠模板保留（Qwen4 預設 <code>preserve_thinking=true</code>），否則 prefix 改變導致 cache 失效。另 11/14 的 #32271 已讓 Qwen3 寫在 thinking 裡的 tool call 可被解析（b12391 起）。</p>
       </div>
       <div>
         <h3>Prefix cache 很脆</h3>
@@ -2206,21 +2234,21 @@ ANTHROPIC_BASE_URL=http://127.0.0.1:8000 claude</code></pre>
       <li><strong>先確認硬體。</strong>SSD 是不是 NVMe（mmap 冷載入從這裡讀）、主機板晶片組（決定 PCIe 3.0 還是 4.0）、電源瓦數、Windows 10 還是 11、網卡速度。BIOS 確認有開 XMP 或 DOCP 到 3200、FCLK 1:1。</li>
       <li><strong>關掉 Sysmem Fallback。</strong>NVIDIA 控制面板 › 管理 3D 設定 › 程式設定，加入 <code>llama-server.exe</code>，把「CUDA - Sysmem Fallback Policy」改成「Prefer No Sysmem Fallback」。預設會在顯存用完時改用系統記憶體，超出約 100MB 就靜靜慢 3–6 倍；關掉之後溢位會直接 OOM，比較容易發現。<code>--fit</code> 只在載入時檢查，執行中溢位一樣會掉速。</li>
       <li><strong>騰出顯存和 RAM。</strong>能不接螢幕就不接，用 SSH 或遠端桌面管理；關掉瀏覽器和其他程式的硬體加速。pagefile 放在 NVMe 上，系統管理或固定 16–32GB，初始大小要夠大。載入方式用 <code>-lm</code>（<code>--no-mmap</code>、<code>--mlock</code> 已經拿掉了）。預設 <code>auto</code> 就是 mmap；<code>-lm dio</code> 在 Windows 上 11/09 起才真的不經過 file cache。llama-bench 時兩種都量：mmap 開機後的第一個請求可能很慢（6GB 卡在 Linux 上實測，冷 mmap 只有 0.035 tok/s），dio 只把 CPU 端約 8.7GB 的 experts 讀進 RAM，但那是私有記憶體，pagefile 要夠大。</li>
-      <li><strong>裝 llama.cpp。</strong>從 GitHub release 下載 b12913（或更新，v1.0.0 之後；b12391 起含 Qwen3 的 tool call 修正，11/25 以後的 build 已含 #32080 Windows <code>moe-cache-tune.py</code> 修正）的<strong>三包</strong>並解壓縮到同一資料夾：<code>win-cpu-x64</code>（含 <code>llama-server.exe</code>、<code>llama-bench.exe</code> 與 <code>--n-cpu-moe</code> 必備的 <code>ggml-cpu-*.dll</code>）、<code>win-cuda-12.4-x64</code> 或 <code>win-cuda-13.5-x64</code>（僅含 <code>ggml-cuda.dll</code>，皆支援 sm_86），加上對應的 <code>cudart</code> zip。</li>
-      <li><strong>用 llama-bench 掃參數。</strong>下載 Unsloth 的 UD-IQ3_XXS，從 <code>--n-cpu-moe 34</code> 往下掃，找到不溢位的最小值，再試 <code>-ub</code> 512、1024、2048。量 4K、32K、64K 的 prefill 和 decode，把數字填回這頁。也試一組「experts 全放 CPU（<code>--n-cpu-moe 99</code>）加 <code>--moe-cache-mib 2500 --moe-cache-cpu-share 0.95</code>」，跟固定 <code>--n-cpu-moe 30</code> 比 decode；<code>scripts/moe-cache-tune.py</code> 的 Windows 當掉問題（#32041）已由 #32080 修好並進入最新 b-build（b12913），現在可直接用腳本掃。
+      <li><strong>裝 llama.cpp。</strong>從 GitHub release 下載 <strong>b12973</strong>（或更新，已含 #33626 Qwen4 原生支援與 <code>--ple</code>、#32080 Windows <code>moe-cache-tune.py</code> 修正與 #32271 tool call 修正）的<strong>三包</strong>並解壓縮到同一資料夾：<code>win-cpu-x64</code>（含 <code>llama-server.exe</code>、<code>llama-bench.exe</code> 與 <code>--n-cpu-moe</code> 必備的 <code>ggml-cpu-*.dll</code>）、<code>win-cuda-12.4-x64</code> 或 <code>win-cuda-13.5-x64</code>（僅含 <code>ggml-cuda.dll</code>，皆支援 sm_86），加上對應的 <code>cudart</code> zip。</li>
+      <li><strong>用 llama-bench 掃參數（Qwen4 與 Qwen3.6 並排實測）。</strong>若確認本機是 NVMe SSD，優先下載 Unsloth 的 <code>Qwen4-35B-A3B-GGUF</code> <code>UD-IQ2_S</code>（2 檔共 25.5 GB；記憶體過緊換 <code>UD-IQ2_XS</code>），搭 <code>--load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU</code> 與 <code>--spec-type draft-mtp --spec-draft-n-max 2</code> 掃 <code>--n-cpu-moe</code> 與 <code>--moe-cache-mib</code>；同時與 <code>Qwen3.6-35B-A3B UD-IQ3_XXS</code>（免 SSD Engram 讀取）對照 4K、32K、64K 的 prefill 與 decode。<code>scripts/moe-cache-tune.py</code> 的 Windows 當掉問題（#32041）已由 #32080 修好並進入 b12973，現在可直接用腳本掃。
         <ul>
           <li><strong>怎麼比。</strong>照 0xSero 的 inference-optimisation skill 的方法：一次只改一個參數，照對照、候選、對照的順序各跑至少 6 次取中位數，候選要贏過前後兩次對照、而且超過雜訊才算。它的 <code>bench.py</code> 可以在 Mac 上跑，直接打這台的 llama-server。它在 macOS 上有幾個 bug（見 <a href="#checklist">Mac 分頁到貨後的第 10 步</a>），到 11/27 修正都還沒合併，結果要看實際輸出，不要只看數字。</li>
           <li><strong>可以參考的數字。</strong>PR #20 在兩張 RTX 3060 12GB 上跑同一個模型、experts 放 RAM：llama.cpp 從 v0.7.0 升到 11/22 的 8d60873，再把 <code>--fit-target</code> 從 1024 降到 512，decode +8%，prefill 4K +26%、32K +20%。<code>-ub 1024</code> 讓 prefill +15–16%，但放得進顯卡的 experts 變少，decode −6% 到 −10%。KV 改 q4_0 不划算，MTP 2 個 draft 在長 context 慢 10%。這頁用的是 <code>--n-cpu-moe</code>，不是 auto-fit，卡也只有一張 8GB，數字不能直接搬。</li>
           <li><strong>KV 的 q8_0 和 f16 也各量一次。</strong>這個模型 40 層裡只有 10 層有 KV：skill 的 lever 清單有一筆 KV 層很少的模型改 q8_0 之後，decode 從 45.4 掉到 27.0；PR #16 在兩張 3060 上同類的模型卻沒有差別。64K 的 f16 KV 比 q8_0 多約 0.6GB，大約少放兩層 experts。</li>
         </ul></li>
-      <li><strong>起 server。</strong><code>llama-server -m Qwen3.6-35B-A3B-UD-IQ3_XXS.gguf --alias qwen3.6-35b-a3b --host 0.0.0.0 --port 8080 --api-key &lt;自訂&gt; -ngl 99 --n-cpu-moe 30 -c 65536 -ctk q8_0 -ctv q8_0 -np 1 -b 2048 -ub 2048 --ctx-checkpoints 12 --cache-ram 2048 --chat-template-file &lt;修過的 Qwen 模板&gt;</code>。預設只聽 127.0.0.1，不加 <code>--host</code> 的話 Mac 連不進來；Windows 防火牆要開 8080。<code>-np 1</code> 很重要，預設的多個 slot 會把 KV 乘好幾倍。先從終端機手動啟動：Windows 會降低 Task Scheduler 和服務啟動的程式的磁碟優先權，Strata 實測讀模型因此慢約 15 倍。</li>
+      <li><strong>起 server。</strong>跑 <strong>Qwen4-35B-A3B</strong>：<code>llama-server -m Qwen4-35B-A3B-UD-IQ2_S-00001-of-00002.gguf --alias qwen4-35b-a3b --host 0.0.0.0 --port 8080 --api-key &lt;自訂&gt; -ngl 99 --n-cpu-moe 32 --load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU --spec-type draft-mtp --spec-draft-n-max 2 -c 65536 -ctk q8_0 -ctv q8_0 -np 1 -b 2048 -ub 1024 --ctx-checkpoints 12 --cache-ram 2048 --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0</code>（免換 Jinja 模板；若切回 <strong>Qwen3.6-35B-A3B</strong> 則改載 <code>Qwen3.6-35B-A3B-UD-IQ3_XXS.gguf</code>、拿掉 <code>--lazy-mode</code>／<code>-ot</code>／<code>--spec-type</code> 並加上 <code>--chat-template-file &lt;修過的 Qwen 模板&gt;</code>）。預設只聽 127.0.0.1，不加 <code>--host</code> 的話 Mac 連不進來；Windows 防火牆要開 8080。<code>-np 1</code> 很重要，預設的多個 slot 會把 KV 乘好幾倍。先從終端機手動啟動：Windows 會降低 Task Scheduler 和服務啟動的程式的磁碟優先權，Strata 實測讀模型因此慢約 15 倍。</li>
       <li><strong>接 Claude Code。</strong>Claude Code 跑在 Mac 上：<code>ANTHROPIC_BASE_URL=http://&lt;這台 IP&gt;:8080</code>、<code>ANTHROPIC_AUTH_TOKEN=&lt;上面的 key&gt;</code>、<code>ANTHROPIC_MODEL=qwen3.6-35b-a3b</code>、<code>CLAUDE_CODE_MAX_CONTEXT_TOKENS=65536</code>、<code>CLAUDE_CODE_ATTRIBUTION_HEADER=0</code>。背景請求也要指到同一個 ID（<code>ANTHROPIC_DEFAULT_HAIKU_MODEL</code>），否則會送出 Claude 的模型名稱。先用單檔修改的小任務測模板和工具呼叫。</li>
       <li><strong>顧散熱。</strong>長 prefill 和批次 OCR 都是滿載工作。整機峰值約 330–360W，SFX 電源要 450W 以上。可以用 <code>nvidia-smi -pl 170</code>（約 85%）換溫度，decode 幾乎不受影響：RTX 3090 從 350W 降到 250W，速度只從 32.0 變 31.7 tok/s，prefill 會慢一些。這個指令要系統管理員權限，重開機後會還原。</li>
     </ol>
   </section><section id="sff-todo" data-short-title="風險與待確認">
     <h2>風險與待確認</h2>
     <ul class="risks">
-      <li><strong>沒有同規格的實測。</strong>沒人公開過 3060 Ti 8GB 配 16GB RAM 在 Windows 上跑 Qwen3.6-35B-A3B，最接近的都是 32GB RAM。這頁的速度和可用 context 都是推估。</li>
+      <li><strong>沒有同規格的實測（含 Qwen4 的 11.52 GB Engram SSD mmap）。</strong>沒人公開過 3060 Ti 8GB 配 16GB RAM 在 Windows 上跑 Qwen4-35B-A3B 或 Qwen3.6-35B-A3B，Unsloth 的 8GB VRAM 95 tok/s 亦非 16GB RAM 規格。此外 Qwen4 的 <code>mmap</code> Engram 查表若遇到非 NVMe 慢速碟或在 Windows 16GB 下頻繁被驅逐出 standby cache，速度會明顯下降，上機時先確認 SSD 並對照 Qwen3.6。</li>
       <li><strong>RAM 很緊。</strong>13.5–15GB 的估計是關掉瀏覽器的情況。不夠時改 UD-Q2_K_XL（12.3GB），或把 context 降到 32K。</li>
       <li><strong>Compute buffer。</strong>8GB 卡上 <code>-ub 2048</code> 的 compute buffer 實際多大沒有資料；放不下就退回 1024 或 512，prefill 會掉到推估的下緣。</li>
       <li><strong>3-bit 的精度。</strong>Qwen3.6-35B-A3B 的 3-bit GGUF 沒有公開的 KLD 或 agent 分數，Unsloth 只給圖。要自己對 Q8_0 算 KLD。</li>
@@ -2232,6 +2260,10 @@ ANTHROPIC_BASE_URL=http://127.0.0.1:8000 claude</code></pre>
     </ul>
   </section><section id="sff-changelog" data-short-title="更新紀錄">
     <h2>更新紀錄</h2>
+    <h3>2026-12-04</h3>
+    <ul class="plain">
+      <li><strong>納入 Qwen4-35B-A3B（<code>UD-IQ2_S</code>／<code>UD-IQ2_XS</code>，Engram 放 SSD）與 llama.cpp b12973（#33626）。</strong>llama.cpp b12973 已合併 #33626 原生支援 Qwen4、<code>--ple</code> 與內建 MTP。核對 Unsloth GGUF 兩檔拆分：11.52 GB IQ4_NL Engram 可透過 <code>--load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU</code> 留於 SSD，<code>UD-IQ3_XXS</code> 主幹達 17.21 GB 超出 16GB Windows 預算，但 <strong><code>UD-IQ2_S</code>（主幹 14.0 GB）與 <code>UD-IQ2_XS</code>（13.0 GB）</strong> 符合本機記憶體上限，且 Unsloth 實測四科準確率 94.7%／93.8%、BFCL v3 工具呼叫 0.873／0.875（與 Q8 0.870 打平）、128K RULER 0.98–1.00，並已修正中途 <code>system</code> 訊息報錯（免修 Jinja 模板）。因原版分數大幅領先 Qwen3.6（DeepSWE 61.8、AA TB4.1 21.2），列為階段一優先實測候選，與 Qwen3.6 <code>UD-IQ3_XXS</code> 並排驗證本機 SSD 與 16GB RAM 表現（同步揭露 Unsloth 表 8GB VRAM 95 tok/s 為大 RAM 主機數據，本機推估 16–24 tok/s）。研究筆記在 <code>research_notes/2026-12-04 Qwen4-35B-A3B 與 oMLX 0.8.5 更新/qwen4_35b_a3b.md</code>。</li>
+    </ul>
     <h3>2026-12-02</h3>
     <ul class="plain">
       <li><strong>llama.cpp b12913 與 Betelgeuse v0.8.0 巡查。</strong>llama.cpp 預編譯 build 已到 b12913，正式包含 #32080（<code>moe-cache-tune.py</code> Windows 修正），設定步驟 5 改回可直接用腳本掃；但 #24055、#30357、#25592 與 SenseNova-Loop #32588 仍未關閉／合併。Betelgeuse 推出 v0.7.0／v0.8.0（11/28 宣告研究暫停，12/01 PR #15 再補 tool call），改為在 Linux RTX 3060 12GB 原生跑 Inkling 2 Mini（48.4 tok/s），但峰值顯存 11,832 MiB 且未驗證 Windows，這台 8GB 卡仍用不了。TensorFold 1.3.7（仍無 Windows 打包版與 fanout）、Strata 0.2.23（Windows file tier 仍未移植）、Claude Code 2.1.334（三個追蹤設定未改）。推薦維持 Qwen3.6-35B-A3B UD-IQ3_XXS。</li>
@@ -2275,11 +2307,16 @@ ANTHROPIC_BASE_URL=http://127.0.0.1:8000 claude</code></pre>
     </ul>
   </section><section id="sff-sources" data-short-title="參考來源">
     <h2>來源</h2>
-    <p class="measure">研究日期為 2026-11-12，2026-11-19、2026-11-21、2026-11-26、2026-11-27、2026-11-29、2026-12-02 更新。GitHub 的 issue、PR 狀態和 HF 的檔案大小都是查閱當天的。硬體規格是使用者提供的。信心標記：<span class="conf" data-c="c">已確認</span> 是官方或一手來源，<span class="conf" data-c="m">實測</span> 是附完整條件的公開實測，<span class="conf" data-c="r">社群回報</span> 是社群自己公布、沒附完整條件的數字，<span class="conf" data-c="e">推估</span> 是這個分頁自己換算的。</p>
+    <p class="measure">研究日期為 2026-11-12，2026-11-19、2026-11-21、2026-11-26、2026-11-27、2026-11-29、2026-12-02、2026-12-04 更新。GitHub 的 issue、PR 狀態和 HF 的檔案大小都是查閱當天的。硬體規格是使用者提供的。信心標記：<span class="conf" data-c="c">已確認</span> 是官方或一手來源，<span class="conf" data-c="m">實測</span> 是附完整條件的公開實測，<span class="conf" data-c="r">社群回報</span> 是社群自己公布、沒附完整條件的數字，<span class="conf" data-c="e">推估</span> 是這個分頁自己換算的。</p>
     <div class="source-list">
       <div>
         <h3>模型</h3>
         <ul>
+          <li><a href="https://huggingface.co/Qwen/Qwen4-35B-A3B" rel="noopener">Qwen/Qwen4-35B-A3B（12/04，model card、config、encoding_qwen4.py）</a></li>
+          <li><a href="https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF" rel="noopener">unsloth/Qwen4-35B-A3B-GGUF（主幹＋11.52 GB Engram 拆分與 MTP）</a></li>
+          <li><a href="https://unsloth.ai/docs/models/qwen4" rel="noopener">Unsloth：Qwen4-35B-A3B 本機指南與 KLD／BFCL／RULER 評測</a></li>
+          <li><a href="https://github.com/ggml-org/llama.cpp/pull/33626" rel="noopener">llama.cpp #33626：model: qwen4（12/03 合併，收進 b12973）</a></li>
+          <li><a href="https://github.com/ggml-org/llama.cpp/releases/tag/b12973" rel="noopener">llama.cpp b12973（含 Windows win-cpu／win-cuda 與 Qwen4 支援）</a></li>
           <li><a href="https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF" rel="noopener">prism-ml/Ternary-Bonsai-2.5-27B-GGUF（11/24）</a></li>
           <li><a href="https://github.com/PrismML-Eng/llama.cpp/releases" rel="noopener">PrismML 的 llama.cpp fork（Windows CUDA 打包版）</a></li>
           <li><a href="https://huggingface.co/drofn/Inkling-2-Mini-8GB-GGUF" rel="noopener">drofn/Inkling-2-Mini-8GB-GGUF（RTX 4060 8GB 實測）</a></li>
