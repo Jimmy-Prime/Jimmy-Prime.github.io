@@ -100,6 +100,13 @@ tr.ok td:first-child{text-decoration:none}
 .foot{font-size:14px;color:var(--mute)}
 .foot li{margin:4px 0}
 .empty{color:var(--mute);padding:20px 0}
+.gear td:first-child{white-space:nowrap;font-weight:500}
+.gear td:last-child{color:var(--mute)}
+.buy{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:22px}
+.buy h3{margin-bottom:8px}
+.buy ul{margin:0;padding-left:1.2em}
+.buy li{margin:6px 0}
+@media(max-width:900px){.buy{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}.princ{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){
 .row,.axis{grid-template-columns:6.2em minmax(0,1fr) 4.4em;gap:8px}
@@ -149,11 +156,42 @@ th,td{padding:6px 4px}
 </div>
 </section>
 
+<section class="band" id="gear">
+<div class="wrap">
+<h2>開始掛之前先換裝：銀行裡就有，不用花錢</h2>
+<p>存檔裡很多技能欄位是空的，對應的裝備卻放在銀行。下面這些換完，伐木大約快 8～10%，其他技能各快一點。</p>
+<div class="tables"><table class="gear"><thead><tr><th>技能</th><th>欄位</th><th>換成</th><th>效果</th></tr></thead><tbody>
+<tr><td>伐木</td><td>藥水（空）</td><td>Woodcutting Potion P2A，銀行有 644 瓶；用完換 P1A（5,008 瓶）</td><td>雙倍傷害 +8%</td></tr>
+<tr><td>伐木</td><td>飾品兩格</td><td>Feathers Flax Basket 換成 Astral Silver Topaz Amulet，空格放 Astral Gold Topaz Ring</td><td>雙倍傷害 +2%、間隔 −2%。籃子只對亞麻有用</td></tr>
+<tr><td>烹飪</td><td>手套（空）</td><td>Rabbit Oven Mitts，銀行有 2,664 雙</td><td>熟練度 +30。你現在燒焦率只有 0.4%，主要幫到高難度料理</td></tr>
+<tr><td>敏捷</td><td>飾品兩格（空）</td><td>Balancing Cheat Sheet（銀行 883 張），另一格放 Jumping Cheat Sheet</td><td>該技巧的障礙難度 −1，正好對上 Jumping、Balancing 練到 15 級那 +4 分</td></tr>
+<tr><td>釣魚</td><td>飾品第二格（空）</td><td>Astral Silver Sapphire Ring，銀行有 1 個</td><td>經驗 +2%</td></tr>
+<tr><td>草藥</td><td>催化劑（空）</td><td>Geode Dust，銀行有 3,400</td><td>非戰鬥藥水 +4% 雙倍</td></tr>
+<tr><td>畜牧</td><td>飾品第二格（空）</td><td>Giant Honeycomb，銀行有 8 個</td><td>飼料保留 +3%、食量 −10%</td></tr>
+<tr><td>農耕</td><td>飾品（空）</td><td>商店買 Maple Scarecrow，300 GP + 5 Maple Log</td><td>防蟲 +20</td></tr>
+<tr><td>鍛造</td><td>手套</td><td>維持 Hobforge Gloves，不要換成銀行的 Smithing Gloves I</td><td>它的 1% 跳過步驟能推進「再跳過 101 次」那 +2 分</td></tr>
+</tbody></table></div>
+<div class="buy">
+<div class="card"><h3>值得花的兩筆</h3><ul>
+<li><b>Unlock Bonfire，15,000 GP。</b>你現在有 19,246 GP。生火 25 級起的 Willow 營火讓全技能經驗 +1%，也提高 Ash、Charcoal 的產出。生火的 Ash 5,000（現在 2,222）和 Charcoal 2,500（現在 375）兩個 Easy 共 +4 分。</li>
+<li><b>Jumping Cheat Sheet，90 個 Agility Mark 換 1,000 張。</b>你有 108 個。Mastery 任務算的是「拿過」的 Mark，花掉不影響那 +3 分。</li>
+</ul></div>
+<div class="card"><h3>先不要衝的商店升級</h3><ul>
+<li>你已經買了 160 項商店升級，便宜的工具大致都有了。</li>
+<li>剩下現在能買的：Rune Axe Head（15 萬 GP + 125 Runite Bar，雙倍傷害 +3%）、Fletching Station IV（10 萬 + 250 Mithril Bar）、Adamant Cookstation（25 萬 + 200 Adamantite Bar）、Adamant Binoculars（10 萬 + 500 Adamantite Bar + 500 Molten Glass）。</li>
+<li>你手上只有 3 根 Runite Bar、65 根 Adamantite Bar。每項只快 2～5%，湊錢湊金屬條的時間比省下的還多。要衝 Rank 7 或 99 級時再買。</li>
+<li>釣魚到 55 級會解鎖 Rune Reel（最長間隔 −1 秒），一樣卡 125 根 Runite Bar。</li>
+</ul></div>
+</div>
+</div>
+</section>
+
 <section class="band">
 <div class="wrap">
-<h2>七條原則決定順序</h2>
+<h2>八條原則決定順序</h2>
 <ul class="princ">
 <li><b>Rank 4 只要 20%</b>門檻是該技能任務總分的 20%。挑最便宜的分數就好，不用面面俱到。</li>
+<li><b>先到 Rank 2 再練等級</b>Rank 2 只要總分 5%，每個技能都送經驗 +10%。生火、釣魚各差 2 分，烹飪差 3、符文差 4、製箭差 6，先清幾個 Novice 再開始練。</li>
 <li><b>Novice、Easy 最划算</b>同一條任務鏈共用一個計數。Adept 通常要 Easy 的 4～6 倍數量，只多 1 分。</li>
 <li><b>升級比深挖便宜</b>每解鎖一個新配方就多一組 Novice。低等級技能（草藥、獸製、符文、遠程、魔法）靠升級拿分。</li>
 <li><b>一個動作算兩條</b>煮 Beef Sandwich 同時推進「Beef Sandwich」和「三明治」兩條；鍛造的武器、護甲也一樣。</li>
@@ -196,6 +234,7 @@ th,td{padding:6px 4px}
 <li>想核對的話：遊戲裡打開伐木的 Mastery Guild，應該是 52 分、Rank 3。</li>
 <li>狩獵有 9 個「抓到不同物種／收藏品」任務（共 58 分）無法從存檔判斷，當作未完成計算。</li>
 <li>標 <span class="guess">≈</span> 的時數是猜的（觸發機率型任務，或存檔沒有該技能的速度紀錄）。</li>
+<li>估時沒算換裝和 Rank 2 的經驗加成，實際會再少一些。</li>
 <li>符文的估時大多是材料：Rune Essence 和各種符文要幾萬個，建議排最後。</li>
 </ul>
 </div>
