@@ -9,17 +9,19 @@
 <script>
 (function(){var r=document.documentElement,c;try{c=localStorage.getItem('prime-color-scheme');if(!c){var o=localStorage.getItem('theme');if(o==='light'||o==='dark'){c=o;localStorage.setItem('prime-color-scheme',c);localStorage.removeItem('theme');}}}catch(e){}if(c!=='light'&&c!=='dark')c='auto';r.dataset.colorSchemeChoice=c;r.dataset.colorScheme=c!=='auto'?c:matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';})();
 </script>
-<link rel="stylesheet" href="../assets/prime/prime.css?v=20261210">
+<link rel="stylesheet" href="../assets/prime/prime.css?v=20261210b">
 <link rel="icon" href="../assets/prime/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../assets/prime/apple-touch-icon.png" sizes="180x180">
 <style>
-  .article-head { max-width: var(--measure); margin: 0 auto 32px; }
+  .article-head { margin: 0 0 32px; }
   .article-meta { margin-top: 12px; color: var(--text-muted); font-size: 14px; line-height: 20px; }
-  .article-figure { max-width: 840px; margin: 32px auto; padding: 0; }
+  .article-figure { margin: 32px 0; padding: 0; }
   .article-figure img { display: block; width: 100%; height: auto; border-radius: 16px; }
   .article-figure figcaption { margin-top: 12px; color: var(--text-muted); font-size: 12px; line-height: 16px; text-align: center; }
   .article-callout { margin: 24px 0; padding: 20px 24px; border-radius: 16px; background: var(--surface); color: var(--text); }
   @media (max-width: 700px) {
+    .article-head { margin-bottom: 24px; }
+    .article-figure { margin: 24px 0; }
     .article-callout { padding: 16px; }
   }
 </style>

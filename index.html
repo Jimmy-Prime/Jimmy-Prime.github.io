@@ -9,15 +9,16 @@
 <script>
 (function(){var r=document.documentElement,c;try{c=localStorage.getItem('prime-color-scheme');if(!c){var o=localStorage.getItem('theme');if(o==='light'||o==='dark'){c=o;localStorage.setItem('prime-color-scheme',c);localStorage.removeItem('theme');}}}catch(e){}if(c!=='light'&&c!=='dark')c='auto';r.dataset.colorSchemeChoice=c;r.dataset.colorScheme=c!=='auto'?c:matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';})();
 </script>
-<link rel="stylesheet" href="./assets/prime/prime.css?v=20261210">
+<link rel="stylesheet" href="./assets/prime/prime.css?v=20261210b">
 <link rel="icon" href="./assets/prime/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./assets/prime/apple-touch-icon.png" sizes="180x180">
 <style>
   .idx-hero { margin: 24px 0 40px; }
   .idx-hero h1 { font-size: 48px; line-height: 1.08; letter-spacing: -.03em; display: inline-block; padding-bottom: 4px; }
   .idx-hero p { margin: 12px 0 0; color: var(--text-muted); font-size: 16px; line-height: 24px; }
-  .idx-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
-  .idx-card { display: grid; gap: 8px; padding: 24px; border-radius: 16px; background: var(--surface); text-decoration: none; transition: background-color var(--duration-micro) var(--ease-base), transform var(--duration-micro) var(--ease-base); }
+  .idx-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .idx-list > li:first-child:nth-last-child(odd) { grid-column: 1 / -1; }
+  .idx-card { display: grid; align-content: start; gap: 8px; height: 100%; padding: 24px; border-radius: 16px; background: var(--surface); text-decoration: none; transition: background-color var(--duration-micro) var(--ease-base), transform var(--duration-micro) var(--ease-base); }
   .idx-card:active { transform: scale(.98); }
   @media (hover: hover) and (pointer: fine) {
     .idx-card:hover { background: var(--surface-2); }
@@ -30,6 +31,10 @@
     .idx-card:hover .idx-title::after { background: var(--accent); }
   }
   .idx-desc { margin: 0; color: var(--text-muted); font-size: 14px; line-height: 22px; }
+  @media (max-width: 767px) {
+    .idx-list { grid-template-columns: 1fr; }
+    .idx-list > li:first-child:nth-last-child(odd) { grid-column: auto; }
+  }
   @media (max-width: 700px) {
     .idx-hero { margin: 8px 0 24px; }
     .idx-hero h1 { font-size: 36px; }

@@ -60,8 +60,11 @@
   /* Typography, layout & motion */
   --font-body: 'Geist', 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', system-ui, -apple-system, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
-  --measure: 640px;
-  --page-max: 1120px;
+  --page-max: 1280px;
+  --page-pad: 24px;
+  --gutter-left: max(var(--page-pad), env(safe-area-inset-left, 0px));
+  --gutter-right: max(var(--page-pad), env(safe-area-inset-right, 0px));
+  --measure: 100%;
   --ease-base: cubic-bezier(0.22, 1, 0.36, 1);
   --duration-micro: 300ms;
   --duration-move: 500ms;
@@ -314,7 +317,7 @@ html[data-archetype] input[type='radio'] {
   align-items: center;
   gap: 4px;
   width: max-content;
-  max-width: calc(100% - 32px);
+  max-width: calc(100% - var(--gutter-left) - var(--gutter-right));
   margin: 24px auto 0;
   padding: 4px;
   border-radius: 9999px;
@@ -541,6 +544,9 @@ html[data-color-scheme-choice='auto'] .prime-popover [data-scheme-choice='auto']
   }
 }
 @media (max-width: 700px) {
+  :root {
+    --page-pad: 16px;
+  }
   .prime-island {
     top: 16px;
     margin-top: 16px;
@@ -562,28 +568,24 @@ html[data-color-scheme-choice='auto'] .prime-popover [data-scheme-choice='auto']
   color: transparent;
 }
 .prime-main {
+  width: 100%;
   max-width: var(--page-max);
   margin: 0 auto;
-  padding: 40px 24px 0;
-}
-html[data-archetype='index'] .prime-main {
-  max-width: var(--measure);
-}
-html[data-archetype='instrument'] .prime-main,
-html[data-archetype='schematic'] .prime-main {
-  max-width: 1280px;
+  padding: 40px var(--gutter-right) 0 var(--gutter-left);
 }
 @media (max-width: 700px) {
   .prime-main {
-    padding: 24px 16px 0;
+    padding-top: 24px;
   }
 }
 
 .prime-prose {
-  max-width: var(--measure);
+  width: 100%;
+  max-width: none;
 }
 .prime-prose-centered {
-  max-width: var(--measure);
+  width: 100%;
+  max-width: none;
   margin-left: auto;
   margin-right: auto;
 }
@@ -680,6 +682,9 @@ html[data-archetype='schematic'] .prime-main {
   .prime-card {
     padding: 16px;
   }
+  .prime-prose blockquote {
+    padding: 16px;
+  }
 }
 .prime-btn {
   display: inline-flex;
@@ -719,19 +724,13 @@ html[data-archetype='schematic'] .prime-main {
 
 /* 7. Unified Site Footer */
 .prime-footer {
+  width: 100%;
   max-width: var(--page-max);
   margin: 64px auto 0;
-  padding: 24px 24px 48px;
+  padding: 24px var(--gutter-right) 48px var(--gutter-left);
   font-size: 12px;
   line-height: 16px;
   color: var(--text-soft);
-}
-html[data-archetype='index'] .prime-footer {
-  max-width: var(--measure);
-}
-html[data-archetype='instrument'] .prime-footer,
-html[data-archetype='schematic'] .prime-footer {
-  max-width: 1280px;
 }
 .prime-footer-inner {
   display: flex;
@@ -775,7 +774,8 @@ html[data-archetype='schematic'] .prime-footer {
 @media (max-width: 700px) {
   .prime-footer {
     margin-top: 48px;
-    padding: 16px 16px 32px;
+    padding-top: 16px;
+    padding-bottom: 32px;
   }
 }
 
