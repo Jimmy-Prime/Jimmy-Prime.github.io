@@ -540,20 +540,6 @@
     setTxt('kpi-mac-ttft', duration(ttftLo, ttftHi));
   }
 
-  // ---------- 主題 ----------
-
-  function initTheme() {
-    const btn = document.querySelector('.theme-toggle');
-    if (!btn) return;
-    btn.addEventListener('click', () => {
-      const root = document.documentElement;
-      const cur = root.getAttribute('data-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-      const next = cur === 'dark' ? 'light' : 'dark';
-      root.setAttribute('data-theme', next);
-      try { localStorage.setItem('theme', next); } catch (e) { /* 無痕模式等情況存不了，沒關係 */ }
-    });
-  }
-
   // ---------- 啟動 ----------
 
   renderHero();
@@ -566,7 +552,6 @@
   initPlanner();
   renderSources();
   renderCockpitMetrics();
-  initTheme();
   window.__fitMaps = fitLabels;
   requestAnimationFrame(() => fitLabels());
   let t;

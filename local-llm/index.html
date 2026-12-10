@@ -1,65 +1,52 @@
 <!doctype html>
-<html lang="zh-Hant-TW" data-depth-mode="2">
+<html lang="zh-Hant-TW" data-archetype="instrument" data-depth-mode="2">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>本機 LLM 規劃：M5 Ultra、兩台串聯、M1 Pro 與 3060 Ti</title>
+<title>本機 LLM 規劃：M5 Ultra、兩台串聯、M1 Pro 與 3060 Ti · Jimmy-Prime</title>
 <meta name="description" content="M5 Ultra 512GB 跑本機 LLM 的規劃：benchmark 門檻、候選模型、量化、server 與速度推估，加上兩台串聯、M1 Pro 32GB 筆電和 RTX 3060 Ti 小機殼能跑什麼。">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
-<link rel="stylesheet" href="assets/style.css">
+<link rel="preload" href="../assets/prime/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script>
-  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+(function(){var r=document.documentElement,c;try{c=localStorage.getItem('prime-color-scheme');if(!c){var o=localStorage.getItem('theme');if(o==='light'||o==='dark'){c=o;localStorage.setItem('prime-color-scheme',c);localStorage.removeItem('theme');}}}catch(e){}if(c!=='light'&&c!=='dark')c='auto';r.dataset.colorSchemeChoice=c;r.dataset.colorScheme=c!=='auto'?c:matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';})();
 </script>
+<link rel="stylesheet" href="../assets/prime/prime.css?v=20261210">
+<link rel="icon" href="../assets/prime/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/prime/apple-touch-icon.png" sizes="180x180">
+<link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
-<a class="skip" href="#workspace">跳到主要內容</a>
+<a class="skip-link" href="#mainContent">跳至主要內容</a>
 
-<header class="site-header">
-  <div class="topbar">
-    <p class="brand">
-      <span class="brand-title">本機 LLM 規劃</span>
-      <span class="brand-meta">UPDATED 2026-12-04 · 4 RIGS</span>
-    </p>
-    <div class="topbar-actions">
-      <button type="button" class="tool-btn" id="search-open-btn" aria-label="搜尋全部章節">
-        <span>搜尋全站</span><kbd>/</kbd>
-      </button>
-      <button type="button" class="tool-btn" id="full-read-toggle" aria-pressed="false" title="展開該機器全部章節以便瀏覽或 Cmd+F">
-        全文檢視
-      </button>
-      <button type="button" class="tool-btn theme-toggle" aria-label="切換深淺色">
-        深淺色
-      </button>
-    </div>
-  </div>
-
-  <nav class="fleet-bar" role="tablist" aria-label="機隊方案切換">
-    <button type="button" class="fleet-tab" role="tab" id="tab-fleet" aria-controls="fleet" aria-selected="false" tabindex="-1" data-label="4 台總覽對照">
-      <span class="ft-top"><span class="ft-name">4 台總覽對照</span><span class="ft-dot" data-s="overview" aria-hidden="true"></span></span>
-      <span class="ft-sub">機隊分工・預算與角色矩陣</span>
-    </button>
-    <button type="button" class="fleet-tab" role="tab" id="tab-mac" aria-controls="mac" aria-selected="true" tabindex="0" data-label="M5 Ultra 512GB">
-      <span class="ft-top"><span class="ft-name">M5 Ultra 512GB</span><span class="ft-dot" data-s="primary" aria-hidden="true"></span></span>
-      <span class="ft-sub">主力・DeepSeek V4.1・2027/01</span>
-    </button>
-    <button type="button" class="fleet-tab" role="tab" id="tab-duo" aria-controls="duo" aria-selected="false" tabindex="-1" data-label="兩台 M5 Ultra 256GB">
-      <span class="ft-top"><span class="ft-name">2× M5 Ultra 256GB</span><span class="ft-dot" data-s="hold" aria-hidden="true"></span></span>
-      <span class="ft-sub">備案・暫不採用・TB5 RDMA</span>
-    </button>
-    <button type="button" class="fleet-tab" role="tab" id="tab-m1p" aria-controls="m1p" aria-selected="false" tabindex="-1" data-label="M1 Pro 32GB">
-      <span class="ft-top"><span class="ft-name">M1 Pro 32GB</span><span class="ft-dot" data-s="live" aria-hidden="true"></span></span>
-      <span class="ft-sub">公司筆電・Qwen3.6 35B-A3B</span>
-    </button>
-    <button type="button" class="fleet-tab" role="tab" id="tab-sff" aria-controls="sff" aria-selected="false" tabindex="-1" data-label="RTX 3060 Ti 小機殼">
-      <span class="ft-top"><span class="ft-name">3060 Ti 小機殼</span><span class="ft-dot" data-s="live" aria-hidden="true"></span></span>
-      <span class="ft-sub">現用 35B IQ3 → RAG OCR</span>
-    </button>
+<header class="prime-island">
+  <a class="prime-mark" href="../" aria-label="Jimmy-Prime 首頁"><span aria-hidden="true">P</span></a>
+  <nav class="prime-island-nav fleet-bar" role="tablist" aria-label="機隊方案切換" data-keyboard-scroll>
+    <button type="button" class="fleet-tab" role="tab" id="tab-fleet" aria-controls="fleet" aria-selected="false" tabindex="-1" data-label="4 台總覽對照">總覽</button>
+    <button type="button" class="fleet-tab" role="tab" id="tab-mac" aria-controls="mac" aria-selected="true" tabindex="0" data-label="M5 Ultra 512GB">M5 Ultra</button>
+    <button type="button" class="fleet-tab" role="tab" id="tab-duo" aria-controls="duo" aria-selected="false" tabindex="-1" data-label="兩台 M5 Ultra 256GB">2× M5</button>
+    <button type="button" class="fleet-tab" role="tab" id="tab-m1p" aria-controls="m1p" aria-selected="false" tabindex="-1" data-label="M1 Pro 32GB">M1 Pro</button>
+    <button type="button" class="fleet-tab" role="tab" id="tab-sff" aria-controls="sff" aria-selected="false" tabindex="-1" data-label="RTX 3060 Ti 小機殼">3060 Ti</button>
   </nav>
+  <button type="button" class="prime-scheme-btn" id="search-open-btn" aria-label="搜尋全部章節 (/)" title="搜尋全部章節 (/)">
+    <svg class="prime-icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/></svg>
+  </button>
+  <button class="prime-scheme-btn" type="button" popovertarget="schemeMenu" aria-label="外觀" title="外觀">
+    <svg class="prime-icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm8,16.37a86.4,86.4,0,0,1,16,3V212.67a86.4,86.4,0,0,1-16,3Zm32,9.26a87.81,87.81,0,0,1,16,10.54V195.83a87.81,87.81,0,0,1-16,10.54ZM40,128a88.11,88.11,0,0,1,80-87.63V215.63A88.11,88.11,0,0,1,40,128Zm160,50.54V77.46a87.82,87.82,0,0,1,0,101.08Z"/></svg>
+  </button>
 </header>
+<div id="schemeMenu" class="prime-popover" role="group" aria-label="外觀" popover="manual" data-prime-popover>
+  <button type="button" data-scheme-choice="light" aria-pressed="false">淺色</button>
+  <button type="button" data-scheme-choice="dark" aria-pressed="false">深色</button>
+  <button type="button" data-scheme-choice="auto" aria-pressed="false">自動</button>
+</div>
 
-<main id="workspace" class="workspace">
+<main id="mainContent" class="workspace">
+  <div class="llm-page-bar">
+    <div class="llm-page-id">
+      <h1 class="llm-page-title">本機 LLM 規劃</h1>
+      <span class="llm-page-meta">2026-12-04 · 4 台硬體</span>
+    </div>
+    <button type="button" class="llm-pill-btn" id="full-read-toggle" aria-pressed="false" title="展開該機器全部章節以便瀏覽或 Cmd+F">全文檢視</button>
+  </div>
   <div class="full-read-banner">
     <span>目前為<strong>全文檢視模式</strong>（已自動展開全部章節與 L3 鑑識細節，方便 Cmd+F 搜尋或列印）。</span>
     <button type="button" class="chip-btn" id="exit-full-read">回到駕駛艙</button>
@@ -74,7 +61,7 @@
           <span class="pill accent">4 台硬體分工矩陣</span>
           <span>2026-12-04 狀態</span>
         </div>
-        <h1>本機 LLM 機隊總覽</h1>
+        <h2 class="mission-title">本機 LLM 機隊總覽</h2>
         <p class="mission-one-liner">
           一套互補的本機 AI 機隊配置：以 <strong>M5 Ultra 512GB</strong> 承接長程 Coding Agent 與 1M 文件分析，現有筆電與小機殼負責過渡期及日後周邊分工；點任一張硬體卡即進入該機駕駛艙。
         </p>
@@ -201,7 +188,7 @@
           <span>NT$805,400（2TB SSD）</span>
           <span>預計 2027/01 到貨</span>
         </div>
-        <h1>M5 Ultra 512GB 駕駛艙</h1>
+        <h2 class="mission-title">M5 Ultra 512GB 駕駛艙</h2>
         <p class="mission-one-liner">
           主力 <strong>DeepSeek V4.1 Flash 1017</strong> 原精度不重壓（Engram 放 SSD），搭 <strong>oMLX 0.8.5 / CED / DSpark</strong>；原生 1M context 仍保有充裕 prompt cache。點任一卡片於右側滑出詳解。
         </p>
@@ -998,7 +985,7 @@
           <span>NT$810,180（含兩條 TB5 Pro 線）</span>
           <span>只比單台 512GB 多 NT$4,780</span>
         </div>
-        <h1>兩台 M5 Ultra 256GB 串聯評估</h1>
+        <h2 class="mission-title">兩台 M5 Ultra 256GB 串聯評估</h2>
         <p class="mission-one-liner">
           硬體帳面多一倍 GPU 與 SSD，但 <strong>DeepSeek 推估 decode 僅 0.9–1.1×</strong>、兩台實機穩定性尚未被驗證；建議維持單台 512GB，未來加速優先看 <strong>Prefill Accelerator</strong>。
         </p>
@@ -1561,7 +1548,7 @@ ANTHROPIC_BASE_URL=http://127.0.0.1:8000 claude</code></pre>
           <span>32GB 統一記憶體</span>
           <span>200 GB/s 頻寬</span>
         </div>
-        <h1>M1 Pro 32GB 小模型駕駛艙</h1>
+        <h2 class="mission-title">M1 Pro 32GB 小模型駕駛艙</h2>
         <p class="mission-one-liner">
           這台卡在<strong>算力</strong>不是記憶體：12/04 起日常主力升級為 <strong>Qwen4-35B-A3B</strong>（oQ3e-mtp 開 SSD N-gram Offload，常駐 RAM 僅 18.1 GB、DeepSWE 61.8／AA TB4.1 21.2）；原主力 Qwen3.6 留作成熟備援，27B dense 不接 Claude Code。
         </p>
@@ -1960,7 +1947,7 @@ ANTHROPIC_BASE_URL=http://127.0.0.1:8000 claude</code></pre>
           <span>Ryzen 5 3600X</span>
           <span>16GB DDR4 + RTX 3060 Ti 8GB</span>
         </div>
-        <h1>RTX 3060 Ti 小機殼雙階段規劃</h1>
+        <h2 class="mission-title">RTX 3060 Ti 小機殼雙階段規劃</h2>
         <p class="mission-one-liner">
           8GB 顯存＋16GB RAM 雙重受限。<strong>階段一（到貨前）</strong>用 llama.cpp b12973+ 並排實測 <strong>Qwen4-35B-A3B UD-IQ2_S</strong>（Engram 放 SSD）與 <strong>Qwen3.6 3-bit</strong>；<strong>階段二（到貨後）</strong>專職 RAG 批次 OCR、文件解析與大量 embedding。
         </p>
@@ -2488,6 +2475,15 @@ ANTHROPIC_BASE_URL=http://127.0.0.1:8000 claude</code></pre>
 
 <div class="tooltip" id="tooltip" role="tooltip" hidden></div>
 
+<footer class="prime-footer">
+  <div class="prime-footer-inner">
+    <a class="prime-footer-brand" href="../"><span class="prime-mini-mark" aria-hidden="true">P</span><span>Jimmy-Prime</span></a>
+    <span>更新於 <time datetime="2026-12-04">2026-12-04</time> · 4 台本機 LLM 硬體規劃</span>
+    <a href="../">回到全部作品</a>
+  </div>
+</footer>
+
+<script src="../assets/prime/prime.js?v=20261210" defer></script>
 <script src="assets/data.js"></script>
 <script src="assets/app.js"></script>
 <script src="assets/tabs.js"></script>

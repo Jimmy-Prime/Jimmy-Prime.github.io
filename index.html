@@ -1,27 +1,110 @@
 <!doctype html>
-<html lang="zh-Hant-TW">
+<html lang="zh-Hant-TW" data-archetype="index">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jimmy-Prime</title>
+<meta name="description" content="Jimmy-Prime 的技術筆記、研究整理與互動工具。">
+<link rel="preload" href="./assets/prime/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+(function(){var r=document.documentElement,c;try{c=localStorage.getItem('prime-color-scheme');if(!c){var o=localStorage.getItem('theme');if(o==='light'||o==='dark'){c=o;localStorage.setItem('prime-color-scheme',c);localStorage.removeItem('theme');}}}catch(e){}if(c!=='light'&&c!=='dark')c='auto';r.dataset.colorSchemeChoice=c;r.dataset.colorScheme=c!=='auto'?c:matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';})();
+</script>
+<link rel="stylesheet" href="./assets/prime/prime.css?v=20261210">
+<link rel="icon" href="./assets/prime/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./assets/prime/apple-touch-icon.png" sizes="180x180">
 <style>
-  :root { color-scheme: light dark; }
-  body { font-family: system-ui, -apple-system, "Noto Sans TC", sans-serif; max-width: 640px; margin: 4rem auto; padding: 0 1.25rem; line-height: 1.6; }
-  h1 { font-size: 1.5rem; margin-bottom: 1.5rem; }
-  ul { list-style: none; padding: 0; }
-  li { margin: 0 0 1.25rem; }
-  a { font-weight: 600; font-size: 1.1rem; }
-  p { margin: .25rem 0 0; opacity: .75; }
+  .idx-hero { margin: 24px 0 40px; }
+  .idx-hero h1 { font-size: 48px; line-height: 1.08; letter-spacing: -.03em; display: inline-block; padding-bottom: 4px; }
+  .idx-hero p { margin: 12px 0 0; color: var(--text-muted); font-size: 16px; line-height: 24px; }
+  .idx-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+  .idx-card { display: grid; gap: 8px; padding: 24px; border-radius: 16px; background: var(--surface); text-decoration: none; transition: background-color var(--duration-micro) var(--ease-base), transform var(--duration-micro) var(--ease-base); }
+  .idx-card:active { transform: scale(.98); }
+  @media (hover: hover) and (pointer: fine) {
+    .idx-card:hover { background: var(--surface-2); }
+  }
+  .idx-meta { display: flex; align-items: center; gap: 8px; font-size: 12px; line-height: 16px; color: var(--text-soft); }
+  .idx-tag { padding: 2px 8px; border-radius: 6px; background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .idx-title { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; color: var(--text-bright); font-size: 18px; line-height: 28px; font-weight: 600; letter-spacing: -.01em; }
+  .idx-title::after { content: ''; flex: none; width: 16px; height: 16px; background: var(--text-soft); -webkit-mask: var(--icon-arrow-up-right) center/contain no-repeat; mask: var(--icon-arrow-up-right) center/contain no-repeat; transition: background-color var(--duration-micro) var(--ease-base); }
+  @media (hover: hover) and (pointer: fine) {
+    .idx-card:hover .idx-title::after { background: var(--accent); }
+  }
+  .idx-desc { margin: 0; color: var(--text-muted); font-size: 14px; line-height: 22px; }
+  @media (max-width: 700px) {
+    .idx-hero { margin: 8px 0 24px; }
+    .idx-hero h1 { font-size: 36px; }
+    .idx-card { padding: 16px; }
+  }
 </style>
 </head>
 <body>
-<h1>Jimmy-Prime</h1>
-<ul>
-  <li><a href="multi-agent-architecture/">當我同時養了 4 個 AI CLI：單人多模型 Agent 總機與會診架構實戰</a><p>維護十多個個人專案時演進出的三層架構：三層記憶總機（只讀最小集合）、跨 CLI 分層派工，以及帶 APFS clone 與 OS 級 Sandbox／Tool Gate 的多模型獨立會診（Agent Council）。</p></li>
-  <li><a href="melvor-idle-2/">Melvor Idle 2：每個技能到 Mastery Rank 4</a><p>Mastery Guild 各技能和 Rank 4 的差距排行、建議順序，以及每個技能挑好的任務清單（材料、需要等級、粗估時數，可勾選）。依 0.11.8 版與個人存檔進度規劃。</p></li>
-  <li><a href="huang-senate-hearing/">黃仁勳參議院聽證會：完整逐字稿、提問與回應分析</a><p>2026-12-03 美國參議院銀行委員會聽證會的中英對照逐字稿、23 位參議員提問手法與時間分配分析、黃仁勳回應與治理檢視、關鍵法案對照、一手事實查證與政治獻金利益揭露。</p></li>
-  <li><a href="local-llm/">本機 LLM 規劃：M5 Ultra、兩台串聯、M1 Pro 與 3060 Ti</a><p>M5 Ultra 512GB 跑本機 LLM 的規劃（benchmark 門檻、候選模型、量化、速度），加上兩台串聯、M1 Pro 32GB 筆電和 RTX 3060 Ti 小機殼能跑什麼。</p></li>
-  <li><a href="musevis-wiring/">MuseVis 燈條接線</a><p>WS2812B 燈條接 Pico H GP2 的接法、元件與線徑建議。</p></li>
-</ul>
+<a class="skip-link" href="#mainContent">跳至主要內容</a>
+
+<header class="prime-island">
+  <a class="prime-mark" href="./" aria-label="Jimmy-Prime 首頁"><span aria-hidden="true">P</span></a>
+  <span class="prime-island-label">Jimmy-Prime</span>
+  <button class="prime-scheme-btn" type="button" popovertarget="schemeMenu" aria-label="外觀" title="外觀">
+    <svg class="prime-icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm8,16.37a86.4,86.4,0,0,1,16,3V212.67a86.4,86.4,0,0,1-16,3Zm32,9.26a87.81,87.81,0,0,1,16,10.54V195.83a87.81,87.81,0,0,1-16,10.54ZM40,128a88.11,88.11,0,0,1,80-87.63V215.63A88.11,88.11,0,0,1,40,128Zm160,50.54V77.46a87.82,87.82,0,0,1,0,101.08Z"/></svg>
+  </button>
+</header>
+<div id="schemeMenu" class="prime-popover" role="group" aria-label="外觀" popover="manual" data-prime-popover>
+  <button type="button" data-scheme-choice="light" aria-pressed="false">淺色</button>
+  <button type="button" data-scheme-choice="dark" aria-pressed="false">深色</button>
+  <button type="button" data-scheme-choice="auto" aria-pressed="false">自動</button>
+</div>
+
+<main id="mainContent" class="prime-main">
+  <section class="idx-hero">
+    <h1 class="prime-hero-text">Jimmy-Prime</h1>
+    <p>系統架構筆記、公開研究整理與純前端互動工具。</p>
+  </section>
+
+  <ul class="idx-list">
+    <li>
+      <a class="idx-card" href="multi-agent-architecture/">
+        <span class="idx-meta"><span class="idx-tag">架構筆記</span><time datetime="2026-12-10">2026-12-10</time></span>
+        <span class="idx-title">當我同時養了 4 個 AI CLI：單人多模型 Agent 總機與會診架構實戰</span>
+        <p class="idx-desc">維護十多個個人專案時演進出的三層架構：三層記憶總機（只讀最小集合）、跨 CLI 分層派工，以及帶 APFS clone 與 OS 級 Sandbox／Tool Gate 的多模型獨立會診（Agent Council）。</p>
+      </a>
+    </li>
+    <li>
+      <a class="idx-card" href="melvor-idle-2/">
+        <span class="idx-meta"><span class="idx-tag">互動工具</span><time datetime="2026-12-09">2026-12-09</time></span>
+        <span class="idx-title">Melvor Idle 2：全技能 Mastery Rank 1–6 動態攻略與存檔規劃</span>
+        <p class="idx-desc">支援 Rank 1–6 目標切換與純瀏覽器端存檔匯入：各技能差距排行、建議順序、裝備與刷錢建議，以及可勾選的任務清單（依 0.11.8 版資料建置）。</p>
+      </a>
+    </li>
+    <li>
+      <a class="idx-card" href="huang-senate-hearing/">
+        <span class="idx-meta"><span class="idx-tag">調查報告</span><time datetime="2026-12-05">2026-12-05</time></span>
+        <span class="idx-title">黃仁勳參議院聽證會：完整逐字稿、提問與回應分析</span>
+        <p class="idx-desc">2026-12-03 美國參議院銀行委員會聽證會的中英對照逐字稿、23 位參議員提問手法與時間分配分析、黃仁勳回應與治理檢視、關鍵法案對照、一手事實查證與政治獻金利益揭露。</p>
+      </a>
+    </li>
+    <li>
+      <a class="idx-card" href="local-llm/">
+        <span class="idx-meta"><span class="idx-tag">硬體規劃</span><time datetime="2026-12-04">2026-12-04</time></span>
+        <span class="idx-title">本機 LLM 規劃：M5 Ultra、兩台串聯、M1 Pro 與 3060 Ti</span>
+        <p class="idx-desc">M5 Ultra 512GB 跑本機 LLM 的規劃（benchmark 門檻、候選模型、量化、速度），加上兩台串聯、M1 Pro 32GB 筆電和 RTX 3060 Ti 小機殼能跑什麼。</p>
+      </a>
+    </li>
+    <li>
+      <a class="idx-card" href="musevis-wiring/">
+        <span class="idx-meta"><span class="idx-tag">硬體圖解</span><time datetime="2026-12-03">2026-12-03</time></span>
+        <span class="idx-title">MuseVis 燈條接線</span>
+        <p class="idx-desc">WS2812B 燈條接 Pico H GP2 的接法、元件、安全守則與線徑建議。</p>
+      </a>
+    </li>
+  </ul>
+</main>
+
+<footer class="prime-footer">
+  <div class="prime-footer-inner">
+    <a class="prime-footer-brand" href="./"><span class="prime-mini-mark" aria-hidden="true">P</span><span>Jimmy-Prime</span></a>
+    <span>更新於 <time datetime="2026-12-10">2026-12-10</time></span>
+    <a href="https://github.com/Jimmy-Prime" rel="noopener">GitHub</a>
+  </div>
+</footer>
+<script src="./assets/prime/prime.js?v=20261210" defer></script>
 </body>
 </html>
