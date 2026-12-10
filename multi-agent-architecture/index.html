@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>當我同時養了 4 個 AI CLI：單人多模型 Agent 總機與會診架構實戰</title>
+<meta name="description" content="當你同時維護 10 個以上的個人專案，如何用三層記憶總機、跨 CLI 分層派工與帶 OS 級 Sandbox 的多模型會診（Agent Council）解決 Context 污染、審查回聲室與權限安全問題。">
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #ffffff;
+    --fg: #1f2937;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --surface: #f8fafc;
+    --accent: #335c81;
+    --code-bg: #f1f5f9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f172a;
+      --fg: #e2e8f0;
+      --muted: #94a3b8;
+      --border: #1e293b;
+      --surface: #162033;
+      --accent: #7dd3fc;
+      --code-bg: #1e293b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", sans-serif;
+    line-height: 1.85;
+    font-size: 16.5px;
+    -webkit-font-smoothing: antialiased;
+  }
+  main {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 3rem 1.4rem 5rem;
+  }
+  nav.back {
+    margin-bottom: 2rem;
+    font-size: 0.92rem;
+  }
+  nav.back a {
+    color: var(--muted);
+    text-decoration: none;
+  }
+  nav.back a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+  header h1 {
+    font-size: clamp(1.65rem, 3.2vw, 2.15rem);
+    line-height: 1.35;
+    margin: 0 0 0.75rem;
+    letter-spacing: -0.015em;
+  }
+  .meta {
+    color: var(--muted);
+    font-size: 0.92rem;
+    margin-bottom: 1.75rem;
+  }
+  blockquote.summary {
+    margin: 0 0 2.5rem;
+    padding: 1.1rem 1.35rem;
+    background: var(--surface);
+    border-left: 3.5px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+    color: var(--fg);
+  }
+  h2 {
+    font-size: 1.38rem;
+    line-height: 1.4;
+    margin: 3rem 0 1rem;
+    padding-bottom: 0.45rem;
+    border-bottom: 1px solid var(--border);
+  }
+  h3 {
+    font-size: 1.08rem;
+    margin: 1.8rem 0 0.6rem;
+    color: var(--accent);
+  }
+  p { margin: 0 0 1.15rem; }
+  ul, ol {
+    margin: 0 0 1.25rem;
+    padding-left: 1.4rem;
+  }
+  li { margin-bottom: 0.55rem; }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.88em;
+    background: var(--code-bg);
+    padding: 0.14em 0.38em;
+    border-radius: 4px;
+  }
+  pre {
+    background: var(--code-bg);
+    padding: 1.1rem 1.25rem;
+    border-radius: 8px;
+    overflow-x: auto;
+    line-height: 1.65;
+    font-size: 0.9rem;
+    margin: 1.25rem 0 1.5rem;
+    border: 1px solid var(--border);
+  }
+  pre code {
+    background: none;
+    padding: 0;
+    font-size: inherit;
+  }
+  figure {
+    margin: 2rem 0;
+    padding: 0;
+  }
+  figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: #faf9f6;
+  }
+  figcaption {
+    margin-top: 0.65rem;
+    font-size: 0.88rem;
+    color: var(--muted);
+    text-align: center;
+  }
+  .callout {
+    margin: 1.5rem 0;
+    padding: 1rem 1.25rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  footer {
+    margin-top: 4rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<main>
+  <nav class="back"><a href="../">← Jimmy-Prime</a></nav>
+
+  <header>
+    <h1>當我同時養了 4 個 AI CLI：單人多模型 Agent 總機與會診架構實戰</h1>
+    <div class="meta">2026-12-10 · AI 工作流與系統架構筆記</div>
+  </header>
+
+  <blockquote class="summary">
+    <strong>摘要：</strong>當你同時維護 10 個以上的個人專案，問題很快不再是「哪個模型最聰明」，而是 Context 互相污染、單模型審查回聲室，以及無頭（headless）執行下的權限安全。這篇文章分享我在個人環境實戰演進出的三層架構——<strong>三層記憶總機、跨 CLI 分層派工、以及帶 OS 級 Sandbox 的多模型會診（Agent Council）</strong>——以及這套設計如何映射到團隊與企業的 AI 工作流導入。
+  </blockquote>
+
+  <h2>一、為什麼「一個全能 AI 聊天視窗」在多專案下會失靈？</h2>
+  <p>一開始我跟多數工程師一樣，只開一個 AI CLI 解決所有問題。但當本機同時跑著十幾個不同技術棧的專案（原生 App、硬體韌體、資料管線、自動化排程、靜態網站工具），這套做法在三個月內撞上了三個結構性瓶頸：</p>
+  <ol>
+    <li><strong>Context 爆炸與污染</strong>：把所有偏好、歷史決策、專案細節塞進單一設定檔，每次開新對話都先燒掉幾千 token；更糟的是，A 專案的規範常在 B 專案被誤套。</li>
+    <li><strong>單模型回聲室</strong>：讓同一個模型既寫方案又做 code review，它幾乎只會順著自己的假設點頭，很難戳破盲點。</li>
+    <li><strong>權限的兩難</strong>：想讓 AI 幫你深入查證 bug 或重現問題，給唯讀（read-only）它沒辦法跑程式驗證；把權限全開（auto-approve），又得擔心 headless agent 誤讀 <code>.env</code>、碰本機憑證，或把原專案改壞。</li>
+  </ol>
+  <p>這三個問題靠「換更強的模型」都解不了，必須靠<strong>系統架構</strong>解。我最後拆出三個獨立層次：<strong>總機記憶層、派工調度層、隔離會診層</strong>。</p>
+
+  <h2>二、第一層：總機模式與三層記憶（只讀最小集合）</h2>
+  <p>為了解決多專案的 Context 爆炸，我建立了一個獨立的「總機」目錄。裡面<strong>不放任何程式碼或業務資料</strong>，只負責路由與跨專案記憶，並嚴格分成三層（加上封存區）：</p>
+
+<pre><code>Dispatch/（純路由與記憶，不含程式碼）
+├── AGENTS.md        # 第 0 層：總路由表＋跨專案硬紅線（每次自動載入）
+├── handoff/         # 第 1 層：薄入口卡（每專案 30–60 行、≤ 2k tokens）
+├── reference/       # 第 2 層：按需參考（細節與歷史教訓，進場絕不預讀）
+└── archive/         # 冷儲存（除非明確提起，不讀也不主動提案）</code></pre>
+
+  <figure>
+    <img src="assets/fig1-three-layer-hub.jpg" alt="三層記憶總機架構：傳統單一龐大設定與總機按需載入模式比較" loading="lazy">
+    <figcaption>圖 1｜將單一龐大設定重構為三層記憶總機：進場只讀最小集合，隔離跨專案污染。</figcaption>
+  </figure>
+
+  <p>這套設計有三個反直覺但非常關鍵的紀律：</p>
+  <ul>
+    <li><strong>薄入口卡絕不抄 README</strong>：<code>handoff/</code> 裡每張卡只寫四件事——路徑、跨專案介面、硬紅線、任務分流指標。所有實作細節留回各 repo 自己的文件，避免雙邊維護失同步。</li>
+    <li><strong>按需載入（Lazy Loading）</strong>：每次進場只讀與當下任務相關的 1–2 張卡；真的踩進特定細節（例如資料清洗規則或硬體接線規格）才去翻 <code>reference/</code>。</li>
+    <li><strong>雙軌工作</strong>：跨專案排查、系統巡檢留在總機完成；一旦進入單一專案的深度開發，直接切換工作目錄進該 repo 開工，讓 repo 原生的規則與工具接手。</li>
+  </ul>
+
+  <div class="callout">
+    <strong>對應到企業導入的第一個教訓：</strong>很多團隊導入 AI 覺得效果不穩定，常把原因歸咎於模型不夠強，實際上是把整包維基百科式的過時文件一次倒進系統。<strong>知識庫沒有分層治理與「不該讀什麼」的邊界，再強的模型都會迷路。</strong>
+  </div>
+
+  <h2>三、第二層：跨 CLI 分層派工，不綁死單一供應商</h2>
+  <p>實務上，沒有單一家模型在「推理深度、速度、成本、工具生態」四件事上永遠第一。我把跨專案共用的派工規則寫成一份單一事實來源的 <code>AGENTS.md</code>，透過 symlink 讓本機安裝的多套 CLI（涵蓋不同模型家族與免費開源模型）全部讀同一份規範。</p>
+  <p>派工不是亂丟任務，而是依照<strong>風險與模糊度</strong>分流：</p>
+  <ul>
+    <li><strong>適合派出去的工作</strong>：需求明確的小改動、補寫或執行測試、重現特定 bug、批次機械式修改、以及「跨家族第二意見」（例如主力模型寫完，派給另一家模型審查）。</li>
+    <li><strong>必須留在主控的工作</strong>：需求仍模糊的探索、架構權衡、以及任何不可逆操作（刪除、push、部署、改排程）。</li>
+  </ul>
+
+  <figure>
+    <img src="assets/fig2-dispatch-dos-donts.jpg" alt="跨 CLI 分層派工決策圖：適合派給外部 Agent 與必須留在主控處理的任務對照" loading="lazy">
+    <figcaption>圖 2｜跨 CLI 分層派工 Do's &amp; Don'ts：依任務模糊度與風險切分邊界，外部產出一律由主控驗收。</figcaption>
+  </figure>
+
+  <p>為了避免多 agent 互派失控，我在規則裡鎖了三條硬限制：</p>
+  <ol>
+    <li><strong>Prompt 自足</strong>：被派工的 agent 看不到主對話，指令必須自帶目標、檔案路徑、限制條件與回報格式。</li>
+    <li><strong>反遞迴開頭</strong>：每個派工 prompt 第一行固定寫「這是派工任務：自己做完並回報，不要再派給其他 agent。」收到這句的角色只做執行，不得再往下派。</li>
+    <li><strong>主控驗收</strong>：外部 agent 的產出一律由主控看 diff、跑測試確認後，才算完成。</li>
+  </ol>
+  <p>這層架構帶來一個非常實際的副產品——<strong>供應商可替換性</strong>。我過去這段時間陸續停訂過兩家主流訂閱，整個日常工作流幾乎無縫切換，只需要更新規則檔裡的可用名單，流程、驗收標準與記憶層完全不用重寫。</p>
+
+  <h2>四、第三層：多模型獨立會診（Agent Council）與 OS 級 Sandbox 隔離</h2>
+  <p>碰到架構抉擇、難解 bug 或重要規格審查時，我不想只聽單一模型的意見，也不想手動開四個視窗複製貼上，於是寫了一支多模型會診腳本（<code>agent-council</code>）：由主控當主持人，把同一份中立的 <code>prompt.md</code> 同時平行派給多個不同家族的模型，各自獨立思考、互相看不到答案，最後由主持人交叉查證並裁決。</p>
+  <p>這套工具從「純唯讀討論」演進到「可執行程式查證（<code>exec</code> 模式）」的過程中，踩過三個很值得公開分享的安全坑：</p>
+
+  <h3>坑 1：別把 CLI 的 plan mode 當成唯讀沙盒</h3>
+  <p>很多 CLI 提供 <code>--mode plan</code> 或 <code>--permission-mode plan</code>，聽起來像「只看不改」。但實測結果令人冷汗直流：部分 CLI 在 plan 模式下照樣能執行 shell 指令，甚至在 headless 模式自動放行 <code>touch</code>、<code>mkdir</code> 或寫檔。<strong>軟性的模式旗標不能當安全邊界。</strong></p>
+
+  <h3>坑 2：Headless 模式下的 Sandbox 繞過風險</h3>
+  <p>就算啟用了 CLI 內建的 terminal sandbox 並設為「沙盒內自動放行」，在無頭執行下，如果模型在 tool call 參數裡主動要求繞過沙盒（例如帶上 <code>BypassSandbox: true</code>），某些版本會直接放行而不停下來問人。</p>
+
+  <h3>坑 3：不同 CLI 的認證機制，讓單一沙盒策略無法一體適用</h3>
+  <p>在 macOS 上用 <code>sandbox-exec</code>（Seatbelt）包住整個 CLI 很乾淨，但如果某個 CLI 本身需要呼叫 <code>/usr/bin/security</code> 去讀系統 Keychain 裡的 OAuth token，把 Keychain 鎖死就會讓它根本起不來；放開 <code>/usr/bin/security</code> 又等於開了後門。</p>
+
+  <h3>最後收斂出的雙層防禦架構</h3>
+  <p>為了解決「要讓模型真的跑測試查證，又不能讓它碰原始專案與秘密」，我改成<strong>工作區複製＋雙層隔離</strong>：</p>
+
+  <figure>
+    <img src="assets/fig3-council-sandbox.jpg" alt="多模型獨立會診 Agent Council 與 OS 級 Sandbox 隔離架構圖" loading="lazy">
+    <figcaption>圖 3｜Agent Council 執行模式隔離架構：APFS 秒建無 .env 副本，搭配 OS Sandbox 與 Tool Gate 雙層防線。</figcaption>
+  </figure>
+
+  <ol>
+    <li><strong>APFS Copy-on-Write 副本（<code>clonefile</code>）</strong>：每次開會診，腳本直接透過 macOS <code>libc.clonefile()</code> 為每位成員建立專案根目錄的 APFS clone。上萬個檔案約 0.2 秒建完、不額外佔空間（寫入時才複製），建完立刻把副本裡的 <code>.env</code> 全數刪除。每個模型都能在自己的副本裡大膽改檔、跑 Python、跑 <code>pytest</code>，完全不污染原始目錄，也互不干擾。</li>
+    <li><strong>依 CLI 特性選擇 OS Sandbox 或 <code>PreToolUse</code> Tool Gate</strong>：
+      <ul>
+        <li><strong>不依賴 Keychain 的 CLI</strong>：直接由 <code>sandbox-exec</code> 載入動態產生的 Seatbelt profile 啟動。讀取面封鎖 <code>$HOME</code> 下的敏感路徑（<code>.ssh</code>、<code>.aws</code>、Keychains、各 CLI 憑證檔）、<code>.env</code> 以及其他會診成員的輸出目錄；寫入面只開放它自己的 APFS 副本與暫存區。</li>
+        <li><strong>需要讀 Keychain 的 CLI</strong>：保留其原生 terminal sandbox，搭配客製化精簡 agent（原生隱藏寫檔／MCP／subagent 工具），再疊一層自寫的 <strong><code>PreToolUse</code> Hook（Tool Gate）</strong>。這支 hook 採 fail-closed 設計（程式異常即拒絕），負責三件事：在 <code>exec</code> 模式下擋下任何帶 <code>bypass</code>／<code>unsandbox</code> 參數的呼叫；在 <code>readonly</code> 模式下以自寫 tokenizer 只放行白名單唯讀指令與純管線 <code>|</code>（禁止重導向、<code>;</code>、<code>$</code>、反引號與 <code>find -exec</code>）；所有路徑先經 <code>os.path.realpath()</code> 解析符號連結後再比對 <code>.env</code> 與禁止清單，避免 symlink 繞道。</li>
+      </ul>
+    </li>
+  </ol>
+  <p>這個改版讓我第一次真正放心在背景同時派出三個不同模型，各自在獨立副本裡寫腳本驗證邊界條件與數學公式，最後把各自抓出來的真實 bug 攤在桌上比對。</p>
+
+  <h2>五、結語：從個人工作流映射到企業 AI 導入的三條原則</h2>
+  <p>寫到這裡你可能會覺得，這只是一個工程師在個人電腦上的過度折騰。但我回頭看這一年踩過的坑，發現它其實濃縮了團隊或中小企業導入 AI 工作流時，最常決定成敗的三個設計原則：</p>
+  <ol>
+    <li><strong>Context 治理先於工具串接</strong>：在急著接十幾個 MCP 或買更多座位前，先把團隊的知識與邊界整理成「路由表 → 薄入口卡 → 參考文件」，讓 AI 知道何時該讀什麼、更知道什麼<strong>不該碰</strong>。</li>
+    <li><strong>把模型當可替換元件，把工作流與驗收標準當資產</strong>：模型每季都在洗牌，綁死單一平台風險太高。真正能累積成護城河的，是清楚的任務分流規則、自足的輸入規格，以及可重現的驗收機制。</li>
+    <li><strong>權限隔離要做在執行層，不要只靠 Prompt 祈禱</strong>：對 AI 說「請不要讀取機密檔案、請不要修改正式環境」在 demo 時都有效，在自動化生產環境裡遲早會出事。隔離必須落實到檔案系統副本、OS sandbox 或 hook 攔截層。</li>
+  </ol>
+
+  <footer>
+    <a href="../">← 回到 Jimmy-Prime 目錄</a>
+  </footer>
+</main>
+</body>
+</html>
