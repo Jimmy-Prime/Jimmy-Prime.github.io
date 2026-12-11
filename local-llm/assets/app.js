@@ -517,7 +517,7 @@
       P.models.forEach((m, idx) => {
         const { q, b } = recBudget(m);
         const rank = idx === 0 ? '#1 主力' : idx === 1 ? '#2 第二候選' : '#3 第三候選';
-        modelsBox.append(el('div', { class: 'mini-model' + (m.id === P.primary ? ' is-primary' : '') }, [
+        modelsBox.append(el('div', { class: 'mm-item' + (m.id === P.primary ? ' is-primary' : '') }, [
           el('div', { class: 'mm-rank', text: rank + ' · ' + shortLicense(m.license) }),
           el('div', { class: 'mm-name', text: m.short }),
           el('div', { class: 'mm-stat', text: fmtGiB(b.total) + ' GiB · ' + range(q.decode.lo, q.decode.hi) + ' tok/s' }),

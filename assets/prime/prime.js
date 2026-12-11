@@ -155,11 +155,11 @@
         })(el, opener);
       }
 
-      /* Close chapter popover when selecting an anchor link inside it */
+      /* Close list popover when selecting a link or menu item button inside it */
       (function (menuEl, btnEl) {
         menuEl.addEventListener('click', function (event) {
-          var link = event.target && event.target.closest ? event.target.closest('a[href]') : null;
-          if (link) closePopover(menuEl, btnEl, false);
+          var target = event.target && event.target.closest ? event.target.closest('a[href], [data-close-popover]') : null;
+          if (target) closePopover(menuEl, btnEl, false);
         });
       })(el, opener);
     }
@@ -321,7 +321,7 @@
   }
 
   window.Prime = {
-    version: '20261210',
+    version: '20261211b',
     leave: leave,
     trapDialogTab: trapDialogTab,
     scheme: {

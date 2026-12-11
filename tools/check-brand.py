@@ -520,7 +520,7 @@ def main() -> int:
 
     html_files = sorted(
         p for p in site_root.rglob("*.html")
-        if ".git" not in p.parts and "tools" not in p.parts and "brand" not in p.parts
+        if ".git" not in p.parts and "tools" not in p.parts and "brand" not in p.parts and "__preview" not in p.parts
     )
     for html_file in html_files:
         check_page(html_file, site_root, errors, warnings)

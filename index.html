@@ -9,12 +9,12 @@
 <script>
 (function(){var r=document.documentElement,c;try{c=localStorage.getItem('prime-color-scheme');if(!c){var o=localStorage.getItem('theme');if(o==='light'||o==='dark'){c=o;localStorage.setItem('prime-color-scheme',c);localStorage.removeItem('theme');}}}catch(e){}if(c!=='light'&&c!=='dark')c='auto';r.dataset.colorSchemeChoice=c;r.dataset.colorScheme=c!=='auto'?c:matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';})();
 </script>
-<link rel="stylesheet" href="./assets/prime/prime.css?v=20261211">
+<link rel="stylesheet" href="./assets/prime/prime.css?v=20261211b">
 <link rel="icon" href="./assets/prime/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./assets/prime/apple-touch-icon.png" sizes="180x180">
 <style>
-  .idx-hero { margin: 24px 0 40px; }
-  .idx-hero h1 { font-size: 48px; line-height: 1.08; letter-spacing: -.03em; display: inline-block; padding-bottom: 4px; }
+  .idx-hero { margin: 8px 0 40px; }
+  html[data-archetype] .idx-hero h1 { font-size: 48px; line-height: 52px; letter-spacing: -.03em; display: inline-block; padding-bottom: 4px; }
   .idx-hero p { margin: 12px 0 0; color: var(--text-muted); font-size: 16px; line-height: 24px; }
   .idx-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
   .idx-list > li:first-child:nth-last-child(odd) { grid-column: 1 / -1; }
@@ -25,8 +25,8 @@
   }
   .idx-meta { display: flex; align-items: center; gap: 8px; font-size: 12px; line-height: 16px; color: var(--text-soft); }
   .idx-tag { padding: 2px 8px; border-radius: 6px; background: var(--accent-soft); color: var(--accent); font-weight: 600; }
-  .idx-title { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; color: var(--text-bright); font-size: 18px; line-height: 28px; font-weight: 600; letter-spacing: -.01em; }
-  .idx-title::after { content: ''; flex: none; width: 16px; height: 16px; background: var(--text-soft); -webkit-mask: var(--icon-arrow-up-right) center/contain no-repeat; mask: var(--icon-arrow-up-right) center/contain no-repeat; transition: background-color var(--duration-micro) var(--ease-base); }
+  .idx-title { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; color: var(--text-bright); font-size: 18px; line-height: 28px; font-weight: 600; letter-spacing: -.01em; }
+  .idx-title::after { content: ''; flex: none; width: 16px; height: 16px; margin-top: 6px; background: var(--text-soft); -webkit-mask: var(--icon-arrow-up-right) center/contain no-repeat; mask: var(--icon-arrow-up-right) center/contain no-repeat; transition: background-color var(--duration-micro) var(--ease-base); }
   @media (hover: hover) and (pointer: fine) {
     .idx-card:hover .idx-title::after { background: var(--accent); }
   }
@@ -36,8 +36,8 @@
     .idx-list > li:first-child:nth-last-child(odd) { grid-column: auto; }
   }
   @media (max-width: 700px) {
-    .idx-hero { margin: 8px 0 24px; }
-    .idx-hero h1 { font-size: 36px; }
+    .idx-hero { margin: 0 0 24px; }
+    html[data-archetype] .idx-hero h1 { font-size: 30px; line-height: 36px; }
     .idx-card { padding: 16px; }
   }
 </style>
@@ -110,6 +110,6 @@
     <a href="https://github.com/Jimmy-Prime" rel="noopener">GitHub</a>
   </div>
 </footer>
-<script src="./assets/prime/prime.js?v=20261211" defer></script>
+<script src="./assets/prime/prime.js?v=20261211b" defer></script>
 </body>
 </html>

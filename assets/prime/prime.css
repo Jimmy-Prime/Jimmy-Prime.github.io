@@ -489,12 +489,19 @@ html[data-archetype] input[type='radio'] {
   text-decoration: none;
   transition: background-color var(--duration-micro) var(--ease-base), color var(--duration-micro) var(--ease-base), transform var(--duration-micro) var(--ease-base);
 }
-.prime-popover[data-popover-layout='list'] a {
+.prime-popover[data-popover-layout='list'] a,
+.prime-popover[data-popover-layout='list'] button {
   --focus-radius: 8px;
   width: 100%;
   border-radius: 8px;
   padding: 8px 12px;
   color: var(--text);
+  justify-content: flex-start;
+  text-align: left;
+}
+.prime-popover[data-popover-layout='list'] button[aria-current='true'] {
+  background: var(--surface-3);
+  color: var(--text-bright);
 }
 .prime-popover button:active,
 .prime-popover a:active {
@@ -534,6 +541,16 @@ html[data-color-scheme-choice='auto'] .prime-popover [data-scheme-choice='auto']
 /* Chapter responsive collapse (<720px) */
 .prime-chapter-btn {
   display: none;
+}
+.prime-chapter-btn::after {
+  content: '';
+  flex: none;
+  width: 14px;
+  height: 14px;
+  background: currentColor;
+  -webkit-mask: var(--icon-caret-down) center/contain no-repeat;
+  mask: var(--icon-caret-down) center/contain no-repeat;
+  opacity: .75;
 }
 @media (max-width: 719px) {
   .prime-island.has-chapters .prime-island-nav {

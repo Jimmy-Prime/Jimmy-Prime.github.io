@@ -9,7 +9,7 @@
 <script>
 (function(){var r=document.documentElement,c;try{c=localStorage.getItem('prime-color-scheme');if(!c){var o=localStorage.getItem('theme');if(o==='light'||o==='dark'){c=o;localStorage.setItem('prime-color-scheme',c);localStorage.removeItem('theme');}}}catch(e){}if(c!=='light'&&c!=='dark')c='auto';r.dataset.colorSchemeChoice=c;r.dataset.colorScheme=c!=='auto'?c:matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';})();
 </script>
-<link rel="stylesheet" href="../assets/prime/prime.css?v=20261211">
+<link rel="stylesheet" href="../assets/prime/prime.css?v=20261211b">
 <link rel="icon" href="../assets/prime/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../assets/prime/apple-touch-icon.png" sizes="180x180">
 <style>
@@ -67,10 +67,11 @@
   .mv-diagram .head { fill: var(--bg); stroke: none; }
   .mv-diagram .wire-line { fill: none; stroke: var(--wire-data); stroke-width: 1.5; }
   .mv-diagram .wire-head { fill: var(--wire-data); }
-  .mv-figure figcaption { margin-top: 12px; color: var(--text-muted); font-size: 14px; line-height: 22px; }
+  .mv-figure figcaption { margin-top: 12px; color: var(--text-muted); font-size: 14px; line-height: 20px; }
 
   .mv-wires { margin-top: 24px; border-top: 1px solid var(--border); }
   .mv-wire { display: grid; grid-template-columns: 80px minmax(0, 1fr); gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .mv-wire:last-child { border-bottom: 0; }
   .mv-wlabel { display: flex; align-items: center; gap: 8px; font: 600 12px/16px var(--font-mono); color: var(--text-muted); white-space: nowrap; }
   .mv-dot { width: 8px; height: 8px; border-radius: 9999px; background: var(--text-muted); flex: none; }
   .mv-dot.data { background: var(--wire-data); }
@@ -94,6 +95,7 @@
 
   .mv-faults { border-top: 1px solid var(--border); }
   .mv-fault { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); font-size: 14px; line-height: 20px; }
+  .mv-fault:last-child { border-bottom: 0; }
   .mv-fault b { color: var(--text-bright); font-weight: 600; }
   .mv-fault span { color: var(--text-muted); }
   .mv-fault .mv-danger { color: var(--status-danger); font-weight: 600; }
@@ -290,10 +292,10 @@
 <footer class="prime-footer">
   <div class="prime-footer-inner">
     <a class="prime-footer-brand" href="../"><span class="prime-mini-mark" aria-hidden="true">P</span><span>Jimmy-Prime</span></a>
-    <span>Pico H · GP2 · GRB · 280 / 300 LEDs · 更新於 <time datetime="2026-11-03">2026-11-03</time></span>
+    <span>Pico H · GP2 · GRB · 280 / 300 LEDs · 更新於 <time datetime="2026-12-03">2026-12-03</time></span>
     <a href="../">回到全部作品</a>
   </div>
 </footer>
-<script src="../assets/prime/prime.js?v=20261211" defer></script>
+<script src="../assets/prime/prime.js?v=20261211b" defer></script>
 </body>
 </html>

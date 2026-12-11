@@ -9,15 +9,15 @@
 <script>
 (function(){var r=document.documentElement,c;try{c=localStorage.getItem('prime-color-scheme');if(!c){var o=localStorage.getItem('theme');if(o==='light'||o==='dark'){c=o;localStorage.setItem('prime-color-scheme',c);localStorage.removeItem('theme');}}}catch(e){}if(c!=='light'&&c!=='dark')c='auto';r.dataset.colorSchemeChoice=c;r.dataset.colorScheme=c!=='auto'?c:matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';})();
 </script>
-<link rel="stylesheet" href="../assets/prime/prime.css?v=20261211">
+<link rel="stylesheet" href="../assets/prime/prime.css?v=20261211b">
 <link rel="icon" href="../assets/prime/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../assets/prime/apple-touch-icon.png" sizes="180x180">
-<link rel="stylesheet" href="assets/style.css?v=20261211">
+<link rel="stylesheet" href="assets/style.css?v=20261211b">
 </head>
 <body>
 <a class="skip-link" href="#mainContent">跳至主要內容</a>
 
-<header class="prime-island">
+<header class="prime-island has-chapters">
   <a class="prime-mark" href="../" aria-label="Jimmy-Prime 首頁"><span aria-hidden="true">P</span></a>
   <nav class="prime-island-nav fleet-bar" role="tablist" aria-label="機隊方案切換" data-keyboard-scroll>
     <button type="button" class="fleet-tab" role="tab" id="tab-fleet" aria-controls="fleet" aria-selected="false" tabindex="-1" data-label="4 台總覽對照">總覽</button>
@@ -26,6 +26,7 @@
     <button type="button" class="fleet-tab" role="tab" id="tab-m1p" aria-controls="m1p" aria-selected="false" tabindex="-1" data-label="M1 Pro 32GB">M1 Pro</button>
     <button type="button" class="fleet-tab" role="tab" id="tab-sff" aria-controls="sff" aria-selected="false" tabindex="-1" data-label="RTX 3060 Ti 小機殼">3060 Ti</button>
   </nav>
+  <button type="button" class="prime-chapter-btn" id="fleet-menu-btn" popovertarget="fleetMenu" aria-label="切換機隊">M5 Ultra</button>
   <button type="button" class="prime-scheme-btn" id="search-open-btn" aria-label="搜尋全部章節 (/)" title="搜尋全部章節 (/)">
     <svg class="prime-icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/></svg>
   </button>
@@ -37,6 +38,13 @@
   <button type="button" data-scheme-choice="light" aria-pressed="false">淺色</button>
   <button type="button" data-scheme-choice="dark" aria-pressed="false">深色</button>
   <button type="button" data-scheme-choice="auto" aria-pressed="false">自動</button>
+</div>
+<div id="fleetMenu" class="prime-popover" role="menu" aria-label="機隊方案切換" popover="manual" data-prime-popover data-popover-layout="list">
+  <button type="button" data-fleet-pick="fleet" data-close-popover>4 台總覽對照</button>
+  <button type="button" data-fleet-pick="mac" data-close-popover aria-current="true">M5 Ultra 512GB</button>
+  <button type="button" data-fleet-pick="duo" data-close-popover>兩台 M5 Ultra 256GB</button>
+  <button type="button" data-fleet-pick="m1p" data-close-popover>M1 Pro 32GB</button>
+  <button type="button" data-fleet-pick="sff" data-close-popover>RTX 3060 Ti 小機殼</button>
 </div>
 
 <main id="mainContent" class="workspace">
@@ -2448,8 +2456,12 @@ ANTHROPIC_BASE_URL=http://127.0.0.1:8000 claude</code></pre>
           <button type="button" data-depth="2" aria-pressed="true" title="隱藏長篇註記與鑑識反證，聚焦實戰重點">L2 實戰</button>
           <button type="button" data-depth="3" aria-pressed="false" title="展開所有鑑識依據、反證與完整歷史">L3 鑑識</button>
         </div>
-        <button type="button" class="icon-btn ins-wide-btn" id="ins-wide-btn" aria-pressed="false" title="加寬抽屜以便瀏覽大表格">⤢</button>
-        <button type="button" class="icon-btn" id="ins-close-btn" aria-label="關閉抽屜 (Esc)" title="關閉 (Esc)">✕</button>
+        <button type="button" class="icon-btn ins-wide-btn" id="ins-wide-btn" aria-pressed="false" aria-label="加寬抽屜" title="加寬抽屜以便瀏覽大表格">
+          <svg class="prime-icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M216,48V96a8,8,0,0,1-16,0V67.31l-42.34,42.35a8,8,0,0,1-11.32-11.32L188.69,56H160a8,8,0,0,1,0-16h48A8,8,0,0,1,216,48ZM98.34,146.34,56,188.69V160a8,8,0,0,0-16,0v48a8,8,0,0,0,8,8H96a8,8,0,0,0,0-16H67.31l42.35-42.34a8,8,0,0,0-11.32-11.32Z"/></svg>
+        </button>
+        <button type="button" class="icon-btn" id="ins-close-btn" aria-label="關閉抽屜 (Esc)" title="關閉 (Esc)">
+          <svg class="prime-icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></svg>
+        </button>
       </div>
     </div>
     <div class="ins-subtabs" id="ins-subtabs" role="tablist" aria-label="群組章節切換" hidden></div>
@@ -2465,7 +2477,7 @@ ANTHROPIC_BASE_URL=http://127.0.0.1:8000 claude</code></pre>
 <div class="search-modal" id="search-modal" role="dialog" aria-modal="true" aria-label="跨機隊全文搜尋" hidden>
   <div class="search-box">
     <div class="search-input-row">
-      <span aria-hidden="true">🔍</span>
+      <svg class="prime-icon search-icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/></svg>
       <input type="search" id="search-input" placeholder="搜尋 4 台機器的模型、PR 編號、指令或決策細節…" autocomplete="off">
       <button type="button" class="icon-btn" id="search-close-btn" aria-label="關閉搜尋">Esc</button>
     </div>
@@ -2483,9 +2495,9 @@ ANTHROPIC_BASE_URL=http://127.0.0.1:8000 claude</code></pre>
   </div>
 </footer>
 
-<script src="../assets/prime/prime.js?v=20261211" defer></script>
-<script src="assets/data.js"></script>
-<script src="assets/app.js"></script>
-<script src="assets/tabs.js"></script>
+<script src="../assets/prime/prime.js?v=20261211b" defer></script>
+<script src="assets/data.js?v=20261211b"></script>
+<script src="assets/app.js?v=20261211b"></script>
+<script src="assets/tabs.js?v=20261211b"></script>
 </body>
 </html>

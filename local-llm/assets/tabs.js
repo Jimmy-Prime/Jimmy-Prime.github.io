@@ -27,6 +27,9 @@
   const searchInput = document.getElementById('search-input');
   const searchResults = document.getElementById('search-results');
   const searchCloseBtn = document.getElementById('search-close-btn');
+  const fleetMenuBtn = document.getElementById('fleet-menu-btn');
+  const fleetMenuItems = Array.from(document.querySelectorAll('#fleetMenu [data-fleet-pick]'));
+  let searchTriggerEl = null;
 
   // 紀錄每個 section 在 vault 中的原始佔位節點，方便搬移與無損歸還
   const placeholders = new Map();
@@ -289,6 +292,7 @@
     mountSectionById(activeId);
     document.body.classList.add('inspector-open');
     inspector.setAttribute('aria-hidden', 'false');
+    if (insCloseBtn) requestAnimationFrame(() => insCloseBtn.focus({ preventScroll: true }));
 
     // 重新計算左側記憶體地圖標籤寬度
     setTimeout(() => {
@@ -299,6 +303,7 @@
 
   function closeInspector(updateUrl) {
     if (!document.body.classList.contains('inspector-open')) return;
+    const restoreEl = activeGroup && activeGroup.triggerCard;
     document.body.classList.remove('inspector-open', 'inspector-wide');
     inspector.setAttribute('aria-hidden', 'true');
     if (insWideBtn) insWideBtn.setAttribute('aria-pressed', 'false');
@@ -307,6 +312,7 @@
     const curPanel = panels.find((p) => !p.hidden);
     if (updateUrl && curPanel) pushHash('#' + curPanel.id);
     activeGroup = null;
+    if (restoreEl && typeof restoreEl.focus === 'function') restoreEl.focus({ preventScroll: true });
     setTimeout(() => {
       window.dispatchEvent(new Event('resize'));
       if (window.__fitMaps) window.__fitMaps();
@@ -337,6 +343,12 @@
       p.hidden = !on;
       tabs[i].setAttribute('aria-selected', on ? 'true' : 'false');
       tabs[i].tabIndex = on ? 0 : -1;
+      if (on && fleetMenuBtn) fleetMenuBtn.textContent = tabs[i].textContent.trim();
+    });
+    fleetMenuItems.forEach((btn) => {
+      const active = btn.dataset.fleetPick === panel.id;
+      if (active) btn.setAttribute('aria-current', 'true');
+      else btn.removeAttribute('aria-current');
     });
     requestAnimationFrame(() => {
       window.dispatchEvent(new Event('resize'));
@@ -489,8 +501,23 @@
     navigateToHash(href, true);
   });
 
-  // 鍵盤無障礙：Bento 卡片支援 Enter / Space（若非 button 元素）
+  fleetMenuItems.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const pid = btn.dataset.fleetPick;
+      const target = document.getElementById(pid);
+      if (!target) return;
+      activatePanel(target, false);
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      pushHash('#' + pid);
+    });
+  });
+
+  // 鍵盤無障礙：彈窗焦點迴圈與快捷鍵
   document.addEventListener('keydown', (e) => {
+    if (e.key === 'Tab' && window.Prime && window.Prime.trapDialogTab) {
+      if (!searchModal.hidden) { window.Prime.trapDialogTab(e, searchModal); return; }
+      if (document.body.classList.contains('inspector-open')) { window.Prime.trapDialogTab(e, inspector); return; }
+    }
     if (e.key === 'Escape') {
       if (!searchModal.hidden) { closeSearch(); return; }
       if (document.body.classList.contains('inspector-open')) { closeInspector(true); return; }
@@ -526,6 +553,7 @@
   let searchIndex = null;
 
   function openSearch() {
+    searchTriggerEl = document.activeElement;
     if (!searchIndex) searchIndex = buildSearchIndex();
     searchModal.hidden = false;
     searchInput.value = '';
@@ -533,8 +561,12 @@
     requestAnimationFrame(() => searchInput.focus());
   }
 
-  function closeSearch() {
+  function closeSearch(restoreFocus) {
     searchModal.hidden = true;
+    if (restoreFocus !== false && searchTriggerEl && typeof searchTriggerEl.focus === 'function') {
+      searchTriggerEl.focus({ preventScroll: true });
+    }
+    searchTriggerEl = null;
   }
 
   function highlightAndScrollInInspector(query) {
@@ -595,19 +627,20 @@
     hits.slice(0, 18).forEach((h) => {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'search-item';
+      btn.className = 'search-hit';
 
       const top = document.createElement('div');
-      top.className = 'si-top';
-      const rig = document.createElement('span');
-      rig.className = 'si-rig';
-      rig.textContent = h.rigName;
+      top.className = 'search-hit-top';
       const ttl = document.createElement('span');
+      ttl.className = 'search-hit-title';
       ttl.textContent = h.title;
-      top.append(rig, ttl);
+      const rig = document.createElement('span');
+      rig.className = 'search-hit-rig';
+      rig.textContent = h.rigName;
+      top.append(ttl, rig);
 
       const snip = document.createElement('div');
-      snip.className = 'si-snip';
+      snip.className = 'search-hit-snip';
       const rawSnip = (h.start > 0 ? '…' : '') + h.text.slice(h.start, h.end) + (h.end < h.text.length ? '…' : '');
       // 用安全的文字節點高亮命中字
       const lowerSnip = rawSnip.toLowerCase();
@@ -624,7 +657,7 @@
 
       btn.append(top, snip);
       btn.addEventListener('click', () => {
-        closeSearch();
+        closeSearch(false);
         navigateToHash('#' + h.secId, true);
         setTimeout(() => highlightAndScrollInInspector(q), 120);
       });
@@ -703,6 +736,7 @@
   window.addEventListener('resize', syncHeaderHeight);
 
   // ---------- 啟動 ----------
+  document.querySelectorAll('.table-wrap').forEach((w) => w.setAttribute('data-keyboard-scroll', ''));
   enhanceDepthLayers();
   setDepthMode('2');
   initChecklists();
