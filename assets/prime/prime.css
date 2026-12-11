@@ -603,8 +603,6 @@ html[data-color-scheme-choice='auto'] .prime-popover [data-scheme-choice='auto']
   line-height: 32px;
   letter-spacing: -.015em;
   margin: 48px 0 16px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--border);
 }
 .prime-prose h3 {
   font-size: 18px;
