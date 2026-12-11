@@ -223,11 +223,23 @@ html[data-archetype] h1 {
   line-height: 36px;
   letter-spacing: -.02em;
 }
+@media (min-width: 701px) {
+  html[data-archetype='reading'] h1,
+  html[data-archetype='schematic'] h1 {
+    font-size: 48px;
+    line-height: 52px;
+    letter-spacing: -.03em;
+  }
+}
 @media (max-width: 700px) {
   html[data-archetype] h1 {
     font-size: 24px;
     line-height: 32px;
   }
+}
+html[data-archetype] ::selection {
+  background: var(--accent);
+  color: var(--accent-ink);
 }
 html[data-archetype] p {
   text-wrap: pretty;

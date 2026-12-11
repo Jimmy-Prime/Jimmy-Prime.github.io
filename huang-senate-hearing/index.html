@@ -9,7 +9,7 @@
 <script>
 (function(){var r=document.documentElement,c;try{c=localStorage.getItem('prime-color-scheme');if(!c){var o=localStorage.getItem('theme');if(o==='light'||o==='dark'){c=o;localStorage.setItem('prime-color-scheme',c);localStorage.removeItem('theme');}}}catch(e){}if(c!=='light'&&c!=='dark')c='auto';r.dataset.colorSchemeChoice=c;r.dataset.colorScheme=c!=='auto'?c:matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';})();
 </script>
-<link rel="stylesheet" href="../assets/prime/prime.css?v=20261211b">
+<link rel="stylesheet" href="../assets/prime/prime.css?v=20261211c">
 <link rel="icon" href="../assets/prime/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../assets/prime/apple-touch-icon.png" sizes="180x180">
 <style>
@@ -32,15 +32,15 @@ select.btn{border-radius:12px;padding:8px 32px 8px 16px;border:1px solid var(--b
 
 /* hero */
 .hero{padding:40px 0 32px}
-.kicker{font-size:12px;line-height:16px;letter-spacing:.08em;color:var(--accent);font-weight:600;margin:0 0 12px}
+.kicker{font-size:14px;line-height:20px;color:var(--text-soft);font-weight:500;margin:0 0 12px}
 .hero h1{margin:0 0 16px}
 .dek{font-size:18px;line-height:28px;color:var(--text-muted);margin:0 0 16px}
 .byline{font-size:14px;line-height:20px;color:var(--text-soft);margin:0}
 .byline a{color:var(--accent);text-decoration:underline;text-decoration-color:var(--accent-line);text-underline-offset:4px}
-.tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px;margin:32px 0 0}
-.tile{background:var(--surface);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:4px}
-.tile-n{font-size:24px;line-height:32px;font-weight:600;letter-spacing:-.02em;color:var(--text-bright);font-variant-numeric:tabular-nums}
-.tile-l{font-size:12px;line-height:16px;color:var(--text-muted)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;column-gap:48px;margin:40px 0 0;border-top:1px solid var(--border)}
+.tile{display:grid;grid-template-columns:96px minmax(0,1fr);column-gap:16px;align-items:baseline;padding:16px 0;border-bottom:1px solid var(--border)}
+.tile-n{font-size:30px;line-height:36px;font-weight:600;letter-spacing:-.02em;color:var(--text-bright);font-variant-numeric:tabular-nums}
+.tile-l{font-size:14px;line-height:20px;color:var(--text-muted)}
 
 /* sections */
 section{padding:32px 0}
@@ -209,14 +209,11 @@ details.sub[open]>summary::before{transform:rotate(90deg)}
 .mode-zh .tl,.mode-en .tl{grid-template-columns:64px 80px 1fr}
 mark{background:var(--accent-soft);color:inherit;border-radius:4px;padding:0 4px}
 
-@media (max-width:1024px){
-  .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
-}
 @media (max-width:760px){
   .hero{padding:24px 0}
   section{padding:24px 0}
   section:last-of-type{padding-bottom:0}
-  .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .tiles{grid-template-columns:1fr;column-gap:0}
   .two,.perf{grid-template-columns:1fr}
   .crow{grid-template-columns:108px 1fr 44px}
   .tl{grid-template-columns:56px 1fr}
@@ -409,7 +406,7 @@ mark{background:var(--accent-soft);color:inherit;border-radius:4px;padding:0 4px
 </footer>
 
 <div class="tip" id="tip" role="tooltip"></div>
-<script src="../assets/prime/prime.js?v=20261211b" defer></script>
+<script src="../assets/prime/prime.js?v=20261211c" defer></script>
 <script>
 (function(){
   // chart tooltip

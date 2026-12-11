@@ -9,15 +9,16 @@
 <script>
 (function(){var r=document.documentElement,c;try{c=localStorage.getItem('prime-color-scheme');if(!c){var o=localStorage.getItem('theme');if(o==='light'||o==='dark'){c=o;localStorage.setItem('prime-color-scheme',c);localStorage.removeItem('theme');}}}catch(e){}if(c!=='light'&&c!=='dark')c='auto';r.dataset.colorSchemeChoice=c;r.dataset.colorScheme=c!=='auto'?c:matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';})();
 </script>
-<link rel="stylesheet" href="../assets/prime/prime.css?v=20261211b">
+<link rel="stylesheet" href="../assets/prime/prime.css?v=20261211c">
 <link rel="icon" href="../assets/prime/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../assets/prime/apple-touch-icon.png" sizes="180x180">
 <style>
-  .article-head { margin: 0 0 32px; }
-  .article-meta { margin-top: 12px; color: var(--text-muted); font-size: 14px; line-height: 20px; }
+  .article-head { margin: 0 0 40px; }
+  .article-meta { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 16px; color: var(--text-soft); font-size: 14px; line-height: 20px; }
+  .prime-prose blockquote { margin: 0 0 8px; padding: 0; border-radius: 0; background: none; font-size: 18px; line-height: 28px; }
   .article-figure { margin: 32px 0; padding: 0; }
   .article-figure img { display: block; width: 100%; height: auto; border-radius: 16px; }
-  .article-figure figcaption { margin-top: 12px; color: var(--text-muted); font-size: 12px; line-height: 16px; text-align: center; }
+  .article-figure figcaption { margin-top: 12px; color: var(--text-muted); font-size: 12px; line-height: 16px; }
   .article-callout { margin: 24px 0; padding: 16px 24px; border-radius: 16px; background: var(--surface); color: var(--text); }
   @media (max-width: 700px) {
     .article-head { margin-bottom: 24px; }
@@ -45,7 +46,7 @@
 <main id="mainContent" class="prime-main">
   <header class="article-head">
     <h1>當我同時養了 4 個 AI CLI：單人多模型 Agent 總機與會診架構實戰</h1>
-    <div class="article-meta"><time datetime="2026-12-10">2026-12-10</time> · AI 工作流與系統架構筆記</div>
+    <div class="article-meta"><time datetime="2026-12-10">2026-12-10</time><span>AI 工作流與系統架構筆記</span></div>
   </header>
 
   <div class="prime-prose prime-prose-centered">
@@ -163,6 +164,6 @@
     <a href="../">回到全部作品</a>
   </div>
 </footer>
-<script src="../assets/prime/prime.js?v=20261211b" defer></script>
+<script src="../assets/prime/prime.js?v=20261211c" defer></script>
 </body>
 </html>
