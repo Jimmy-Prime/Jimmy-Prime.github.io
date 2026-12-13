@@ -12,7 +12,7 @@ from pathlib import Path
 
 VALID_ARCHETYPES = {"index", "reading", "instrument", "schematic"}
 BANNED_FONTS = ("inter", "roboto", "space grotesk", "plus jakarta", "fraunces")
-PENDING_LEGACY_DIRS = {"local-llm"}
+PENDING_LEGACY_DIRS: set[str] = set()
 CORE_TOKENS = {
     "--ground", "--plate", "--tint", "--ink", "--ink-body", "--ink-muted", "--ink-soft",
     "--rule", "--rule-heavy", "--signal", "--signal-ink", "--signal-on-inv", "--signal-soft", "--signal-line",
@@ -370,7 +370,6 @@ def check_page(html_path: Path, site_root: Path, errors: list[str], warnings: li
     linked_css_files: list[Path] = []
     valid_fonts = {
         prime_dir / "fonts" / "ibm-plex-sans-latin.woff2",
-        *(({prime_dir / "fonts" / "geist-latin.woff2"}) if is_pending else set()),
     }
 
     for pos, attrs in parser.links:
