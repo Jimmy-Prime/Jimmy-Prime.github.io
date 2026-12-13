@@ -5,217 +5,230 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>黃仁勳參議院聽證會：完整逐字稿、提問與回應分析（2026-12-03） · Jimmy-Prime</title>
 <meta name="description" content="2026-12-03 美國參議院銀行委員會黃仁勳聽證會：中英對照逐字稿、23 位參議員提問手法與時間分配分析、黃仁勳表現檢視、關鍵法案對照、事實查證與議員政治獻金利益揭露。">
-<link rel="preload" href="../assets/prime/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/prime/fonts/ibm-plex-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/prime/fonts/ibm-plex-mono-500-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script>
 (function(){var r=document.documentElement,c;try{c=localStorage.getItem('prime-color-scheme');if(!c){var o=localStorage.getItem('theme');if(o==='light'||o==='dark'){c=o;localStorage.setItem('prime-color-scheme',c);localStorage.removeItem('theme');}}}catch(e){}if(c!=='light'&&c!=='dark')c='auto';r.dataset.colorSchemeChoice=c;r.dataset.colorScheme=c!=='auto'?c:matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';})();
 </script>
-<link rel="stylesheet" href="../assets/prime/prime.css?v=20261211c">
+<link rel="stylesheet" href="../assets/prime/prime.css?v=20261213">
 <link rel="icon" href="../assets/prime/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../assets/prime/apple-touch-icon.png" sizes="180x180">
 <style>
-/* Domain tokens for US Senate party chips (S <= 64%, >= 5.2:1 vs bg/surface, always paired with R/D text) */
+/* Domain tokens for US Senate party chips (Light default, Dark via [data-color-scheme='dark']) */
 :root{
-  --party-r:#e07b72; --party-r-bg:rgba(224,123,114,.14);
-  --party-d:#5697da; --party-d-bg:rgba(86,151,218,.14);
+  --party-r:#b83a32; --party-r-bg:rgba(184,58,50,.10);
+  --party-d:#225482; --party-d-bg:rgba(34,84,130,.10);
   --s-h:var(--cat-1); --s-s:var(--cat-6);
 }
-:root[data-color-scheme='light']{
-  --party-r:#b83a32; --party-r-bg:rgba(184,58,50,.10);
-  --party-d:#3a4fcf; --party-d-bg:rgba(58,79,207,.10);
+:root[data-color-scheme='dark']{
+  --party-r:#ee746a; --party-r-bg:rgba(238,116,106,.15);
+  --party-d:#68a3e5; --party-d-bg:rgba(104,163,229,.15);
 }
 .wrap{width:100%;max-width:var(--page-max);margin:0 auto;padding:0 var(--gutter-right) 0 var(--gutter-left)}
-.btn{font:600 14px/20px var(--font-body);min-height:44px;border:0;background:var(--surface-2);color:var(--text);border-radius:9999px;padding:8px 16px;cursor:pointer;transition:background-color var(--duration-micro) var(--ease-base),color var(--duration-micro) var(--ease-base),transform var(--duration-micro) var(--ease-base)}
-.btn:active{transform:scale(.98)}
-@media(hover:hover) and (pointer:fine){.btn:hover{background:var(--surface-3)}}
-.btn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
-select.btn{border-radius:12px;padding:8px 32px 8px 16px;border:1px solid var(--border-strong);background:var(--surface);color:var(--text)}
+.btn{font:600 13px/18px var(--font-body);min-height:38px;border:1px solid var(--rule);background:var(--plate);color:var(--ink-muted);border-radius:var(--radius-xs);padding:6px 13px;cursor:pointer;transition:background-color var(--duration-micro) var(--ease-base),color var(--duration-micro) var(--ease-base),border-color var(--duration-micro) var(--ease-base)}
+@media(hover:hover) and (pointer:fine){.btn:hover{border-color:var(--rule-heavy);color:var(--ink)}}
+.btn[aria-pressed="true"]{background:var(--ink);border-color:var(--rule-heavy);color:var(--ground)}
+select.btn{border-radius:var(--radius-xs);padding:6px 28px 6px 12px;border:1px solid var(--rule);background:var(--plate);color:var(--ink)}
 
 /* hero */
-.hero{padding:40px 0 32px}
-.kicker{font-size:14px;line-height:20px;color:var(--text-soft);font-weight:500;margin:0 0 12px}
-.hero h1{margin:0 0 16px}
-.dek{font-size:18px;line-height:28px;color:var(--text-muted);margin:0 0 16px}
-.byline{font-size:14px;line-height:20px;color:var(--text-soft);margin:0}
-.byline a{color:var(--accent);text-decoration:underline;text-decoration-color:var(--accent-line);text-underline-offset:4px}
-.tiles{display:grid;grid-template-columns:1fr 1fr;column-gap:48px;margin:40px 0 0;border-top:1px solid var(--border)}
-.tile{display:grid;grid-template-columns:96px minmax(0,1fr);column-gap:16px;align-items:baseline;padding:16px 0;border-bottom:1px solid var(--border)}
-.tile-n{font-size:30px;line-height:36px;font-weight:600;letter-spacing:-.02em;color:var(--text-bright);font-variant-numeric:tabular-nums}
-.tile-l{font-size:14px;line-height:20px;color:var(--text-muted)}
+.hero{padding:48px 0 36px}
+.hero h1{margin:0;font-size:clamp(28px,3.6vw,42px);line-height:1.24;letter-spacing:-.022em}
+.dek{font-size:16.5px;line-height:1.78;color:var(--ink-muted);margin:16px 0 0;max-width:64ch}
+.byline{font-size:13px;line-height:1.65;color:var(--ink-soft);margin:14px 0 0;max-width:68ch}
+.byline a{color:var(--signal);text-decoration:underline;text-decoration-color:var(--signal-line);text-underline-offset:4px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:32px 0 0;background:var(--plate);border-top:2px solid var(--rule-heavy);border-bottom:1px solid var(--rule);border-left:1px solid var(--rule);border-right:1px solid var(--rule)}
+.tile{display:flex;flex-direction:column;gap:6px;padding:18px 20px;border-right:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.tile:nth-child(3n){border-right:0}
+.tile-n{font-family:var(--font-mono);font-size:28px;line-height:34px;font-weight:600;letter-spacing:-.02em;color:var(--ink);font-variant-numeric:tabular-nums}
+.tile:first-child .tile-n{color:var(--signal)}
+.tile-l{font-size:13px;line-height:1.55;color:var(--ink-muted)}
 
 /* sections */
-section{padding:32px 0}
+section{padding:36px 0}
+section > .wrap{padding-top:24px;border-top:2px solid var(--rule-heavy)}
+#stance{padding-top:0}
+#stance > .wrap{padding-top:0;border-top:0}
 section:last-of-type{padding-bottom:0}
-section h2{font-size:24px;line-height:32px;letter-spacing:-.015em;margin:0 0 8px}
-.sec-dek{color:var(--text-muted);margin:0 0 24px;font-size:16px;line-height:28px}
-section h3{font-size:18px;line-height:28px;margin:0}
-section h4{font-size:16px;line-height:24px;margin:0 0 6px}
-section h5{font-size:12px;line-height:16px;letter-spacing:.04em;color:var(--text-muted);margin:16px 0 8px;font-weight:600}
-.muted{color:var(--text-muted);font-size:14px;line-height:20px}
-.stance{background:var(--surface);border-radius:16px;padding:24px}
-.stance p{margin:0 0 12px}.stance p:last-child{margin:0}
-.lead-list{padding-left:24px;margin:0}
-.lead-list li{margin:0 0 12px}
+section h2{font-size:22px;line-height:30px;letter-spacing:-.015em;margin:0 0 10px}
+.sec-dek{color:var(--ink-muted);margin:0 0 24px;font-size:15.5px;line-height:1.76;max-width:72ch}
+section h3{font-size:17px;line-height:26px;margin:0}
+section h4{font-size:15.5px;line-height:24px;margin:0 0 6px}
+section h5,.perf h4,.huang-open .ablock > h4{font-family:var(--font-mono);font-size:11.5px;line-height:16px;letter-spacing:.05em;color:var(--ink-muted);margin:16px 0 8px;font-weight:600;text-transform:uppercase}
+.muted{color:var(--ink-muted);font-size:13.5px;line-height:1.65}
+.stance{background:var(--plate);border:1px solid var(--rule-heavy);border-radius:var(--radius-xs);padding:20px 24px;max-width:76ch}
+.stance p{margin:0 0 12px;font-size:15px;line-height:1.78}.stance p:last-child{margin:0}
+.lead-list{padding-left:22px;margin:0;max-width:74ch}
+.lead-list li{margin:0 0 14px}
 .lead-list li:last-child,.box li:last-child,.perf li:last-child{margin-bottom:0}
-.lead-list b,.verdict b{color:var(--text-bright);font-weight:600}
-.lead-list a,.box a,.card a,.method a{color:var(--accent);text-decoration:underline;text-decoration-color:var(--accent-line);text-underline-offset:4px}
+.lead-list b,.verdict b{color:var(--ink);font-weight:600}
+.lead-list a,.box a,.card a,.method a{color:var(--signal);text-decoration:underline;text-decoration-color:var(--signal-line);text-underline-offset:4px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px}
-.box{background:var(--surface);border-radius:16px;padding:24px}
-.box h3{font-size:18px;line-height:28px;margin-bottom:12px}
-.box ul{margin:0;padding-left:24px}.box li{margin:0 0 8px}
-.box-good{background:color-mix(in srgb,var(--status-success) 10%,var(--surface))}
+.box{background:var(--plate);border:1px solid var(--rule);border-radius:var(--radius-xs);padding:20px 22px}
+.box h3{font-size:17px;line-height:24px;margin-bottom:12px}
+.box ul{margin:0;padding-left:22px}.box li{margin:0 0 8px}
+.box-good{border-top:2px solid var(--status-success);border-radius:0}
 .box-good h3{color:var(--status-success)}
-.box-bad{background:color-mix(in srgb,var(--status-danger) 10%,var(--surface))}
+.box-bad{border-top:2px solid var(--status-danger);border-radius:0}
 .box-bad h3{color:var(--status-danger)}
 
 /* chart */
-.viz{margin:0;background:var(--surface);border-radius:16px;padding:24px}
-.viz figcaption p{margin:4px 0;color:var(--text-muted);font-size:14px;line-height:20px}
-.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:12px;line-height:16px;color:var(--text);margin-top:12px}
+.viz{margin:0;background:var(--plate);border:1px solid var(--rule);border-radius:var(--radius-xs);padding:20px 22px}
+.viz figcaption p{margin:4px 0;color:var(--ink-muted);font-size:13.5px;line-height:1.65;max-width:72ch}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-family:var(--font-mono);font-size:12px;line-height:18px;color:var(--ink);margin-top:12px}
 .legend span{display:inline-flex;align-items:center;gap:8px}
-.sw{display:inline-block;width:16px;height:4px;border-radius:2px}
+.sw{display:inline-block;width:14px;height:4px;border-radius:1px}
 .sw-h{background:var(--s-h)}.sw-s{background:var(--s-s)}
-.lg-note{color:var(--text-soft)}
-.chart{margin-top:16px;display:flex;flex-direction:column;gap:4px}
-.crow{display:grid;grid-template-columns:160px 1fr 48px;align-items:center;gap:12px;padding:4px 8px;border-radius:8px;transition:background-color var(--duration-micro) var(--ease-base)}
-@media(hover:hover) and (pointer:fine){.crow:hover{background:var(--surface-2)}}
-.clabel{font-size:14px;line-height:20px;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:8px;color:var(--text)}
-.cp{font-size:12px;line-height:16px;font-weight:600;border-radius:4px;padding:2px 6px}
+.lg-note{color:var(--ink-soft)}
+.chart{margin-top:16px;display:flex;flex-direction:column;gap:2px}
+.crow{display:grid;grid-template-columns:168px 1fr 52px;align-items:center;gap:12px;padding:6px 8px;border-bottom:1px solid var(--rule);transition:background-color var(--duration-micro) var(--ease-base)}
+.crow:last-child{border-bottom:0}
+@media(hover:hover) and (pointer:fine){.crow:hover{background:var(--ground)}}
+.clabel{font-size:13.5px;line-height:20px;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:8px;color:var(--ink)}
+.cp{font-family:var(--font-mono);font-size:11.5px;line-height:16px;font-weight:600;border-radius:var(--radius-xs);padding:2px 6px}
 .cp-R{color:var(--party-r);background:var(--party-r-bg)}.cp-D{color:var(--party-d);background:var(--party-d-bg)}
-.cbar{display:flex;gap:2px;height:12px}
+.cbar{display:flex;gap:2px;height:14px}
 .seg{display:block;height:100%}
-.seg-h{background:var(--s-h);border-radius:4px 0 0 4px}
-.seg-s{background:var(--s-s);border-radius:0 4px 4px 0}
-.cval{font-size:14px;line-height:20px;font-variant-numeric:tabular-nums;text-align:right;color:var(--text)}
-.tip{position:fixed;z-index:70;pointer-events:none;background:var(--surface-2);color:var(--text);border:1px solid var(--border-strong);font-size:12px;line-height:16px;padding:12px 16px;border-radius:12px;max-width:320px;opacity:0;box-shadow:var(--menu-shadow)}
+.seg-h{background:var(--s-h);border-radius:1px 0 0 1px}
+.seg-s{background:var(--s-s);border-radius:0 1px 1px 0}
+.cval{font-family:var(--font-mono);font-size:13px;line-height:20px;font-variant-numeric:tabular-nums;text-align:right;color:var(--ink)}
+.tip{position:fixed;z-index:70;pointer-events:none;background:var(--plate);color:var(--ink);border:1px solid var(--rule-heavy);font-size:12px;line-height:1.6;padding:10px 14px;border-radius:var(--radius-xs);max-width:320px;opacity:0;box-shadow:var(--menu-shadow)}
 .tableview{margin-top:16px}
-.tableview>summary,.srcs>summary{cursor:pointer;font-size:14px;line-height:20px;color:var(--text-muted);font-weight:600;list-style:none;display:inline-flex;align-items:center;gap:8px;min-height:44px}
+.tableview>summary,.srcs>summary{cursor:pointer;font-size:13.5px;line-height:20px;color:var(--ink-muted);font-weight:600;list-style:none;display:inline-flex;align-items:center;gap:8px;min-height:40px}
 .tableview>summary::-webkit-details-marker,.srcs>summary::-webkit-details-marker{display:none}
-.tableview>summary::before,.srcs>summary::before{content:'';flex:none;width:16px;height:16px;background:currentColor;-webkit-mask:var(--icon-caret-right) center/contain no-repeat;mask:var(--icon-caret-right) center/contain no-repeat;transition:transform var(--duration-micro) var(--ease-base)}
+.tableview>summary::before,.srcs>summary::before{content:'';flex:none;width:14px;height:14px;background:currentColor;-webkit-mask:var(--icon-caret-right) center/contain no-repeat;mask:var(--icon-caret-right) center/contain no-repeat;transition:transform var(--duration-micro) var(--ease-base)}
 .tableview[open]>summary::before,.srcs[open]>summary::before{transform:rotate(90deg)}
-.tablewrap{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-size:14px;line-height:20px;margin-top:12px}
-th,td{border-bottom:1px solid var(--border);padding:12px 8px;text-align:left;vertical-align:top}
-th{font-weight:500;color:var(--text-muted);font-size:12px;line-height:16px;border-bottom-color:var(--border-strong);white-space:nowrap}
+.tablewrap{overflow-x:auto;background:var(--plate);border:1px solid var(--rule);border-radius:var(--radius-xs)}
+table{border-collapse:collapse;width:100%;font-size:13.5px;line-height:1.6}
+th,td{border-bottom:1px solid var(--rule);padding:11px 12px;text-align:left;vertical-align:top}
+th{font-family:var(--font-mono);font-weight:600;color:var(--ink-muted);font-size:11.5px;line-height:16px;background:var(--ground);border-bottom-color:var(--rule-heavy);white-space:nowrap;text-transform:uppercase;letter-spacing:.03em}
 tr:last-child td{border-bottom:0}
-td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-td.amt{font-variant-numeric:tabular-nums}
+td.num{text-align:right;font-family:var(--font-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+td.amt{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
 
 /* tactics */
-.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
-.tcell{background:var(--surface);border-radius:16px;padding:24px}
-.tcell h4{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
-.tcell .cnt{font-size:20px;line-height:28px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--status-danger)}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.tcell{background:var(--plate);border:1px solid var(--rule);border-radius:var(--radius-xs);padding:18px 20px}
+.tcell h3{font-size:15.5px;line-height:24px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
+.tcell .cnt{font-family:var(--font-mono);font-size:20px;line-height:28px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--status-danger)}
 .tcell.fair .cnt{color:var(--status-success)}
-.tcell p{margin:0 0 8px;font-size:14px;line-height:20px;color:var(--text-muted)}
-.who-list{font-size:12px;line-height:16px;color:var(--text)}
+.tcell p{margin:0 0 8px;font-size:13.5px;line-height:1.62;color:var(--ink-muted)}
+.who-list{font-size:12px;line-height:1.55;color:var(--ink)}
 
 /* cards */
-.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 24px}
-.controls label{font-size:14px;line-height:20px;color:var(--text-muted)}
-.cards{display:flex;flex-direction:column;gap:16px}
-.card{background:var(--surface);border-radius:16px;padding:24px}
+.controls{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 20px}
+.controls label{font-family:var(--font-mono);font-size:12px;line-height:18px;color:var(--ink-muted);margin-left:8px}
+.cards{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--plate);border:1px solid var(--rule);border-radius:var(--radius-xs);padding:22px 24px}
 .card[hidden]{display:none}
 .card-head{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start}
-.card-head h3{font-size:20px;line-height:28px}
-.card-head .en{font-size:14px;line-height:20px;font-weight:400;color:var(--text-soft);margin-left:6px}
-.card-head p{margin:8px 0 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;line-height:20px;color:var(--text-muted)}
-.party{font-weight:600;font-size:12px;line-height:16px;padding:2px 8px;border-radius:9999px}
+.card-head h3{font-size:19px;line-height:26px}
+.card-head .en{font-family:var(--font-mono);font-size:13px;line-height:20px;font-weight:400;color:var(--ink-soft);margin-left:8px}
+.card-head p{margin:8px 0 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13.5px;line-height:20px;color:var(--ink-muted)}
+.party{font-family:var(--font-mono);font-weight:600;font-size:11.5px;line-height:16px;padding:2px 7px;border-radius:var(--radius-xs)}
 .party-R{color:var(--party-r);background:var(--party-r-bg)}.party-D{color:var(--party-d);background:var(--party-d-bg)}
-.role{font-weight:600;color:var(--text)}
+.role{font-weight:600;color:var(--ink)}
 .card-kpi{display:flex;gap:24px}
 .card-kpi>div{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
-.card-kpi small{font-size:12px;line-height:16px;color:var(--text-soft)}
-.share-num{font-size:24px;line-height:32px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--text-bright)}
+.card-kpi small{font-family:var(--font-mono);font-size:11.5px;line-height:16px;color:var(--ink-soft)}
+.share-num{font-family:var(--font-mono);font-size:22px;line-height:28px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink)}
 .meter{display:inline-flex;align-items:center;gap:4px}
-.meter i{width:10px;height:10px;border:1.5px solid var(--text-muted);border-radius:2px;display:inline-block}
-.meter i.on{background:var(--accent);border-color:var(--accent)}
-.meter b{font-size:12px;line-height:16px;margin-left:4px;font-weight:600;color:var(--text)}
-.card-label{font-size:18px;line-height:28px;font-weight:600;margin:16px 0 8px;padding:12px 16px;border-radius:12px;background:var(--surface-2);color:var(--text-bright)}
-details.sub{border-top:1px solid var(--border);margin-top:16px;padding-top:12px}
-details.sub>summary{font-weight:600;font-size:14px;line-height:20px;color:var(--text-muted);list-style:none;display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
+.meter i{width:10px;height:10px;border:1.5px solid var(--ink-muted);border-radius:1px;display:inline-block}
+.meter i.on{background:var(--signal);border-color:var(--signal)}
+.meter b{font-family:var(--font-mono);font-size:12px;line-height:16px;margin-left:4px;font-weight:600;color:var(--ink)}
+.card-label{font-size:16.5px;line-height:1.65;font-weight:600;margin:16px 0 8px;padding:10px 0 10px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);background:transparent;color:var(--ink)}
+details.sub{border-top:1px solid var(--rule);margin-top:16px;padding-top:10px}
+details.sub>summary{font-weight:600;font-size:14px;line-height:20px;color:var(--ink-muted);list-style:none;display:flex;align-items:center;gap:8px;min-height:40px;cursor:pointer}
 details.sub>summary::-webkit-details-marker{display:none}
-details.sub>summary::before{content:'';width:16px;height:16px;background:currentColor;-webkit-mask:var(--icon-caret-right) center/contain no-repeat;mask:var(--icon-caret-right) center/contain no-repeat;transition:transform var(--duration-micro) var(--ease-base)}
+details.sub>summary::before{content:'';width:14px;height:14px;background:currentColor;-webkit-mask:var(--icon-caret-right) center/contain no-repeat;mask:var(--icon-caret-right) center/contain no-repeat;transition:transform var(--duration-micro) var(--ease-base)}
 details.sub[open]>summary::before{transform:rotate(90deg)}
 .ablock{margin-top:16px}
-.ablock+.ablock{border-top:1px solid var(--border);padding-top:16px}
-.ablock h4 .kind{font-size:12px;line-height:16px;font-weight:600;color:var(--accent-ink);background:var(--accent);padding:2px 8px;border-radius:4px;margin-right:8px;vertical-align:1px}
-.ameta,.ascore{font-size:14px;line-height:20px;color:var(--text-muted);margin:4px 0}
-.intent{margin:12px 0}
-.tactics{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:12px}
-.tactic{border-radius:12px;background:var(--surface-2);padding:16px}
+.ablock+.ablock{border-top:1px solid var(--rule);padding-top:16px}
+.ablock h4 .kind{font-family:var(--font-mono);font-size:11.5px;line-height:16px;font-weight:600;color:var(--ground);background:var(--ink);padding:2px 7px;border-radius:var(--radius-xs);margin-right:8px;vertical-align:1px}
+.ameta,.ascore{font-size:13.5px;line-height:1.65;color:var(--ink-muted);margin:4px 0;max-width:72ch}
+.intent{margin:12px 0;max-width:72ch}
+.tactics{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:0}
+.tactic{border:0;border-top:1px solid var(--rule);border-radius:0;background:transparent;padding:14px 0}
+.tactic:first-child{border-top:0;padding-top:4px}
 .tq{display:flex;gap:12px;align-items:flex-start}
-.tq-time{font-size:12px;line-height:20px;padding-top:2px;white-space:nowrap}
-.tactic blockquote{margin:0;color:var(--text-bright);font-size:16px;line-height:28px}
+.tq-time{font-family:var(--font-mono);font-size:12px;line-height:22px;padding-top:2px;white-space:nowrap}
+.tactic blockquote{margin:0;color:var(--ink);font-size:15.5px;line-height:1.75;max-width:58ch}
 .tchips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
-.chip{font-size:12px;line-height:16px;font-weight:600;padding:2px 8px;border-radius:6px;background:var(--status-danger-soft);color:var(--status-danger)}
+.chip{font-family:var(--font-mono);font-size:11.5px;line-height:16px;font-weight:600;padding:2px 7px;border-radius:var(--radius-xs);background:var(--status-danger-soft);color:var(--status-danger)}
 .chip-fair{background:var(--status-success-soft);color:var(--status-success)}
-.tactic p{margin:8px 0;font-size:14px;line-height:20px}
-.trap{background:var(--status-warning-soft);color:var(--text);padding:8px 12px;border-radius:8px}
-.perf{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
-.perf>div{padding:16px;border-radius:12px}
-.perf h5{margin:0 0 8px}
-.perf ul{margin:0;padding-left:24px;font-size:14px;line-height:20px}.perf li{margin:0 0 8px}
-.perf-good{background:var(--status-success-soft)}.perf-good h5{color:var(--status-success)}
-.perf-bad{background:var(--status-danger-soft)}.perf-bad h5{color:var(--status-danger)}
-.verdict{margin:16px 0 4px}
-.jump{margin:8px 0 0;font-size:14px;line-height:20px}
-.ts{font-variant-numeric:tabular-nums;color:var(--accent);text-decoration:none}
-.bio p{margin:8px 0}
-.bio .facts{font-size:14px;line-height:20px;color:var(--text-muted)}
-.money td{font-size:14px}
-.stocks{padding-left:24px;font-size:14px;line-height:20px}
-.srcs{font-size:12px;line-height:16px;color:var(--text-muted);margin-top:8px}
+.tactic p{margin:8px 0;font-size:14px;line-height:1.68;max-width:72ch}
+.trap{background:var(--status-warning-soft);color:var(--ink);padding:8px 12px;border-radius:0;border:0}
+.perf{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px;padding-top:16px;border-top:1px solid var(--rule)}
+.perf>div{padding:12px 14px;border-radius:0;border:0}
+.perf h5,.perf h4{margin:0 0 8px}
+.perf ul{margin:0;padding-left:20px;font-size:13.5px;line-height:1.65}.perf li{margin:0 0 8px}
+.perf-good{background:var(--status-success-soft)}.perf-good h5,.perf-good h4{color:var(--status-success)}
+.perf-bad{background:var(--status-danger-soft)}.perf-bad h5,.perf-bad h4{color:var(--status-danger)}
+.verdict{margin:16px 0 4px;max-width:72ch}
+.jump{margin:8px 0 0;font-size:13.5px;line-height:20px}
+.ts{font-family:var(--font-mono);font-variant-numeric:tabular-nums;color:var(--signal);text-decoration:none}
+.bio p{margin:8px 0;max-width:72ch}
+.bio .facts{font-size:13.5px;line-height:1.65;color:var(--ink-muted)}
+.money td{font-size:13.5px}
+.stocks{padding-left:22px;font-size:13.5px;line-height:1.65}
+.srcs{font-size:12px;line-height:1.6;color:var(--ink-muted);margin-top:8px}
 .srcs p{word-break:break-all}
-.huang-open{background:var(--surface);border-radius:16px;padding:24px;margin-bottom:24px}
+.huang-open{background:var(--plate);border:1px solid var(--rule);border-top:2px solid var(--rule-heavy);border-radius:0;padding:20px 24px;margin-bottom:20px}
 
 /* factcheck & timeline */
 .fc td:first-child{width:30%}
 .bills td:first-child{width:16%}
 .bills td:nth-child(2){width:18%}
-.verdict-chip{font-size:12px;line-height:16px;font-weight:600;padding:2px 8px;border-radius:6px;white-space:nowrap}
+.verdict-chip{font-family:var(--font-mono);font-size:11.5px;line-height:16px;font-weight:600;padding:2px 7px;border-radius:var(--radius-xs);white-space:nowrap}
 .v-ok{background:var(--status-success-soft);color:var(--status-success)}
 .v-mid{background:var(--status-warning-soft);color:var(--status-warning)}
 .v-bad{background:var(--status-danger-soft);color:var(--status-danger)}
-.v-na{background:var(--surface-2);color:var(--text-muted)}
-.src{font-size:12px;line-height:16px;color:var(--text-soft);margin-top:4px;word-break:break-all}
-.timeline{list-style:none;padding:0;margin:0;border-left:2px solid var(--border-strong)}
-.timeline li{position:relative;padding:0 0 24px 24px}
-.timeline li::before{content:'';position:absolute;left:-6px;top:9px;width:10px;height:10px;border-radius:9999px;background:var(--accent)}
-.timeline time{font-weight:600;font-variant-numeric:tabular-nums;color:var(--text-bright)}
-.timeline p{margin:4px 0 0;color:var(--text-muted);font-size:14px;line-height:20px}
+.v-na{background:var(--tint);color:var(--ink-muted)}
+.src{font-size:12px;line-height:1.55;color:var(--ink-soft);margin-top:4px;word-break:break-all}
+.timeline{list-style:none;padding:0;margin:0;border-left:2px solid var(--rule-heavy);max-width:74ch}
+.timeline li{position:relative;padding:0 0 22px 24px}
+.timeline li::before{content:'';position:absolute;left:-5px;top:9px;width:8px;height:8px;background:var(--signal)}
+.timeline time{font-family:var(--font-mono);font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink)}
+.timeline p{margin:4px 0 0;color:var(--ink-muted);font-size:14px;line-height:1.68}
 
-/* transcript (non-sticky controls to preserve single sticky island invariant) */
-.tcontrols{background:var(--surface);border-radius:16px;padding:12px 16px;margin-bottom:16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.tcontrols input{font:400 16px/24px var(--font-body);min-height:44px;padding:8px 12px;border:1px solid var(--border-strong);border-radius:12px;background:var(--bg);color:var(--text);min-width:200px;flex:1;max-width:340px}
-.tcount{font-size:12px;line-height:16px;color:var(--text-muted)}
-.tsec{border-bottom:1px solid var(--border)}
-.tsec>summary{padding:16px 4px;font-size:16px;line-height:24px;font-weight:600;color:var(--text-bright);display:flex;gap:12px;align-items:baseline;list-style:none;cursor:pointer}
+/* transcript */
+.tcontrols{background:var(--plate);border:1px solid var(--rule);border-radius:var(--radius-xs);padding:12px 16px;margin-bottom:16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tcontrols input{font:400 14px/20px var(--font-body);min-height:38px;padding:6px 12px;border:1px solid var(--rule);border-radius:var(--radius-xs);background:var(--ground);color:var(--ink);min-width:200px;flex:1;max-width:340px}
+.tcontrols input::placeholder{color:var(--ink-muted);opacity:1}
+.tcount{font-family:var(--font-mono);font-size:12px;line-height:16px;color:var(--ink-muted)}
+.tsec{border-bottom:1px solid var(--rule);background:var(--plate);padding:0 16px;margin-bottom:4px;border:1px solid var(--rule);border-radius:var(--radius-xs)}
+.tsec>summary{padding:14px 4px;font-size:15.5px;line-height:24px;font-weight:600;color:var(--ink);display:flex;gap:12px;align-items:baseline;list-style:none;cursor:pointer}
 .tsec>summary::-webkit-details-marker{display:none}
-.tsec>summary::before{content:'';flex:none;width:16px;height:16px;align-self:center;background:var(--text-muted);-webkit-mask:var(--icon-caret-right) center/contain no-repeat;mask:var(--icon-caret-right) center/contain no-repeat;transition:transform var(--duration-micro) var(--ease-base)}
+.tsec>summary::before{content:'';flex:none;width:14px;height:14px;align-self:center;background:var(--ink-muted);-webkit-mask:var(--icon-caret-right) center/contain no-repeat;mask:var(--icon-caret-right) center/contain no-repeat;transition:transform var(--duration-micro) var(--ease-base)}
 .tsec[open]>summary::before{transform:rotate(90deg)}
-.tsec-time{font-size:12px;line-height:16px;font-weight:400;color:var(--text-soft);font-variant-numeric:tabular-nums;min-width:56px}
-.tsec-n{margin-left:auto;font-size:12px;line-height:16px;font-weight:400;color:var(--text-soft)}
-.tbody{padding:0 0 16px}
-.tl{display:grid;grid-template-columns:64px 80px 1fr 1fr;gap:4px 16px;padding:12px 8px;border-top:1px solid var(--border);border-radius:8px}
-.tl:target,.tl.hit{background:var(--accent-soft)}
-.tt{font-size:12px;line-height:20px;padding-top:2px}
-.tsp{font-size:14px;line-height:20px;font-weight:600;padding-top:2px}
+.tsec-time{font-family:var(--font-mono);font-size:12px;line-height:16px;font-weight:500;color:var(--signal);font-variant-numeric:tabular-nums;min-width:56px}
+.tsec-n{margin-left:auto;font-family:var(--font-mono);font-size:12px;line-height:16px;font-weight:400;color:var(--ink-soft)}
+.tbody{padding:0 0 14px}
+.tl{display:grid;grid-template-columns:64px 86px 1fr 1fr;gap:4px 16px;padding:12px 6px;border-top:1px solid var(--rule)}
+.tl:target,.tl.hit{background:var(--signal-soft)}
+.tt{font-family:var(--font-mono);font-size:12px;line-height:22px;padding-top:2px}
+.tsp{font-size:13.5px;line-height:22px;font-weight:600;padding-top:2px}
 .sp-h .tsp{color:var(--s-h)}
-.sp-c .tsp,.sp-x .tsp{color:var(--text-soft);font-weight:400}
-.tl p{margin:0;font-size:16px;line-height:28px}
-.tl .en{color:var(--text-muted)}
-.note{font-size:12px;line-height:16px;font-weight:500;margin-left:6px;background:var(--surface-2);color:var(--text-muted);border-radius:4px;padding:0 4px;cursor:help}
+.sp-c .tsp,.sp-x .tsp{color:var(--ink-soft);font-weight:400}
+.tl p{margin:0;font-size:15.5px;line-height:1.78}
+.tl .en{color:var(--ink-muted)}
+.note{font-family:var(--font-mono);font-size:11.5px;line-height:16px;font-weight:500;margin-left:6px;background:var(--tint);color:var(--ink-muted);border-radius:var(--radius-xs);padding:1px 5px;cursor:help}
 .mode-zh .tl .en,.mode-en .tl .zh{display:none}
-.mode-zh .tl,.mode-en .tl{grid-template-columns:64px 80px 1fr}
-mark{background:var(--accent-soft);color:inherit;border-radius:4px;padding:0 4px}
+.mode-zh .tl,.mode-en .tl{grid-template-columns:64px 86px 1fr}
+mark{background:var(--signal-soft);color:inherit;border-radius:var(--radius-xs);padding:0 3px}
 
+@media (max-width:860px){
+  .tiles{grid-template-columns:1fr 1fr}
+  .tile:nth-child(3n){border-right:1px solid var(--rule)}
+  .tile:nth-child(2n){border-right:0}
+}
 @media (max-width:760px){
-  .hero{padding:24px 0}
+  .hero{padding:28px 0 24px}
   section{padding:24px 0}
   section:last-of-type{padding-bottom:0}
-  .tiles{grid-template-columns:1fr;column-gap:0}
+  .tiles{grid-template-columns:1fr}
+  .tile{border-right:0!important}
   .two,.perf{grid-template-columns:1fr}
-  .crow{grid-template-columns:108px 1fr 44px}
+  .crow{grid-template-columns:116px 1fr 44px}
   .tl{grid-template-columns:56px 1fr}
   .tl .en,.tl .zh{grid-column:1 / -1}
   .mode-zh .tl,.mode-en .tl{grid-template-columns:56px 1fr}
@@ -230,24 +243,31 @@ mark{background:var(--accent-soft);color:inherit;border-radius:4px;padding:0 4px
 <body>
 <a class="skip-link" href="#mainContent">跳至主要內容</a>
 
-<header class="prime-island has-chapters">
-  <a class="prime-mark" href="../" aria-label="Jimmy-Prime 首頁"><span aria-hidden="true">P</span></a>
-  <nav class="prime-island-nav" aria-label="章節" data-keyboard-scroll>
-    <a href="#summary">結論</a>
-    <a href="#data">誰在講話</a>
-    <a href="#tactics">誘導手法</a>
-    <a href="#money">金流</a>
-    <a href="#bills">法案</a>
-    <a href="#senators">逐位拆解</a>
-    <a href="#factcheck">查證</a>
-    <a href="#timeline">時間軸</a>
-    <a href="#transcript">逐字稿</a>
-    <a href="#method">方法</a>
-  </nav>
-  <button type="button" class="prime-chapter-btn" popovertarget="chapterMenu" aria-label="章節目錄">章節</button>
-  <button class="prime-scheme-btn" type="button" popovertarget="schemeMenu" aria-label="外觀" title="外觀">
-    <svg class="prime-icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm8,16.37a86.4,86.4,0,0,1,16,3V212.67a86.4,86.4,0,0,1-16,3Zm32,9.26a87.81,87.81,0,0,1,16,10.54V195.83a87.81,87.81,0,0,1-16,10.54ZM40,128a88.11,88.11,0,0,1,80-87.63V215.63A88.11,88.11,0,0,1,40,128Zm160,50.54V77.46a87.82,87.82,0,0,1,0,101.08Z"/></svg>
-  </button>
+<header class="swiss-bar has-chapters">
+  <div class="swiss-bar-inner">
+    <a class="swiss-brand" href="../" aria-label="Jimmy-Prime 首頁">
+      <span class="swiss-square" aria-hidden="true"></span>
+      <span>Jimmy-Prime / Dossier</span>
+    </a>
+    <div class="swiss-bar-right">
+      <nav class="swiss-nav" aria-label="章節" data-keyboard-scroll>
+        <a href="#summary">結論</a>
+        <a href="#data">誰在講話</a>
+        <a href="#tactics">誘導手法</a>
+        <a href="#money">金流</a>
+        <a href="#bills">法案</a>
+        <a href="#senators">逐位拆解</a>
+        <a href="#factcheck">查證</a>
+        <a href="#transcript">逐字稿</a>
+        <a href="../">全部作品</a>
+      </nav>
+      <button type="button" class="swiss-bar-btn swiss-chapter-btn" popovertarget="chapterMenu" aria-label="章節目錄">章節</button>
+      <button class="swiss-bar-btn" type="button" popovertarget="schemeMenu" aria-label="外觀" title="外觀">
+        <svg class="prime-icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm8,16.37a86.4,86.4,0,0,1,16,3V212.67a86.4,86.4,0,0,1-16,3Zm32,9.26a87.81,87.81,0,0,1,16,10.54V195.83a87.81,87.81,0,0,1-16,10.54ZM40,128a88.11,88.11,0,0,1,80-87.63V215.63A88.11,88.11,0,0,1,40,128Zm160,50.54V77.46a87.82,87.82,0,0,1,0,101.08Z"/></svg>
+        <span class="btn-lbl">外觀</span>
+      </button>
+    </div>
+  </div>
 </header>
 <div id="schemeMenu" class="prime-popover" role="group" aria-label="外觀" popover="manual" data-prime-popover>
   <button type="button" data-scheme-choice="light" aria-pressed="false">淺色</button>
@@ -265,15 +285,25 @@ mark{background:var(--accent-soft);color:inherit;border-radius:4px;padding:0 4px
   <a href="#timeline">事件時間軸</a>
   <a href="#transcript">完整中英逐字稿</a>
   <a href="#method">方法、限制與來源</a>
+  <a href="../">← 回到全部作品</a>
 </div>
 
 <main id="mainContent">
 <header class="hero">
   <div class="wrap">
-    <p class="kicker">聽證會分析報告 · 2026-12-03 美國參議院銀行委員會</p>
-    <h1>三小時十三分鐘，黃仁勳講了多久？</h1>
-    <p class="dek">23 位參議員輪流質詢 NVIDIA 執行長黃仁勳：晶片出口管制、走私流向、Megaspeed、Alice Huang 與白宮介入。本頁收錄完整中英對照逐字稿，雙向檢視議員的提問品質與時間分配、黃仁勳的回應與治理破綻，並對照關鍵法案、一手查證與各陣營政治金流。</p>
-    <p class="byline">聽證會：Protecting America's AI Advantage: Oversight of U.S. Export Controls（Dirksen 106）・<a href="https://www.youtube.com/watch?v=r5yzK63EIBc" target="_blank" rel="noopener">完整影片</a>・<a href="https://www.banking.senate.gov/hearings/protecting-americas-ai-advantage-oversight-of-us-export-controls" target="_blank" rel="noopener">委員會官網</a>・整理與複核於 <time datetime="2026-12-05">2026-12-05</time></p>
+    <div class="swiss-cover">
+      <div>
+        <h1>三小時十三分鐘，黃仁勳講了多久？</h1>
+        <p class="dek">23 位參議員輪流質詢 NVIDIA 執行長黃仁勳：晶片出口管制、走私流向、Megaspeed、Alice Huang 與白宮介入。本頁收錄完整中英對照逐字稿，雙向檢視議員的提問品質與時間分配、黃仁勳的回應與治理破綻，並對照關鍵法案、一手查證與各陣營政治金流。</p>
+        <p class="byline">聽證會：Protecting America's AI Advantage: Oversight of U.S. Export Controls（Dirksen 106）・<a href="https://www.youtube.com/watch?v=r5yzK63EIBc" target="_blank" rel="noopener">完整影片</a>・<a href="https://www.banking.senate.gov/hearings/protecting-americas-ai-advantage-oversight-of-us-export-controls" target="_blank" rel="noopener">委員會官網</a>・整理與複核於 <time datetime="2026-12-05">2026-12-05</time></p>
+      </div>
+      <div class="swiss-spec-table" aria-label="聽證會檔案規格">
+        <div class="swiss-spec-row"><span class="swiss-spec-key">Hearing</span><span class="swiss-spec-val is-signal">2026-12-03</span></div>
+        <div class="swiss-spec-row"><span class="swiss-spec-key">Committee</span><span class="swiss-spec-val">U.S. Senate Banking</span></div>
+        <div class="swiss-spec-row"><span class="swiss-spec-key">Scope</span><span class="swiss-spec-val">23 Senators · 24 Rounds</span></div>
+        <div class="swiss-spec-row"><span class="swiss-spec-key">Verified</span><span class="swiss-spec-val"><time datetime="2026-12-05">2026-12-05</time></span></div>
+      </div>
+    </div>
     <div class="tiles"><div class="tile"><span class="tile-n">3:13</span><span class="tile-l">聽證會全長（時：分）</span></div><div class="tile"><span class="tile-n">9%</span><span class="tile-l">黃仁勳發言占比最低的一輪（Tillis，七分鐘只講 36 秒）</span></div><div class="tile"><span class="tile-n">34%</span><span class="tile-l">問答時段黃仁勳發言占比（約 54 分 vs. 議員 106 分）</span></div><div class="tile"><span class="tile-n">9</span><span class="tile-l">議員要求「yes or no」的次數</span></div><div class="tile"><span class="tile-n">6</span><span class="tile-l">「你在宣誓作證」提醒次數</span></div><div class="tile"><span class="tile-n">38</span><span class="tile-l">黃仁勳說「不記得／不知道」的次數</span></div></div>
   </div>
 </header>
@@ -310,7 +340,7 @@ mark{background:var(--accent-soft);color:inherit;border-radius:4px;padding:0 4px
   <div class="wrap">
     <h2>誘導手法圖鑑</h2>
     <p class="sec-dek">把 23 位議員的關鍵提問逐題分類。數字是該手法在本頁拆解中出現的次數，同一題可能同時用了好幾種手法。綠色是沒有陷阱的正當提問，留作對照。</p>
-    <div class="tgrid"><div class="tcell"><h4>是非題陷阱<span class="cnt">13</span></h4><p>只准答「是」或「否」，但兩個答案都對證人不利，真正的答案不在選項裡。</p><p class="who-list">華倫、里德、華納、范霍倫、甘迺迪、馬斯托、沃諾克、金、布里特、班克斯、阿爾索布魯克斯</p></div><div class="tcell"><h4>預設／錯誤前提<span class="cnt">18</span></h4><p>把未經證實、甚至已被更正的說法塞進問題前提，不管怎麼答都等於默認前提。</p><p class="who-list">史考特、華倫、里德、華納、范霍倫、甘迺迪、沃諾克、金、加列戈、班克斯、阿爾索布魯克斯</p></div><div class="tcell"><h4>稻草人改寫<span class="cnt">5</span></h4><p>把證人說過的話改得更絕對或更難聽，再要求他為改寫後的版本負責。</p><p class="who-list">華倫、沃諾克、加列戈、班克斯</p></div><div class="tcell"><h4>不給回答時間<span class="cnt">14</span></h4><p>打斷、宣布沒時間、把時間拿去自己演講，或預先禁止證人解釋。</p><p class="who-list">史考特、華倫、華納、提利斯、甘迺迪、馬斯托、里基茨、麥考密克</p></div><div class="tcell"><h4>自問自答・代答<span class="cnt">3</span></h4><p>問了問題，不等回答就自己給答案，或替證人宣布「所以你的答案是『是』」。</p><p class="who-list">范霍倫、沃諾克、布里特</p></div><div class="tcell"><h4>先定罪<span class="cnt">4</span></h4><p>在問題之前先宣布證人說謊、有罪，再讓他在這個框架裡辯解。</p><p class="who-list">華倫、里德、范霍倫</p></div><div class="tcell"><h4>假二選一<span class="cnt">3</span></h4><p>只給兩三個都很糟的選項（說謊或無能、收拾或掩蓋），排除其他可能。</p><p class="who-list">史考特、馬斯托、阿爾索布魯克斯</p></div><div class="tcell"><h4>三段論逼供<span class="cnt">3</span></h4><p>先問一連串只能答「是」的小問題，最後把它們串成證人無法接受的結論。</p><p class="who-list">布里特、克雷默</p></div><div class="tcell"><h4>羞辱・人身暗示<span class="cnt">8</span></h4><p>嘲諷、比喻、性暗示或「律師稿」暗示，目的是畫面，不是答案。</p><p class="who-list">史考特、華倫、甘迺迪、加列戈、羅切斯特、克雷默、莫雷諾</p></div><div class="tcell"><h4>威脅恫嚇<span class="cnt">2</span></h4><p>在問題中插入「你在宣誓」「我們會起訴你」，製造壓力而非釐清事實。</p><p class="who-list">華倫、加列戈</p></div><div class="tcell"><h4>要求揣測他人<span class="cnt">2</span></h4><p>要證人解釋總統的動機或評價總統，目標其實是第三人。</p><p class="who-list">里德、沃諾克</p></div><div class="tcell"><h4>複合問題<span class="cnt">2</span></h4><p>把有爭議和沒爭議的事綁成一題，回答「不否認」就全部算數。</p><p class="who-list">華倫、范霍倫</p></div><div class="tcell"><h4>以省略推定認罪<span class="cnt">1</span></h4><p>證人這次沒說某句話，就推論成他承認相反的事。</p><p class="who-list">華納</p></div><div class="tcell"><h4>錯誤類比<span class="cnt">1</span></h4><p>把上一代通用晶片比成核彈頭飛彈，用類比代替論證。</p><p class="who-list">克雷默</p></div><div class="tcell"><h4>情緒誘導<span class="cnt">1</span></h4><p>問「你有什麼感覺」，要的是表情與片段。</p><p class="who-list">班克斯</p></div><div class="tcell"><h4>要求證明不存在<span class="cnt">1</span></h4><p>「你能確定沒有嗎？」沒有人能證明不存在的事。</p><p class="who-list">金</p></div><div class="tcell"><h4>夾帶議程<span class="cnt">6</span></h4><p>把聽證會拿來推自己的法案、文化戰議題或個人恩怨。</p><p class="who-list">華倫、史考特、哈格蒂、班克斯、莫雷諾</p></div><div class="tcell fair"><h4>✓ 正當提問<span class="cnt">8</span></h4><p>沒有預設答案的事實題、時間軸題，或用證人自己的前後說法彈劾。</p><p class="who-list">克拉波、朗茲、魯米斯、里基茨、羅切斯特、麥考密克</p></div></div>
+    <div class="tgrid"><div class="tcell"><h3>是非題陷阱<span class="cnt">13</span></h3><p>只准答「是」或「否」，但兩個答案都對證人不利，真正的答案不在選項裡。</p><p class="who-list">華倫、里德、華納、范霍倫、甘迺迪、馬斯托、沃諾克、金、布里特、班克斯、阿爾索布魯克斯</p></div><div class="tcell"><h3>預設／錯誤前提<span class="cnt">18</span></h3><p>把未經證實、甚至已被更正的說法塞進問題前提，不管怎麼答都等於默認前提。</p><p class="who-list">史考特、華倫、里德、華納、范霍倫、甘迺迪、沃諾克、金、加列戈、班克斯、阿爾索布魯克斯</p></div><div class="tcell"><h3>稻草人改寫<span class="cnt">5</span></h3><p>把證人說過的話改得更絕對或更難聽，再要求他為改寫後的版本負責。</p><p class="who-list">華倫、沃諾克、加列戈、班克斯</p></div><div class="tcell"><h3>不給回答時間<span class="cnt">14</span></h3><p>打斷、宣布沒時間、把時間拿去自己演講，或預先禁止證人解釋。</p><p class="who-list">史考特、華倫、華納、提利斯、甘迺迪、馬斯托、里基茨、麥考密克</p></div><div class="tcell"><h3>自問自答・代答<span class="cnt">3</span></h3><p>問了問題，不等回答就自己給答案，或替證人宣布「所以你的答案是『是』」。</p><p class="who-list">范霍倫、沃諾克、布里特</p></div><div class="tcell"><h3>先定罪<span class="cnt">4</span></h3><p>在問題之前先宣布證人說謊、有罪，再讓他在這個框架裡辯解。</p><p class="who-list">華倫、里德、范霍倫</p></div><div class="tcell"><h3>假二選一<span class="cnt">3</span></h3><p>只給兩三個都很糟的選項（說謊或無能、收拾或掩蓋），排除其他可能。</p><p class="who-list">史考特、馬斯托、阿爾索布魯克斯</p></div><div class="tcell"><h3>三段論逼供<span class="cnt">3</span></h3><p>先問一連串只能答「是」的小問題，最後把它們串成證人無法接受的結論。</p><p class="who-list">布里特、克雷默</p></div><div class="tcell"><h3>羞辱・人身暗示<span class="cnt">8</span></h3><p>嘲諷、比喻、性暗示或「律師稿」暗示，目的是畫面，不是答案。</p><p class="who-list">史考特、華倫、甘迺迪、加列戈、羅切斯特、克雷默、莫雷諾</p></div><div class="tcell"><h3>威脅恫嚇<span class="cnt">2</span></h3><p>在問題中插入「你在宣誓」「我們會起訴你」，製造壓力而非釐清事實。</p><p class="who-list">華倫、加列戈</p></div><div class="tcell"><h3>要求揣測他人<span class="cnt">2</span></h3><p>要證人解釋總統的動機或評價總統，目標其實是第三人。</p><p class="who-list">里德、沃諾克</p></div><div class="tcell"><h3>複合問題<span class="cnt">2</span></h3><p>把有爭議和沒爭議的事綁成一題，回答「不否認」就全部算數。</p><p class="who-list">華倫、范霍倫</p></div><div class="tcell"><h3>以省略推定認罪<span class="cnt">1</span></h3><p>證人這次沒說某句話，就推論成他承認相反的事。</p><p class="who-list">華納</p></div><div class="tcell"><h3>錯誤類比<span class="cnt">1</span></h3><p>把上一代通用晶片比成核彈頭飛彈，用類比代替論證。</p><p class="who-list">克雷默</p></div><div class="tcell"><h3>情緒誘導<span class="cnt">1</span></h3><p>問「你有什麼感覺」，要的是表情與片段。</p><p class="who-list">班克斯</p></div><div class="tcell"><h3>要求證明不存在<span class="cnt">1</span></h3><p>「你能確定沒有嗎？」沒有人能證明不存在的事。</p><p class="who-list">金</p></div><div class="tcell"><h3>夾帶議程<span class="cnt">6</span></h3><p>把聽證會拿來推自己的法案、文化戰議題或個人恩怨。</p><p class="who-list">華倫、史考特、哈格蒂、班克斯、莫雷諾</p></div><div class="tcell fair"><h3>✓ 正當提問<span class="cnt">8</span></h3><p>沒有預設答案的事實題、時間軸題，或用證人自己的前後說法彈劾。</p><p class="who-list">克拉波、朗茲、魯米斯、里基茨、羅切斯特、麥考密克</p></div></div>
   </div>
 </section>
 
@@ -334,7 +364,7 @@ mark{background:var(--accent-soft);color:inherit;border-radius:4px;padding:0 4px
   <div class="wrap">
     <h2>逐位拆解</h2>
     <p class="sec-dek">依發言順序排列。每張卡片有：誘導指數（1＝沒有陷阱，5＝每題都設局）、黃仁勳在該輪的發言占比、逐題拆解、黃仁勳表現、背景與金流。</p>
-    <div class="huang-open"><h3>先看證人：黃仁勳開場陳述</h3><div class="ablock" id="a-huang_open"><p class="ameta">時段 <a class="ts" href="https://www.youtube.com/watch?v=r5yzK63EIBc&amp;t=880s" target="_blank" rel="noopener">0:14:40</a>–0:21:50</p><div class="perf"><div class="perf-good"><h5>黃仁勳答得好</h5><ul><li>先講移民、在 Denny&#x27;s 洗碗的出身，把「NVIDIA 是美國公司」這件事講得有血有肉。</li><li>主動認錯：承認對妻子不忠、承認自己「直到最近才看清 NVIDIA 在地緣政治中的位置」。這段沒有推給律師或部屬。</li><li>提出具體改善措施：法遵長、全球情報副總、董事會國安與出口管制委員會、fleet intelligence 晶片定位技術、資安長直屬。</li></ul></div><div class="perf-bad"><h5>黃仁勳答得不好</h5><ul><li>關鍵句一律用「我相信／我不認為」（It is my belief…、I did not believe…）。法律上很安全，但聽起來像在留後路，後來被 Blunt Rochester 拿來反諷。</li><li>超過五分鐘的時間限制，被主席提醒，之後 Scott 還拿這點當作給議員多一分鐘的理由。</li></ul></div></div><p class="verdict"><b>短評：</b>誠懇度夠，認錯也到位。但整篇陳述的關鍵主張都包在「我相信」裡，等於把攻擊點直接交給議員。</p><p class="jump"><a href="#t-open_huang" data-open="t-open_huang">看這段逐字稿 ↓</a></p></div></div>
+    <div class="huang-open"><h3>先看證人：黃仁勳開場陳述</h3><div class="ablock" id="a-huang_open"><p class="ameta">時段 <a class="ts" href="https://www.youtube.com/watch?v=r5yzK63EIBc&amp;t=880s" target="_blank" rel="noopener">0:14:40</a>–0:21:50</p><div class="perf"><div class="perf-good"><h4>黃仁勳答得好</h4><ul><li>先講移民、在 Denny&#x27;s 洗碗的出身，把「NVIDIA 是美國公司」這件事講得有血有肉。</li><li>主動認錯：承認對妻子不忠、承認自己「直到最近才看清 NVIDIA 在地緣政治中的位置」。這段沒有推給律師或部屬。</li><li>提出具體改善措施：法遵長、全球情報副總、董事會國安與出口管制委員會、fleet intelligence 晶片定位技術、資安長直屬。</li></ul></div><div class="perf-bad"><h4>黃仁勳答得不好</h4><ul><li>關鍵句一律用「我相信／我不認為」（It is my belief…、I did not believe…）。法律上很安全，但聽起來像在留後路，後來被 Blunt Rochester 拿來反諷。</li><li>超過五分鐘的時間限制，被主席提醒，之後 Scott 還拿這點當作給議員多一分鐘的理由。</li></ul></div></div><p class="verdict"><b>短評：</b>誠懇度夠，認錯也到位。但整篇陳述的關鍵主張都包在「我相信」裡，等於把攻擊點直接交給議員。</p><p class="jump"><a href="#t-open_huang" data-open="t-open_huang">看這段逐字稿 ↓</a></p></div></div>
     <div class="controls" role="group" aria-label="篩選與排序">
       <button type="button" class="btn" data-filter="all" aria-pressed="true">全部</button>
       <button type="button" class="btn" data-filter="R" aria-pressed="false">共和黨</button>
@@ -397,16 +427,16 @@ mark{background:var(--accent-soft);color:inherit;border-radius:4px;padding:0 4px
 </section>
 </main>
 
-<footer class="prime-footer">
-  <div class="prime-footer-inner">
-    <a class="prime-footer-brand" href="../"><span class="prime-mini-mark" aria-hidden="true">P</span><span>Jimmy-Prime</span></a>
-    <span>公開聽證會逐字稿整理與雙向分析報告，逐字稿以原始影片為準</span>
-    <a href="../">回到全部作品</a>
+<footer class="swiss-footer">
+  <div class="swiss-footer-inner">
+    <span>JIMMY-PRIME // SENATE HEARING DOSSIER</span>
+    <span>公開聽證會逐字稿整理與雙向分析，逐字稿以原始影片為準</span>
+    <a href="../">← 回到全部作品</a>
   </div>
 </footer>
 
 <div class="tip" id="tip" role="tooltip"></div>
-<script src="../assets/prime/prime.js?v=20261211c" defer></script>
+<script src="../assets/prime/prime.js?v=20261213" defer></script>
 <script>
 (function(){
   // chart tooltip

@@ -5,110 +5,254 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MuseVis 燈條接線（精簡版） · Jimmy-Prime</title>
 <meta name="description" content="300 顆 WS2812B 裁成 14 欄 × 20 顆接 Pico H GP2 的精簡接線指南、三條安全鐵則、十步施工與故障排除。">
-<link rel="preload" href="../assets/prime/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/prime/fonts/ibm-plex-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/prime/fonts/ibm-plex-mono-500-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script>
 (function(){var r=document.documentElement,c;try{c=localStorage.getItem('prime-color-scheme');if(!c){var o=localStorage.getItem('theme');if(o==='light'||o==='dark'){c=o;localStorage.setItem('prime-color-scheme',c);localStorage.removeItem('theme');}}}catch(e){}if(c!=='light'&&c!=='dark')c='auto';r.dataset.colorSchemeChoice=c;r.dataset.colorScheme=c!=='auto'?c:matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';})();
 </script>
-<link rel="stylesheet" href="../assets/prime/prime.css?v=20261211c">
+<link rel="stylesheet" href="../assets/prime/prime.css?v=20261213">
 <link rel="icon" href="../assets/prime/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../assets/prime/apple-touch-icon.png" sizes="180x180">
 <style>
-  /* Domain wiring & 14-band LED spectrum tokens (S <= 72% for bands, >= 3:1 vs surface & bg arrows) */
+  /* Domain wiring & 14-band LED spectrum tokens (Light default, Dark via [data-color-scheme='dark']) */
   :root {
-    --wire-power: #ea6c63;
-    --wire-data: #3fbf86;
-    --wire-gnd: #a1a1a1;
+    --wire-power: #c02e23;
+    --wire-data: #1b6b52;
+    --wire-gnd: #525854;
+    --band-0: hsl(0 68% 34%);     --band-1: hsl(20.8 68% 34%);  --band-2: hsl(41.5 68% 34%);
+    --band-3: hsl(62.3 68% 34%);  --band-4: hsl(83.1 68% 34%);  --band-5: hsl(103.8 68% 34%);
+    --band-6: hsl(124.6 68% 34%); --band-7: hsl(145.4 68% 34%); --band-8: hsl(166.2 68% 34%);
+    --band-9: hsl(186.9 68% 34%); --band-10: hsl(207.7 68% 34%); --band-11: hsl(228.5 68% 34%);
+    --band-12: hsl(249.2 68% 34%); --band-13: hsl(270 68% 34%);
+  }
+  :root[data-color-scheme='dark'] {
+    --wire-power: #ee746a;
+    --wire-data: #46c499;
+    --wire-gnd: #939b94;
     --band-0: hsl(0 68% 64%);     --band-1: hsl(20.8 68% 64%);  --band-2: hsl(41.5 68% 64%);
     --band-3: hsl(62.3 68% 64%);  --band-4: hsl(83.1 68% 64%);  --band-5: hsl(103.8 68% 64%);
     --band-6: hsl(124.6 68% 64%); --band-7: hsl(145.4 68% 64%); --band-8: hsl(166.2 68% 64%);
     --band-9: hsl(186.9 68% 64%); --band-10: hsl(207.7 68% 64%); --band-11: hsl(228.5 68% 64%);
     --band-12: hsl(249.2 68% 64%); --band-13: hsl(270 68% 64%);
   }
-  :root[data-color-scheme='light'] {
-    --wire-power: #cc2f27;
-    --wire-data: #0f704f;
-    --wire-gnd: #525252;
-    --band-0: hsl(0 68% 32%);     --band-1: hsl(20.8 68% 32%);  --band-2: hsl(41.5 68% 32%);
-    --band-3: hsl(62.3 68% 32%);  --band-4: hsl(83.1 68% 32%);  --band-5: hsl(103.8 68% 32%);
-    --band-6: hsl(124.6 68% 32%); --band-7: hsl(145.4 68% 32%); --band-8: hsl(166.2 68% 32%);
-    --band-9: hsl(186.9 68% 32%); --band-10: hsl(207.7 68% 32%); --band-11: hsl(228.5 68% 32%);
-    --band-12: hsl(249.2 68% 32%); --band-13: hsl(270 68% 32%);
+
+  .mv-section {
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 2px solid var(--rule-heavy);
+  }
+  .mv-sec-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 16px;
+    margin-bottom: 20px;
+  }
+  .mv-sec-head h2 {
+    font-size: 20px;
+    line-height: 28px;
+    letter-spacing: -0.015em;
+  }
+  .mv-sec-note {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--ink-muted);
   }
 
-  .mv-wrap { width: 100%; }
-  .mv-head { width: 100%; }
-  .mv-kicker { margin: 0 0 12px; font: 500 14px/20px var(--font-body); color: var(--text-soft); }
-  .mv-head h1 { margin-bottom: 16px; }
-  .mv-lead { margin: 0; color: var(--text-muted); font-size: 16px; line-height: 28px; }
-  .mv-chips { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 24px; }
-  .mv-chips span { font: 500 12px/16px var(--font-mono); color: var(--text-soft); white-space: nowrap; }
+  .mv-rules {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    background: var(--plate);
+    border: 1px solid var(--rule);
+    border-top: 2px solid var(--status-danger);
+    border-radius: 0;
+  }
+  .mv-rule {
+    padding: 20px;
+    border-right: 1px solid var(--rule);
+  }
+  .mv-rule:last-child { border-right: 0; }
+  .mv-rule-tag {
+    display: inline-block;
+    margin-bottom: 10px;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--status-danger);
+    letter-spacing: 0.04em;
+  }
+  .mv-rule b {
+    display: block;
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .mv-rule p {
+    margin-top: 8px;
+    color: var(--ink-muted);
+    font-size: 14px;
+    line-height: 1.65;
+  }
 
-  .mv-section { margin-top: 64px; }
-  .mv-sec-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 12px; margin-bottom: 24px; }
-  .mv-sec-no { font: 600 12px/16px var(--font-mono); letter-spacing: .08em; color: var(--accent); }
-  .mv-sec-head h2 { font-size: 20px; line-height: 28px; letter-spacing: -.01em; }
-  .mv-sec-note { margin-left: auto; font-size: 12px; line-height: 16px; color: var(--text-soft); }
-
-  .mv-rules { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 24px; }
-  .mv-rule .rn { display: block; width: 24px; height: 2px; margin: 0 0 16px; background: var(--status-danger); border-radius: 2px; }
-  .mv-rule b { display: block; font-size: 16px; line-height: 24px; font-weight: 600; color: var(--text-bright); }
-  .mv-rule p { margin: 8px 0 0; color: var(--text-muted); font-size: 14px; line-height: 20px; }
-
-  .mv-figure { margin: 0; }
-  .mv-diagram { padding: 24px 16px 16px; border-radius: 16px; background: var(--surface); overflow-x: auto; overscroll-behavior-x: contain; }
-  .mv-swipe { display: none; color: var(--text-soft); font-size: 12px; margin-left: 8px; }
+  .mv-diagram {
+    padding: 16px 8px 8px;
+    background: transparent;
+    border: 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+  .mv-swipe { display: none; color: var(--ink-soft); font-family: var(--font-mono); font-size: 12px; margin-left: 8px; }
   .mv-diagram svg { display: block; width: 100%; height: auto; }
-  .mv-diagram text { font-family: var(--font-mono); fill: var(--text-muted); }
+  .mv-diagram text { font-family: var(--font-mono); fill: var(--ink-muted); }
   .mv-diagram .num { font-size: 9.5px; }
   .mv-diagram .lbl { font-size: 8.5px; letter-spacing: .04em; }
-  .mv-diagram .flow { stroke: var(--bg); stroke-width: 1.4; stroke-linecap: round; }
-  .mv-diagram .head { fill: var(--bg); stroke: none; }
+  .mv-diagram .flow { stroke: var(--plate); stroke-width: 1.4; stroke-linecap: round; }
+  .mv-diagram .head { fill: var(--plate); stroke: none; }
   .mv-diagram .wire-line { fill: none; stroke: var(--wire-data); stroke-width: 1.5; }
   .mv-diagram .wire-head { fill: var(--wire-data); }
-  .mv-figure figcaption { margin-top: 12px; color: var(--text-muted); font-size: 14px; line-height: 20px; }
 
-  .mv-wires { margin-top: 24px; border-top: 1px solid var(--border); }
-  .mv-wire { display: grid; grid-template-columns: 80px minmax(0, 1fr); gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .mv-wires {
+    margin-top: 20px;
+    background: var(--plate);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-xs);
+  }
+  .mv-wire {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: 16px;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--rule);
+  }
   .mv-wire:last-child { border-bottom: 0; }
-  .mv-wlabel { display: flex; align-items: center; gap: 8px; font: 600 12px/16px var(--font-mono); color: var(--text-muted); white-space: nowrap; }
-  .mv-dot { width: 8px; height: 8px; border-radius: 9999px; background: var(--text-muted); flex: none; }
+  .mv-wlabel {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font: 600 12px/18px var(--font-mono);
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .mv-dot { width: 8px; height: 8px; border-radius: 1px; background: var(--ink-muted); flex: none; }
   .mv-dot.data { background: var(--wire-data); }
   .mv-dot.power { background: var(--wire-power); }
   .mv-dot.gnd { background: var(--wire-gnd); }
-  .mv-dot.none { background: transparent; border: 1.5px solid var(--text-soft); }
-  .mv-wire p { margin: 0; font-size: 14px; line-height: 20px; color: var(--text-muted); }
-  .mv-wire b { color: var(--text-bright); font-weight: 600; }
+  .mv-dot.none { background: transparent; border: 1.5px solid var(--ink-soft); }
+  .mv-wire p { font-size: 14px; line-height: 1.65; color: var(--ink-muted); }
+  .mv-wire b { color: var(--ink); font-weight: 600; }
 
-  .mv-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 48px; border-top: 1px solid var(--border); }
-  .mv-steps li { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 12px; padding: 16px 0; border-bottom: 1px solid var(--border); }
-  .mv-steps .n { padding-top: 2px; color: var(--accent); font: 600 12px/20px var(--font-mono); }
-  .mv-steps b { display: block; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--text-bright); }
-  .mv-steps p { margin: 4px 0 0; color: var(--text-muted); font-size: 14px; line-height: 20px; }
+  .mv-steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    background: var(--plate);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-xs);
+  }
+  .mv-steps li {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: 12px;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--rule);
+    border-right: 1px solid var(--rule);
+  }
+  .mv-steps li:nth-child(2n) { border-right: 0; }
+  .mv-steps li:nth-last-child(-n+2) { border-bottom: 0; }
+  .mv-steps .n { padding-top: 2px; color: var(--signal); font: 600 12.5px/20px var(--font-mono); }
+  .mv-steps b { display: block; font-size: 14.5px; line-height: 22px; font-weight: 700; color: var(--ink); }
+  .mv-steps p { margin-top: 4px; color: var(--ink-muted); font-size: 14px; line-height: 1.65; }
 
-  .mv-check { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px; }
-  .mv-check li { position: relative; padding-left: 24px; font-size: 14px; line-height: 20px; color: var(--text-muted); }
-  .mv-check li::before { content: ''; position: absolute; left: 0; top: 3px; width: 16px; height: 16px; background: var(--wire-data); -webkit-mask: var(--icon-check) center/contain no-repeat; mask: var(--icon-check) center/contain no-repeat; }
-  .mv-check b { color: var(--text-bright); font-weight: 600; }
-  .mv-check code, .mv-fault code { font-family: var(--font-mono); font-size: 12px; padding: 2px 6px; border-radius: 4px; background: var(--surface-2); color: var(--text); }
+  .mv-check {
+    list-style: none;
+    margin: 0;
+    padding: 20px;
+    background: var(--plate);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-xs);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 28px;
+  }
+  .mv-check li {
+    position: relative;
+    padding-left: 24px;
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--ink-muted);
+  }
+  .mv-check li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 4px;
+    width: 15px;
+    height: 15px;
+    background: var(--wire-data);
+    -webkit-mask: var(--icon-check) center/contain no-repeat;
+    mask: var(--icon-check) center/contain no-repeat;
+  }
+  .mv-check b { color: var(--ink); font-weight: 600; }
+  .mv-check code, .mv-fault code {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    padding: 2px 5px;
+    border-radius: var(--radius-xs);
+    background: var(--tint);
+    color: var(--ink);
+  }
 
-  .mv-faults { border-top: 1px solid var(--border); }
-  .mv-fault { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); font-size: 14px; line-height: 20px; }
+  .mv-faults {
+    background: var(--plate);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-xs);
+  }
+  .mv-fault {
+    display: grid;
+    grid-template-columns: 180px minmax(0, 1fr);
+    gap: 16px;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--rule);
+    font-size: 14px;
+    line-height: 1.65;
+  }
   .mv-fault:last-child { border-bottom: 0; }
-  .mv-fault b { color: var(--text-bright); font-weight: 600; }
-  .mv-fault span { color: var(--text-muted); }
+  .mv-fault b { color: var(--ink); font-weight: 600; }
+  .mv-fault span { color: var(--ink-muted); }
   .mv-fault .mv-danger { color: var(--status-danger); font-weight: 600; }
 
-  .mv-full-link { margin-top: 32px; padding: 16px 24px; border-radius: 16px; background: var(--surface); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; line-height: 20px; color: var(--text-muted); }
-
-  @media (max-width: 820px) {
-    .mv-rules { grid-template-columns: 1fr; gap: 24px; }
+  .mv-full-link {
+    margin-top: 36px;
+    padding: 20px 24px;
+    border: 1px solid var(--rule-heavy);
+    border-radius: var(--radius-xs);
+    background: var(--plate);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    font-size: 14.5px;
+    color: var(--ink);
   }
-  @media (max-width: 700px) {
-    .mv-section { margin-top: 48px; }
-    .mv-sec-note { display: none; }
-    .mv-steps, .mv-check { grid-template-columns: 1fr; column-gap: 0; }
+
+  @media (max-width: 860px) {
+    .mv-rules { grid-template-columns: 1fr; }
+    .mv-rule { border-right: 0; border-bottom: 1px solid var(--rule); }
+    .mv-rule:last-child { border-bottom: 0; }
+  }
+  @media (max-width: 720px) {
+    .mv-section { margin-top: 36px; }
+    .mv-steps, .mv-check { grid-template-columns: 1fr; }
+    .mv-steps li { border-right: 0; }
+    .mv-steps li:nth-last-child(2) { border-bottom: 1px solid var(--rule); }
     .mv-fault { grid-template-columns: 1fr; gap: 4px; }
-    .mv-wire { grid-template-columns: 68px minmax(0, 1fr); }
+    .mv-wire { grid-template-columns: 76px minmax(0, 1fr); }
     .mv-diagram svg { min-width: 600px; }
     .mv-swipe { display: inline; }
   }
@@ -117,15 +261,24 @@
 <body>
 <a class="skip-link" href="#mainContent">跳至主要內容</a>
 
-<header class="prime-island">
-  <a class="prime-mark" href="../" aria-label="Jimmy-Prime 首頁"><span aria-hidden="true">P</span></a>
-  <nav class="prime-island-nav" aria-label="版本切換">
-    <a href="./" class="is-active" aria-current="page">精簡版</a>
-    <a href="wiring.html">完整施工圖</a>
-  </nav>
-  <button class="prime-scheme-btn" type="button" popovertarget="schemeMenu" aria-label="外觀" title="外觀">
-    <svg class="prime-icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm8,16.37a86.4,86.4,0,0,1,16,3V212.67a86.4,86.4,0,0,1-16,3Zm32,9.26a87.81,87.81,0,0,1,16,10.54V195.83a87.81,87.81,0,0,1-16,10.54ZM40,128a88.11,88.11,0,0,1,80-87.63V215.63A88.11,88.11,0,0,1,40,128Zm160,50.54V77.46a87.82,87.82,0,0,1,0,101.08Z"/></svg>
-  </button>
+<header class="swiss-bar">
+  <div class="swiss-bar-inner">
+    <a class="swiss-brand" href="../" aria-label="Jimmy-Prime 首頁">
+      <span class="swiss-square" aria-hidden="true"></span>
+      <span>Jimmy-Prime / MuseVis</span>
+    </a>
+    <div class="swiss-bar-right">
+      <nav class="swiss-nav" aria-label="版本切換">
+        <a href="./" aria-current="page">精簡版</a>
+        <a href="wiring.html">完整施工圖</a>
+        <a href="../">全部作品</a>
+      </nav>
+      <button class="swiss-bar-btn" type="button" popovertarget="schemeMenu" aria-label="外觀" title="外觀">
+        <svg class="prime-icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm8,16.37a86.4,86.4,0,0,1,16,3V212.67a86.4,86.4,0,0,1-16,3Zm32,9.26a87.81,87.81,0,0,1,16,10.54V195.83a87.81,87.81,0,0,1-16,10.54ZM40,128a88.11,88.11,0,0,1,80-87.63V215.63A88.11,88.11,0,0,1,40,128Zm160,50.54V77.46a87.82,87.82,0,0,1,0,101.08Z"/></svg>
+        <span class="btn-lbl">外觀</span>
+      </button>
+    </div>
+  </div>
 </header>
 <div id="schemeMenu" class="prime-popover" role="group" aria-label="外觀" popover="manual" data-prime-popover>
   <button type="button" data-scheme-choice="light" aria-pressed="false">淺色</button>
@@ -133,166 +286,170 @@
   <button type="button" data-scheme-choice="auto" aria-pressed="false">自動</button>
 </div>
 
-<main id="mainContent" class="prime-main">
-<div class="mv-wrap">
-
-<header class="mv-head">
-  <p class="mv-kicker">MuseVis / 燈條接線</p>
-  <h1>燈條接線</h1>
-  <p class="mv-lead">300 顆 WS2812B 裁成 14 欄 × 20 顆。Pico H 只送資料與接地，燈條用獨立的 5 V 3 A 變壓器。</p>
-  <div class="mv-chips">
-    <span>Pico H · GP2 / pin 4</span><span>14 × 20</span><span>470 Ω</span><span>1000 µF</span><span>JST SM 2P</span>
-  </div>
-</header>
-
-<section class="mv-section" aria-labelledby="rules-h">
-  <div class="mv-sec-head"><span class="mv-sec-no">01</span><h2 id="rules-h">三條鐵則</h2><span class="mv-sec-note">先記住這三條</span></div>
-  <div class="mv-rules">
-    <div class="mv-rule"><span class="rn" aria-hidden="true"></span><div><b>燈條 5 V 不進 Pico</b><p>pin 40 VBUS、pin 39 VSYS 都不接。燈條電流不經過 Pico，也不經過 Pi 的 USB。</p></div></div>
-    <div class="mv-rule"><span class="rn" aria-hidden="true"></span><div><b>全部共地</b><p>Pico pin 3、燈條 GND、變壓器負極接在一起。</p></div></div>
-    <div class="mv-rule"><span class="rn" aria-hidden="true"></span><div><b>插拔前先拔插頭</b><p>通電中插拔，電流可能改走資料線，燒掉該欄第一顆 LED。14 欄都插好才接電。</p></div></div>
-  </div>
-</section>
-
-<section class="mv-section" aria-labelledby="wire-h">
-  <div class="mv-sec-head"><span class="mv-sec-no">02</span><h2 id="wire-h">接線</h2><span class="mv-sec-note">資料蛇行 · 電源走底部</span></div>
-  <figure class="mv-figure">
-    <div class="mv-diagram" data-keyboard-scroll role="region" aria-label="14 欄接線圖，可左右捲動">
-      <svg viewBox="0 0 700 300" role="img" aria-labelledby="snake-title snake-desc">
-        <title id="snake-title">14 欄資料蛇行接線</title>
-        <desc id="snake-desc">欄 0 從底部進資料，向上到底後從頂端接到欄 1 頂端；欄 1 向下到底，再從底端接到欄 2。依此交錯到欄 13，欄 13 底端的 DO 不接。</desc>
-
-        <path class="wire-line" d="M48 60 C48 32 92 32 92 60"/>
-        <path class="wire-line" d="M136 60 C136 32 180 32 180 60"/>
-        <path class="wire-line" d="M224 60 C224 32 268 32 268 60"/>
-        <path class="wire-line" d="M312 60 C312 32 356 32 356 60"/>
-        <path class="wire-line" d="M400 60 C400 32 444 32 444 60"/>
-        <path class="wire-line" d="M488 60 C488 32 532 32 532 60"/>
-        <path class="wire-line" d="M576 60 C576 32 620 32 620 60"/>
-
-        <path class="wire-line" d="M98 210 C98 238 142 238 142 210"/>
-        <path class="wire-line" d="M186 210 C186 238 230 238 230 210"/>
-        <path class="wire-line" d="M274 210 C274 238 318 238 318 210"/>
-        <path class="wire-line" d="M362 210 C362 238 406 238 406 210"/>
-        <path class="wire-line" d="M450 210 C450 238 494 238 494 210"/>
-        <path class="wire-line" d="M538 210 C538 238 582 238 582 210"/>
-
-        <g>
-          <rect x="48" y="60" width="14" height="150" rx="2" fill="var(--band-0)"/>
-          <rect x="92" y="60" width="14" height="150" rx="2" fill="var(--band-1)"/>
-          <rect x="136" y="60" width="14" height="150" rx="2" fill="var(--band-2)"/>
-          <rect x="180" y="60" width="14" height="150" rx="2" fill="var(--band-3)"/>
-          <rect x="224" y="60" width="14" height="150" rx="2" fill="var(--band-4)"/>
-          <rect x="268" y="60" width="14" height="150" rx="2" fill="var(--band-5)"/>
-          <rect x="312" y="60" width="14" height="150" rx="2" fill="var(--band-6)"/>
-          <rect x="356" y="60" width="14" height="150" rx="2" fill="var(--band-7)"/>
-          <rect x="400" y="60" width="14" height="150" rx="2" fill="var(--band-8)"/>
-          <rect x="444" y="60" width="14" height="150" rx="2" fill="var(--band-9)"/>
-          <rect x="488" y="60" width="14" height="150" rx="2" fill="var(--band-10)"/>
-          <rect x="532" y="60" width="14" height="150" rx="2" fill="var(--band-11)"/>
-          <rect x="576" y="60" width="14" height="150" rx="2" fill="var(--band-12)"/>
-          <rect x="620" y="60" width="14" height="150" rx="2" fill="var(--band-13)"/>
-        </g>
-
-        <g class="flow">
-          <path d="M55 196 L55 82"/><path class="head" d="M55 70 L50 82 L60 82 Z"/>
-          <path d="M99 74 L99 188"/><path class="head" d="M99 200 L94 188 L104 188 Z"/>
-          <path d="M143 196 L143 82"/><path class="head" d="M143 70 L138 82 L148 82 Z"/>
-          <path d="M187 74 L187 188"/><path class="head" d="M187 200 L182 188 L192 188 Z"/>
-          <path d="M231 196 L231 82"/><path class="head" d="M231 70 L226 82 L236 82 Z"/>
-          <path d="M275 74 L275 188"/><path class="head" d="M275 200 L270 188 L280 188 Z"/>
-          <path d="M319 196 L319 82"/><path class="head" d="M319 70 L314 82 L324 82 Z"/>
-          <path d="M363 74 L363 188"/><path class="head" d="M363 200 L358 188 L368 188 Z"/>
-          <path d="M407 196 L407 82"/><path class="head" d="M407 70 L402 82 L412 82 Z"/>
-          <path d="M451 74 L451 188"/><path class="head" d="M451 200 L446 188 L456 188 Z"/>
-          <path d="M495 196 L495 82"/><path class="head" d="M495 70 L490 82 L500 82 Z"/>
-          <path d="M539 74 L539 188"/><path class="head" d="M539 200 L534 188 L544 188 Z"/>
-          <path d="M583 196 L583 82"/><path class="head" d="M583 70 L578 82 L588 82 Z"/>
-          <path d="M627 74 L627 188"/><path class="head" d="M627 200 L622 188 L632 188 Z"/>
-        </g>
-
-        <g class="num" text-anchor="middle">
-          <text x="55" y="252">0</text><text x="99" y="252">1</text><text x="143" y="252">2</text>
-          <text x="187" y="252">3</text><text x="231" y="252">4</text><text x="275" y="252">5</text>
-          <text x="319" y="252">6</text><text x="363" y="252">7</text><text x="407" y="252">8</text>
-          <text x="451" y="252">9</text><text x="495" y="252">10</text><text x="539" y="252">11</text>
-          <text x="583" y="252">12</text><text x="627" y="252">13</text>
-        </g>
-        <g class="lbl">
-          <text x="55" y="274" text-anchor="middle">低音 40 Hz</text>
-          <text x="627" y="274" text-anchor="middle">高音 16 kHz</text>
-          <text x="14" y="198" text-anchor="start">資料</text>
-        </g>
-        <path class="wire-line" d="M14 210 H44"/>
-        <path class="wire-head" d="M44 204 L52 210 L44 216 Z"/>
-        <circle cx="635" cy="210" r="3.2" fill="none" stroke="var(--text-soft)" stroke-width="1.2"/>
-        <text x="646" y="214" font-size="8.5" fill="var(--text-soft)">DO 不接</text>
-      </svg>
+<main id="mainContent" class="swiss-shell">
+  <header class="swiss-cover">
+    <div>
+      <h1>MuseVis 燈條接線</h1>
+      <p class="swiss-cover-lead">300 顆 WS2812B 裁成 14 欄 × 20 顆。Pico H 只送資料與接地，燈條由獨立 5 V 3 A 變壓器供電。</p>
     </div>
-    <figcaption>欄 0 由下往上；到頂端接下一欄，再折返向下。5 V／GND 不跟著蛇行，走底部主線，每欄用 JST SM 2P 分接。<span class="mv-swipe">圖可左右滑動</span></figcaption>
-  </figure>
+    <div class="swiss-spec-table" aria-label="硬體規格">
+      <div class="swiss-spec-row"><span class="swiss-spec-key">Controller</span><span class="swiss-spec-val">Pico H · GP2 (pin 4)</span></div>
+      <div class="swiss-spec-row"><span class="swiss-spec-key">Matrix</span><span class="swiss-spec-val is-signal">14 × 20 (280 LEDs)</span></div>
+      <div class="swiss-spec-row"><span class="swiss-spec-key">Protection</span><span class="swiss-spec-val">470 Ω · 1000 µF</span></div>
+      <div class="swiss-spec-row"><span class="swiss-spec-key">Connector</span><span class="swiss-spec-val">JST SM 2P · 18/20 AWG</span></div>
+    </div>
+  </header>
 
-  <div class="mv-wires">
-    <div class="mv-wire"><span class="mv-wlabel"><i class="mv-dot data"></i>資料</span><p><b>Pico pin 4（GP2）→ 470 Ω → 欄 0 DIN</b>；欄間 DO → DIN，共 13 條（頂 7、底 6），只焊中間的資料焊墊。</p></div>
-    <div class="mv-wire"><span class="mv-wlabel"><i class="mv-dot power"></i>5 V</span><p><b>獨立 5 V 3 A → 18 AWG 紅主線 → 14 組 JST 插孔端 → 各欄底端</b>；主線左端並 1000 µF。</p></div>
-    <div class="mv-wire"><span class="mv-wlabel"><i class="mv-dot gnd"></i>GND</span><p><b>18 AWG 黑主線</b>，和變壓器負極、Pico pin 3 共地。</p></div>
-    <div class="mv-wire"><span class="mv-wlabel"><i class="mv-dot none"></i>不接</span><p>欄 0 的 3P <b>5 V</b>（包好）、欄 13 底端 <b>DO</b>、Pico pin 39／40。</p></div>
+  <section class="mv-section" aria-labelledby="rules-h">
+    <div class="mv-sec-head"><h2 id="rules-h">三條安全鐵則</h2><span class="mv-sec-note">SAFETY FIRST</span></div>
+    <div class="mv-rules">
+      <div class="mv-rule"><span class="mv-rule-tag">RULE 01</span><b>燈條 5 V 不進 Pico</b><p>pin 40 VBUS、pin 39 VSYS 都不接。燈條電流不經過 Pico，也不經過 Pi 的 USB。</p></div>
+      <div class="mv-rule"><span class="mv-rule-tag">RULE 02</span><b>全部共地</b><p>Pico pin 3、燈條 GND、變壓器負極接在一起。</p></div>
+      <div class="mv-rule"><span class="mv-rule-tag">RULE 03</span><b>插拔前先拔插頭</b><p>通電中插拔，電流可能改走資料線，燒掉該欄第一顆 LED。14 欄都插好才接電。</p></div>
+    </div>
+  </section>
+
+  <section class="mv-section" aria-labelledby="wire-h">
+    <div class="mv-sec-head"><h2 id="wire-h">接線總覽</h2><span class="mv-sec-note">資料蛇行 · 電源走底部</span></div>
+    <figure class="swiss-figure">
+      <div class="swiss-fig-top">
+        <span><strong>FIG. 01</strong> / 14-BAND SNAKE DATA TOPOLOGY</span>
+        <span>40 Hz – 16 kHz</span>
+      </div>
+      <div class="mv-diagram" data-keyboard-scroll role="region" aria-label="14 欄接線圖，可左右捲動">
+        <svg viewBox="0 0 700 300" role="img" aria-labelledby="snake-title snake-desc">
+          <title id="snake-title">14 欄資料蛇行接線</title>
+          <desc id="snake-desc">欄 0 從底部進資料，向上到底後從頂端接到欄 1 頂端；欄 1 向下到底，再從底端接到欄 2。依此交錯到欄 13，欄 13 底端的 DO 不接。</desc>
+
+          <path class="wire-line" d="M48 60 C48 32 92 32 92 60"/>
+          <path class="wire-line" d="M136 60 C136 32 180 32 180 60"/>
+          <path class="wire-line" d="M224 60 C224 32 268 32 268 60"/>
+          <path class="wire-line" d="M312 60 C312 32 356 32 356 60"/>
+          <path class="wire-line" d="M400 60 C400 32 444 32 444 60"/>
+          <path class="wire-line" d="M488 60 C488 32 532 32 532 60"/>
+          <path class="wire-line" d="M576 60 C576 32 620 32 620 60"/>
+
+          <path class="wire-line" d="M98 210 C98 238 142 238 142 210"/>
+          <path class="wire-line" d="M186 210 C186 238 230 238 230 210"/>
+          <path class="wire-line" d="M274 210 C274 238 318 238 318 210"/>
+          <path class="wire-line" d="M362 210 C362 238 406 238 406 210"/>
+          <path class="wire-line" d="M450 210 C450 238 494 238 494 210"/>
+          <path class="wire-line" d="M538 210 C538 238 582 238 582 210"/>
+
+          <g>
+            <rect x="48" y="60" width="14" height="150" rx="2" fill="var(--band-0)"/>
+            <rect x="92" y="60" width="14" height="150" rx="2" fill="var(--band-1)"/>
+            <rect x="136" y="60" width="14" height="150" rx="2" fill="var(--band-2)"/>
+            <rect x="180" y="60" width="14" height="150" rx="2" fill="var(--band-3)"/>
+            <rect x="224" y="60" width="14" height="150" rx="2" fill="var(--band-4)"/>
+            <rect x="268" y="60" width="14" height="150" rx="2" fill="var(--band-5)"/>
+            <rect x="312" y="60" width="14" height="150" rx="2" fill="var(--band-6)"/>
+            <rect x="356" y="60" width="14" height="150" rx="2" fill="var(--band-7)"/>
+            <rect x="400" y="60" width="14" height="150" rx="2" fill="var(--band-8)"/>
+            <rect x="444" y="60" width="14" height="150" rx="2" fill="var(--band-9)"/>
+            <rect x="488" y="60" width="14" height="150" rx="2" fill="var(--band-10)"/>
+            <rect x="532" y="60" width="14" height="150" rx="2" fill="var(--band-11)"/>
+            <rect x="576" y="60" width="14" height="150" rx="2" fill="var(--band-12)"/>
+            <rect x="620" y="60" width="14" height="150" rx="2" fill="var(--band-13)"/>
+          </g>
+
+          <g class="flow">
+            <path d="M55 196 L55 82"/><path class="head" d="M55 70 L50 82 L60 82 Z"/>
+            <path d="M99 74 L99 188"/><path class="head" d="M99 200 L94 188 L104 188 Z"/>
+            <path d="M143 196 L143 82"/><path class="head" d="M143 70 L138 82 L148 82 Z"/>
+            <path d="M187 74 L187 188"/><path class="head" d="M187 200 L182 188 L192 188 Z"/>
+            <path d="M231 196 L231 82"/><path class="head" d="M231 70 L226 82 L236 82 Z"/>
+            <path d="M275 74 L275 188"/><path class="head" d="M275 200 L270 188 L280 188 Z"/>
+            <path d="M319 196 L319 82"/><path class="head" d="M319 70 L314 82 L324 82 Z"/>
+            <path d="M363 74 L363 188"/><path class="head" d="M363 200 L358 188 L368 188 Z"/>
+            <path d="M407 196 L407 82"/><path class="head" d="M407 70 L402 82 L412 82 Z"/>
+            <path d="M451 74 L451 188"/><path class="head" d="M451 200 L446 188 L456 188 Z"/>
+            <path d="M495 196 L495 82"/><path class="head" d="M495 70 L490 82 L500 82 Z"/>
+            <path d="M539 74 L539 188"/><path class="head" d="M539 200 L534 188 L544 188 Z"/>
+            <path d="M583 196 L583 82"/><path class="head" d="M583 70 L578 82 L588 82 Z"/>
+            <path d="M627 74 L627 188"/><path class="head" d="M627 200 L622 188 L632 188 Z"/>
+          </g>
+
+          <g class="num" text-anchor="middle">
+            <text x="55" y="252">0</text><text x="99" y="252">1</text><text x="143" y="252">2</text>
+            <text x="187" y="252">3</text><text x="231" y="252">4</text><text x="275" y="252">5</text>
+            <text x="319" y="252">6</text><text x="363" y="252">7</text><text x="407" y="252">8</text>
+            <text x="451" y="252">9</text><text x="495" y="252">10</text><text x="539" y="252">11</text>
+            <text x="583" y="252">12</text><text x="627" y="252">13</text>
+          </g>
+          <g class="lbl">
+            <text x="55" y="274" text-anchor="middle">低音 40 Hz</text>
+            <text x="627" y="274" text-anchor="middle">高音 16 kHz</text>
+            <text x="14" y="198" text-anchor="start">資料</text>
+          </g>
+          <path class="wire-line" d="M14 210 H44"/>
+          <path class="wire-head" d="M44 204 L52 210 L44 216 Z"/>
+          <circle cx="635" cy="210" r="3.2" fill="none" stroke="var(--ink-soft)" stroke-width="1.2"/>
+          <text x="646" y="214" font-size="8.5" fill="var(--ink-soft)">DO 不接</text>
+        </svg>
+      </div>
+      <figcaption>欄 0 由下往上；到頂端接下一欄，再折返向下。5 V／GND 不跟著蛇行，走底部主線，每欄用 JST SM 2P 分接。<span class="mv-swipe">圖可左右滑動</span></figcaption>
+    </figure>
+
+    <div class="mv-wires">
+      <div class="mv-wire"><span class="mv-wlabel"><i class="mv-dot data"></i>資料</span><p><b>Pico pin 4（GP2）→ 470 Ω → 欄 0 DIN</b>；欄間 DO → DIN，共 13 條（頂 7、底 6），只焊中間的資料焊墊。</p></div>
+      <div class="mv-wire"><span class="mv-wlabel"><i class="mv-dot power"></i>5 V</span><p><b>獨立 5 V 3 A → 18 AWG 紅主線 → 14 組 JST 插孔端 → 各欄底端</b>；主線左端並 1000 µF。</p></div>
+      <div class="mv-wire"><span class="mv-wlabel"><i class="mv-dot gnd"></i>GND</span><p><b>18 AWG 黑主線</b>，和變壓器負極、Pico pin 3 共地。</p></div>
+      <div class="mv-wire"><span class="mv-wlabel"><i class="mv-dot none"></i>不接</span><p>欄 0 的 3P <b>5 V</b>（包好）、欄 13 底端 <b>DO</b>、Pico pin 39／40。</p></div>
+    </div>
+  </section>
+
+  <section class="mv-section" aria-labelledby="steps-h">
+    <div class="mv-sec-head"><h2 id="steps-h">十步施工順序</h2><span class="mv-sec-note">第 1–8 步全程斷電</span></div>
+    <ol class="mv-steps">
+      <li><span class="n">01</span><div><b>備料</b><p>16 組 JST SM 2P、18 AWG 紅黑、20 AWG 白、470 Ω、1000 µF、4 mm 套管。</p></div></li>
+      <li><span class="n">02</span><div><b>剪</b><p>從輸入端每 20 顆一刀，共 14 段，編號 0–13；最後 20 顆不用。</p></div></li>
+      <li><span class="n">03</span><div><b>排</b><p>14 欄等距；偶數欄朝上、奇數欄轉 180°；紙膠帶固定，先不撕背膠。</p></div></li>
+      <li><span class="n">04</span><div><b>資料線</b><p>13 條 20 AWG（頂 7、底 6），只焊中間的資料焊墊。</p></div></li>
+      <li><span class="n">05</span><div><b>插座</b><p>每欄底端焊 JST 插針端；紅 5 V、黑 GND。奇數欄左右對調，一律看 PCB 標示。</p></div></li>
+      <li><span class="n">06</span><div><b>主線</b><p>紅黑並排，標 14 個分接點＋1 個電容點；紅黑各先套 15 段套管再焊。</p></div></li>
+      <li><span class="n">07</span><div><b>進線</b><p>DC 母座接主線左端；1000 µF 跨 5 V／GND，條紋負極接 GND。</p></div></li>
+      <li><span class="n">08</span><div><b>電阻</b><p>欄 0 的 DIN 線串 470 Ω，離燈條約 3 cm。</p></div></li>
+      <li><span class="n">09</span><div><b>量測</b><p>斷電量導通與短路；只給主線通電，用備用 JST 當測試插頭，確認 14 個插座都是 +5 V。</p></div></li>
+      <li><span class="n">10</span><div><b>通電</b><p>14 欄插好 → 接 Pico → DC → 最後插牆；亮度 16 先測，正常再撕背膠。</p></div></li>
+    </ol>
+  </section>
+
+  <section class="mv-section" aria-labelledby="check-h">
+    <div class="mv-sec-head"><h2 id="check-h">驗收清單</h2><span class="mv-sec-note">通電前後各看一次</span></div>
+    <ul class="mv-check">
+      <li>USB 朝上：<b>pin 3 = GND、pin 4 = GP2</b>。</li>
+      <li>資料接 <b>DIN</b>，依 PCB 標示，不依線色。</li>
+      <li><b>5 V 不接 Pico</b>；Pico、燈條、變壓器共地。</li>
+      <li><b>470 Ω</b> 靠近欄 0；<b>電容條紋</b>接 GND。</li>
+      <li>每欄插頭<b>紅線通到 5 V</b>；插拔前先拔牆上插頭。</li>
+      <li>量欄 13 頂端第 20 顆的 <b>5V–GND</b>，記回 <code>docs/pi-debug-handoff.md</code>。</li>
+    </ul>
+  </section>
+
+  <section class="mv-section" aria-labelledby="fault-h">
+    <div class="mv-sec-head"><h2 id="fault-h">故障排除</h2><span class="mv-sec-note">先拔插頭再查</span></div>
+    <div class="mv-faults">
+      <div class="mv-fault"><b>全部不亮</b><span>3P 接頭、電阻、pin 3／4；<code>--stats</code> 有沒有在送資料。</span></div>
+      <div class="mv-fault"><b>某欄之後全暗</b><span>該欄插頭沒電，或 DIN 前的資料線斷。</span></div>
+      <div class="mv-fault"><b>某欄開始亂色</b><span>該欄 DIN 焊點，或資料線碰到旁邊的 5 V／GND 焊墊。</span></div>
+      <div class="mv-fault"><b>發燙、焦味</b><span><span class="mv-danger">立刻拔插頭</span>；查該欄 5 V／GND 是否反接或短路。</span></div>
+    </div>
+  </section>
+
+  <div class="mv-full-link">
+    <span>需要完整施工圖解、10 步配圖與壓降計算？</span>
+    <a class="swiss-btn swiss-btn-solid" href="wiring.html">開啟完整施工圖 →</a>
   </div>
-</section>
-
-<section class="mv-section" aria-labelledby="steps-h">
-  <div class="mv-sec-head"><span class="mv-sec-no">03</span><h2 id="steps-h">十步</h2><span class="mv-sec-note">第 1–8 步全程斷電</span></div>
-  <ol class="mv-steps">
-    <li><span class="n">01</span><div><b>備料</b><p>16 組 JST SM 2P、18 AWG 紅黑、20 AWG 白、470 Ω、1000 µF、4 mm 套管。</p></div></li>
-    <li><span class="n">02</span><div><b>剪</b><p>從輸入端每 20 顆一刀，共 14 段，編號 0–13；最後 20 顆不用。</p></div></li>
-    <li><span class="n">03</span><div><b>排</b><p>14 欄等距；偶數欄朝上、奇數欄轉 180°；紙膠帶固定，先不撕背膠。</p></div></li>
-    <li><span class="n">04</span><div><b>資料線</b><p>13 條 20 AWG（頂 7、底 6），只焊中間的資料焊墊。</p></div></li>
-    <li><span class="n">05</span><div><b>插座</b><p>每欄底端焊 JST 插針端；紅 5 V、黑 GND。奇數欄左右對調，一律看 PCB 標示。</p></div></li>
-    <li><span class="n">06</span><div><b>主線</b><p>紅黑並排，標 14 個分接點＋1 個電容點；紅黑各先套 15 段套管再焊。</p></div></li>
-    <li><span class="n">07</span><div><b>進線</b><p>DC 母座接主線左端；1000 µF 跨 5 V／GND，條紋負極接 GND。</p></div></li>
-    <li><span class="n">08</span><div><b>電阻</b><p>欄 0 的 DIN 線串 470 Ω，離燈條約 3 cm。</p></div></li>
-    <li><span class="n">09</span><div><b>量測</b><p>斷電量導通與短路；只給主線通電，用備用 JST 當測試插頭，確認 14 個插座都是 +5 V。</p></div></li>
-    <li><span class="n">10</span><div><b>通電</b><p>14 欄插好 → 接 Pico → DC → 最後插牆；亮度 16 先測，正常再撕背膠。</p></div></li>
-  </ol>
-</section>
-
-<section class="mv-section" aria-labelledby="check-h">
-  <div class="mv-sec-head"><span class="mv-sec-no">04</span><h2 id="check-h">驗收</h2><span class="mv-sec-note">通電前後各看一次</span></div>
-  <ul class="mv-check">
-    <li>USB 朝上：<b>pin 3 = GND、pin 4 = GP2</b>。</li>
-    <li>資料接 <b>DIN</b>，依 PCB 標示，不依線色。</li>
-    <li><b>5 V 不接 Pico</b>；Pico、燈條、變壓器共地。</li>
-    <li><b>470 Ω</b> 靠近欄 0；<b>電容條紋</b>接 GND。</li>
-    <li>每欄插頭<b>紅線通到 5 V</b>；插拔前先拔牆上插頭。</li>
-    <li>量欄 13 頂端第 20 顆的 <b>5V–GND</b>，記回 <code>docs/pi-debug-handoff.md</code>。</li>
-  </ul>
-</section>
-
-<section class="mv-section" aria-labelledby="fault-h">
-  <div class="mv-sec-head"><span class="mv-sec-no">05</span><h2 id="fault-h">故障排除</h2><span class="mv-sec-note">先拔插頭再查</span></div>
-  <div class="mv-faults">
-    <div class="mv-fault"><b>全部不亮</b><span>3P 接頭、電阻、pin 3／4；<code>--stats</code> 有沒有在送資料。</span></div>
-    <div class="mv-fault"><b>某欄之後全暗</b><span>該欄插頭沒電，或 DIN 前的資料線斷。</span></div>
-    <div class="mv-fault"><b>某欄開始亂色</b><span>該欄 DIN 焊點，或資料線碰到旁邊的 5 V／GND 焊墊。</span></div>
-    <div class="mv-fault"><b>發燙、焦味</b><span><span class="mv-danger">立刻拔插頭</span>；查該欄 5 V／GND 是否反接或短路。</span></div>
-  </div>
-</section>
-
-<div class="mv-full-link">
-  <span>需要完整施工圖解、10 步配圖與壓降計算？</span>
-  <a class="prime-btn" href="wiring.html">開啟完整施工圖</a>
-</div>
-
-</div>
 </main>
 
-<footer class="prime-footer">
-  <div class="prime-footer-inner">
-    <a class="prime-footer-brand" href="../"><span class="prime-mini-mark" aria-hidden="true">P</span><span>Jimmy-Prime</span></a>
-    <span>Pico H · GP2 · GRB · 280 / 300 LEDs · 更新於 <time datetime="2026-12-03">2026-12-03</time></span>
-    <a href="../">回到全部作品</a>
+<footer class="swiss-footer">
+  <div class="swiss-footer-inner">
+    <span>JIMMY-PRIME // MUSEVIS WIRING (PICO H · GP2 · 280 LEDs)</span>
+    <span>UPDATED <time datetime="2026-12-03">2026-12-03</time></span>
+    <a href="../">← 回到全部作品</a>
   </div>
 </footer>
-<script src="../assets/prime/prime.js?v=20261211c" defer></script>
+<script src="../assets/prime/prime.js?v=20261213" defer></script>
 </body>
 </html>

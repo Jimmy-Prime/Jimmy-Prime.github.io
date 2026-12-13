@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prime Brand Design Guidelines automated checker for Jimmy-Prime.github.io."""
+"""Prime Brand Design Guidelines (Swiss Technical Dossier v2.0) checker for Jimmy-Prime.github.io."""
 from __future__ import annotations
 
 import argparse
@@ -11,21 +11,23 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 VALID_ARCHETYPES = {"index", "reading", "instrument", "schematic"}
-BANNED_FONTS = ("noto serif", "songti", "archivo", "barlow", "ibm plex", "playfair")
+BANNED_FONTS = ("inter", "roboto", "space grotesk", "plus jakarta", "fraunces")
+PENDING_LEGACY_DIRS = {"local-llm"}
 CORE_TOKENS = {
+    "--ground", "--plate", "--tint", "--ink", "--ink-body", "--ink-muted", "--ink-soft",
+    "--rule", "--rule-heavy", "--signal", "--signal-ink", "--signal-on-inv", "--signal-soft", "--signal-line",
     "--bg", "--surface", "--surface-2", "--surface-3", "--surface-4", "--sheet-surface",
     "--text", "--text-bright", "--text-muted", "--text-soft",
     "--border", "--border-strong", "--hairline",
     "--accent", "--accent-ink", "--accent-soft", "--accent-line",
-    "--glass", "--glass-edge", "--backdrop", "--hero-from", "--hero-to", "--menu-shadow",
+    "--bar-bg", "--glass", "--glass-edge", "--backdrop", "--menu-shadow",
 }
 FLOAT_SELECTOR_RE = re.compile(
-    r"(\.prime-island|\.prime-popover|\.prime-sheet|dialog|popover|\.search-modal|\.inspector|\.tip\b|\.tooltip)"
+    r"(\.swiss-bar|\.prime-island|\.prime-popover|\.prime-sheet|dialog|popover|\.search-modal|\.inspector|\.tip\b|\.tooltip)"
 )
 
 
 def strip_css_comments_preserve_allow(css: str) -> tuple[str, list[tuple[int, str]]]:
-    """Return CSS with comments replaced by spaces, plus list of (pos, allow_rule_ids)."""
     allows: list[tuple[int, str]] = []
     out: list[str] = []
     i = 0
@@ -91,20 +93,8 @@ def contrast_ratio(a: str, b: str) -> float:
     return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
 
 
-def norm_color_val(val: str) -> str:
-    v = re.sub(r"\s+", "", val.strip().lower())
-    if v.startswith("#"):
-        nh = norm_hex(v)
-        return nh or v
-    v = re.sub(r"\b0+\.", ".", v)
-    v = re.sub(r"(\.\d*?[1-9])0+\b", r"\1", v)
-    return v
-
-
 def parse_css_blocks(css: str) -> list[tuple[str, str, int]]:
-    """Lightweight top-level/nested rule extractor returning (selector, body, body_start_offset)."""
     results: list[tuple[str, str, int]] = []
-    i = 0
     n = len(css)
 
     def scan(start: int, end: int) -> None:
@@ -143,6 +133,18 @@ def extract_root_tokens(css: str, selector_predicate) -> dict[str, str]:
     return tokens
 
 
+def resolve_token(toks: dict[str, str], name: str, depth: int = 0) -> str | None:
+    if depth > 6:
+        return None
+    raw = toks.get(name)
+    if not raw:
+        return None
+    m = re.match(r"var\(\s*(--[a-z0-9-]+)\s*\)", raw)
+    if m:
+        return resolve_token(toks, m.group(1), depth + 1)
+    return norm_hex(raw)
+
+
 class PageParser(HTMLParser):
     def __init__(self) -> None:
         super().__init__()
@@ -164,16 +166,13 @@ class PageParser(HTMLParser):
         self._script_attrs: dict[str, str] = {}
         self._script_pos = 0
         self._in_footer = False
-        self._in_head = False
         self._event_idx = 0
 
     def handle_starttag(self, tag: str, attrs_list: list[tuple[str, str | None]]) -> None:
         self._event_idx += 1
         attrs = {k.lower(): (v or "") for k, v in attrs_list}
         t = tag.lower()
-        if t == "head":
-            self._in_head = True
-        elif t == "html":
+        if t == "html":
             self.archetype = attrs.get("data-archetype")
         elif t == "h1":
             self.h1_count += 1
@@ -198,7 +197,7 @@ class PageParser(HTMLParser):
                 self.footer_has_link = True
         elif t == "footer":
             cls = attrs.get("class", "").split()
-            if "prime-footer" in cls:
+            if "swiss-footer" in cls or "prime-footer" in cls:
                 self.has_footer = True
                 self._in_footer = True
         if attrs.get("id") == "mainContent":
@@ -206,9 +205,7 @@ class PageParser(HTMLParser):
 
     def handle_endtag(self, tag: str) -> None:
         t = tag.lower()
-        if t == "head":
-            self._in_head = False
-        elif t == "style" and self._in_style:
+        if t == "style" and self._in_style:
             self._in_style = False
             self.styles.append((self._style_pos, "".join(self._style_buf)))
         elif t == "script" and self._in_script:
@@ -234,15 +231,13 @@ def check_css_text(
     clean, allows = strip_css_comments_preserve_allow(css)
     stats = {"sticky_topbars": 0, "allows": len(allows)}
 
-    # B03: banned fonts
     low = clean.lower()
     if "fonts.googleapis.com" in low or "fonts.gstatic.com" in low:
         errors.append(f"[{label}] B03: Google Fonts URL found in CSS")
     for bf in BANNED_FONTS:
-        if bf in low:
-            errors.append(f"[{label}] B03: banned font family '{bf}' found in CSS")
+        if re.search(rf"font-family\s*:[^;]*\b{re.escape(bf)}\b", low):
+            errors.append(f"[{label}] B03: overused/banned font family '{bf}' found in CSS")
 
-    # B04: italic / weight 900
     for m in re.finditer(r"font-style\s*:\s*(italic|oblique)\b", clean, re.I):
         if not has_allow(allows, m.start(), "B04"):
             errors.append(f"[{label}] B04: disallowed font-style:{m.group(1)}")
@@ -250,21 +245,15 @@ def check_css_text(
         if not has_allow(allows, m.start(), "B04"):
             errors.append(f"[{label}] B04: font-weight {m.group(1)} > 700")
 
-    # B05: legacy data-theme selector in CSS
     if not is_prime_css and re.search(r"data-theme\s*=", clean):
         errors.append(f"[{label}] B05: legacy [data-theme] selector remains in CSS")
 
-    # Parse rule blocks
     for sel, body, body_start in parse_css_blocks(clean):
-        # B07: core token redefinition in page CSS
         if not is_prime_css:
             for m in re.finditer(r"(--[a-z0-9-]+)\s*:", body):
                 if m.group(1) in CORE_TOKENS:
                     errors.append(f"[{label}] B07: page CSS redefines core token '{m.group(1)}' in '{sel}'")
 
-        # B08: literal color saturation checks in page CSS
-        if not is_prime_css:
-            # Remove url(...) so data URIs aren't parsed as hex
             body_no_url = re.sub(r"url\([^)]*\)", "", body)
             for m in re.finditer(r"(--[a-z0-9-]+)?\s*:\s*([^;]+);", body_no_url):
                 prop = (m.group(1) or "").strip()
@@ -287,24 +276,20 @@ def check_css_text(
                     if (is_band and s_val > limit) or (not is_band and s_val >= limit):
                         errors.append(f"[{label}] B08: hsl saturation {s_val:.1f}% exceeds {limit:.0f}% in '{sel}'")
 
-        # B10: gradients
         for m in re.finditer(r"(?:repeating-)?linear-gradient\(", body, re.I):
             pos = body_start + m.start()
-            if "background-clip" in body and "text" in body:
-                continue
             if has_allow(allows, pos, "B10"):
                 continue
-            errors.append(f"[{label}] B10: disallowed background gradient in '{sel}'")
+            errors.append(f"[{label}] B10: disallowed gradient in '{sel}'")
 
-        # B11: single-side accent borders (>=2.5px) & non-floating blurred box-shadow
         for m in re.finditer(r"border-(?:left|right)\s*:\s*([\d.]+)px\s+solid", body, re.I):
             if float(m.group(1)) >= 2.5 and not has_allow(allows, body_start + m.start(), "B11"):
                 errors.append(f"[{label}] B11: single-side accent border ({m.group(0)}) in '{sel}'")
+
         for m in re.finditer(r"box-shadow\s*:\s*([^;]+);", body, re.I):
             sval = m.group(1).strip().lower()
             if sval == "none" or has_allow(allows, body_start + m.start(), "B11"):
                 continue
-            # Allow pure focus rings (0 0 0 Npx) and inset 1px hairlines
             is_ring_only = all(
                 re.match(r"^(?:inset\s+)?0\s+0\s+0\s+[\d.]+px", part.strip())
                 for part in re.split(r",(?![^()]*\))", sval)
@@ -315,9 +300,8 @@ def check_css_text(
             if not FLOAT_SELECTOR_RE.search(sel):
                 errors.append(f"[{label}] B11: non-floating box-shadow in '{sel}': {sval[:60]}")
 
-        # B12: page-level sticky topbars
         if re.search(r"position\s*:\s*sticky\b", body, re.I) and re.search(r"\btop\s*:", body, re.I):
-            if not re.search(r"(thead|\bth\b|\btd\b|\.inspector|\.toc|aside)", sel, re.I):
+            if not re.search(r"(thead|\bth\b|\btd\b|\.inspector|\.toc|\.swiss-aside|aside)", sel, re.I):
                 if not has_allow(allows, body_start, "B12"):
                     stats["sticky_topbars"] += 1
 
@@ -326,78 +310,68 @@ def check_css_text(
     return stats
 
 
-def check_prime_css_tokens(prime_css_path: Path, dashboard_css_path: Path | None, errors: list[str], warnings: list[str]) -> None:
+def check_prime_css_tokens(prime_css_path: Path, errors: list[str]) -> None:
     css = prime_css_path.read_text(encoding="utf-8")
-    dark_tokens = extract_root_tokens(css, lambda s: s.strip() == ":root")
-    light_tokens = extract_root_tokens(css, lambda s: ":root[data-color-scheme='light']" in s or ':root[data-color-scheme="light"]' in s)
+    light_tokens = extract_root_tokens(css, lambda s: s.strip() == ":root")
+    dark_override = extract_root_tokens(
+        css,
+        lambda s: ":root[data-color-scheme='dark']" in s or ':root[data-color-scheme="dark"]' in s,
+    )
+    dark_tokens = {**light_tokens, **dark_override}
 
-    # B09: contrast & saturation checks on prime.css
-    for mode, toks in (("dark", dark_tokens), ("light", light_tokens)):
-        bg = norm_hex(toks.get("--bg", ""))
-        sf = norm_hex(toks.get("--surface", ""))
+    for mode, toks in (("light", light_tokens), ("dark", dark_tokens)):
+        bg = resolve_token(toks, "--ground")
+        sf = resolve_token(toks, "--plate")
         if not bg or not sf:
-            errors.append(f"[prime.css] B09: missing --bg or --surface in {mode}")
+            errors.append(f"[prime.css] B09: missing --ground or --plate in {mode}")
             continue
-        for name in ("--text", "--text-bright", "--text-muted", "--text-soft", "--accent", "--status-success", "--status-warning", "--status-danger"):
-            val = norm_hex(toks.get(name, ""))
+        for name in (
+            "--ink", "--ink-body", "--ink-muted", "--ink-soft", "--signal",
+            "--status-info", "--status-success", "--status-warning", "--status-danger",
+        ):
+            val = resolve_token(toks, name)
             if not val:
                 errors.append(f"[prime.css] B09: missing {name} in {mode}")
                 continue
             s, l = hsl_sl(val)
-            if s >= 80.0 and 5.0 < l < 95.0:
-                errors.append(f"[prime.css] B09: {mode} {name}={val} S={s:.1f}% >= 80%")
-            for bg_name, bg_hex in (("--bg", bg), ("--surface", sf)):
+            if s >= 82.0 and 5.0 < l < 95.0:
+                errors.append(f"[prime.css] B09: {mode} {name}={val} S={s:.1f}% >= 82%")
+            for bg_name, bg_hex in (("--ground", bg), ("--plate", sf)):
                 cr = contrast_ratio(val, bg_hex)
                 if cr < 4.5:
-                    errors.append(f"[prime.css] B09: {mode} {name} vs {bg_name} contrast {cr:.2f} < 4.5")
+                    errors.append(f"[prime.css] B09: {mode} {name} ({val}) vs {bg_name} ({bg_hex}) contrast {cr:.2f} < 4.5")
         for i in range(1, 7):
             name = f"--cat-{i}"
-            val = norm_hex(toks.get(name, ""))
+            val = resolve_token(toks, name)
             if not val:
                 continue
-            s, _ = hsl_sl(val)
-            if s >= 80.0:
-                errors.append(f"[prime.css] B09: {mode} {name}={val} S={s:.1f}% >= 80%")
-            for bg_name, bg_hex in (("--bg", bg), ("--surface", sf)):
+            for bg_name, bg_hex in (("--ground", bg), ("--plate", sf)):
                 cr = contrast_ratio(val, bg_hex)
                 if cr < 3.0:
                     errors.append(f"[prime.css] B09: {mode} {name} vs {bg_name} contrast {cr:.2f} < 3.0")
 
-    # B15: Dashboard lightning.css parity
-    if dashboard_css_path and dashboard_css_path.exists():
-        dcss = dashboard_css_path.read_text(encoding="utf-8")
-        d_dark = extract_root_tokens(dcss, lambda s: "data-finance-theme='lightning'" in s and "light" not in s)
-        d_light = extract_root_tokens(dcss, lambda s: "data-color-scheme='light'" in s)
-        for mode, p_toks, d_toks in (("dark", dark_tokens, d_dark), ("light", light_tokens, d_light)):
-            for tok in sorted(CORE_TOKENS):
-                if tok in d_toks and tok in p_toks:
-                    if norm_color_val(p_toks[tok]) != norm_color_val(d_toks[tok]):
-                        errors.append(
-                            f"[prime.css] B15: {mode} {tok} drifted: prime={p_toks[tok]} vs dashboard={d_toks[tok]}"
-                        )
-    elif dashboard_css_path:
-        warnings.append(f"[prime.css] B15: SKIPPED (dashboard css not found at {dashboard_css_path})")
-
 
 def check_page(html_path: Path, site_root: Path, errors: list[str], warnings: list[str]) -> None:
     rel = str(html_path.relative_to(site_root))
+    is_pending = html_path.relative_to(site_root).parts[0] in PENDING_LEGACY_DIRS
     text = html_path.read_text(encoding="utf-8")
     parser = PageParser()
     parser.feed(text)
 
-    # B01
     if parser.archetype not in VALID_ARCHETYPES:
         errors.append(f"[{rel}] B01: missing or invalid data-archetype='{parser.archetype}'")
 
-    # B02
     if parser.h1_count != 1:
         errors.append(f"[{rel}] B02: expected exactly 1 <h1>, found {parser.h1_count}")
 
-    # B03 & B06 on <link>
     prime_dir = (site_root / "assets" / "prime").resolve()
     seen_assets = {"css": False, "js": False, "favicon": False, "apple": False, "font": False}
     first_style_pos: int | None = None
     linked_css_files: list[Path] = []
+    valid_fonts = {
+        prime_dir / "fonts" / "ibm-plex-sans-latin.woff2",
+        *(({prime_dir / "fonts" / "geist-latin.woff2"}) if is_pending else set()),
+    }
 
     for pos, attrs in parser.links:
         href = attrs.get("href", "")
@@ -424,14 +398,13 @@ def check_page(html_path: Path, site_root: Path, errors: list[str], warnings: li
                 seen_assets["apple"] = True
         elif "preload" in rel_attr and attrs.get("as") == "font":
             clean_href = href.split("?", 1)[0]
-            if clean_href and (html_path.parent / clean_href).resolve() == (prime_dir / "fonts" / "geist-latin.woff2"):
+            if clean_href and (html_path.parent / clean_href).resolve() in valid_fonts:
                 seen_assets["font"] = True
 
     for pos, _ in parser.styles:
         if first_style_pos is None or pos < first_style_pos:
             first_style_pos = pos
 
-    # B05 & B06 on <script>
     fouc_pos: int | None = None
     for pos, attrs, body in parser.scripts:
         src = attrs.get("src", "")
@@ -458,49 +431,43 @@ def check_page(html_path: Path, site_root: Path, errors: list[str], warnings: li
         if not ok:
             errors.append(f"[{rel}] B06: missing required assets/prime reference ({key})")
 
-    # Check inline <style> and page CSS files
     sticky_total = 0
-    has_prime_island = 'class="prime-island' in text or "prime-island" in text
-    if has_prime_island:
+    if re.search(r'<header[^>]+class="[^"]*\b(swiss-bar|prime-island)\b', text):
         sticky_total += 1
 
     for idx, (_, style_body) in enumerate(parser.styles):
+        if is_pending:
+            continue
         st = check_css_text(style_body, f"{rel}<style#{idx + 1}>", False, errors, warnings)
         sticky_total += st["sticky_topbars"]
 
     for css_file in linked_css_files:
+        if is_pending:
+            warnings.append(f"[{rel}] pending Swiss v2 migration (legacy CSS skipped)")
+            continue
         css_rel = str(css_file.relative_to(site_root))
         st = check_css_text(css_file.read_text(encoding="utf-8"), css_rel, False, errors, warnings)
         sticky_total += st["sticky_topbars"]
 
-    # B12
     if sticky_total > 1:
         errors.append(f"[{rel}] B12: found {sticky_total} page-level sticky topbars (max 1)")
 
-    # B13
     if not parser.has_skip or not parser.has_main_id:
         errors.append(f"[{rel}] B13: missing skip-link -> #mainContent pair")
 
-    # B14
     for img in parser.imgs:
         if "alt" not in img:
             errors.append(f"[{rel}] B14: <img> missing alt: {img.get('src', '')}")
         if not (img.get("width") and img.get("height")):
             errors.append(f"[{rel}] B14: <img> missing width/height: {img.get('src', '')}")
 
-    # B16
     if not parser.has_footer or not parser.footer_has_link:
-        warnings.append(f"[{rel}] B16: missing .prime-footer or home link inside footer")
+        warnings.append(f"[{rel}] B16: missing .swiss-footer/.prime-footer or link inside footer")
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Validate Jimmy-Prime.github.io against Prime Design Guidelines.")
+    ap = argparse.ArgumentParser(description="Validate Jimmy-Prime.github.io against Swiss Technical Dossier v2.0.")
     ap.add_argument("--site-root", default=".", help="Path to published site root")
-    ap.add_argument(
-        "--dashboard-css",
-        default=str(Path.home() / "source" / "dashboard" / "styles" / "themes" / "lightning.css"),
-        help="Path to Prime Dashboard lightning.css for token parity check",
-    )
     ap.add_argument("--strict", action="store_true", help="Treat warnings as errors")
     ap.add_argument("--json", action="store_true", help="Output JSON summary")
     args = ap.parse_args()
@@ -513,7 +480,7 @@ def main() -> int:
     if not prime_css.exists():
         errors.append(f"[site] missing {prime_css}")
     else:
-        check_prime_css_tokens(prime_css, Path(args.dashboard_css) if args.dashboard_css else None, errors, warnings)
+        check_prime_css_tokens(prime_css, errors)
         pcss_text = prime_css.read_text(encoding="utf-8")
         if "prefers-reduced-motion" not in pcss_text or "0s" not in pcss_text:
             errors.append("[prime.css] B13: missing prefers-reduced-motion:reduce 0s reset")

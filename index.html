@@ -4,44 +4,154 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jimmy-Prime</title>
-<meta name="description" content="Jimmy-Prime 的技術筆記、研究整理與互動工具。">
-<link rel="preload" href="./assets/prime/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="description" content="Jimmy-Prime 的系統架構筆記、公開研究整理與純前端互動工具。">
+<link rel="preload" href="./assets/prime/fonts/ibm-plex-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./assets/prime/fonts/ibm-plex-mono-500-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script>
 (function(){var r=document.documentElement,c;try{c=localStorage.getItem('prime-color-scheme');if(!c){var o=localStorage.getItem('theme');if(o==='light'||o==='dark'){c=o;localStorage.setItem('prime-color-scheme',c);localStorage.removeItem('theme');}}}catch(e){}if(c!=='light'&&c!=='dark')c='auto';r.dataset.colorSchemeChoice=c;r.dataset.colorScheme=c!=='auto'?c:matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';})();
 </script>
-<link rel="stylesheet" href="./assets/prime/prime.css?v=20261211c">
+<link rel="stylesheet" href="./assets/prime/prime.css?v=20261213">
 <link rel="icon" href="./assets/prime/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./assets/prime/apple-touch-icon.png" sizes="180x180">
 <style>
-  .idx-hero { margin: 8px 0 48px; max-width: 28em; }
-  html[data-archetype] .idx-hero h1 { font-size: 48px; line-height: 52px; letter-spacing: -.03em; display: inline-block; padding-bottom: 4px; }
-  .idx-hero p { margin: 16px 0 0; color: var(--text-muted); font-size: 16px; line-height: 24px; }
-  .idx-index { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--border); }
-  .idx-index a { display: grid; grid-template-columns: 132px minmax(0, 1fr); column-gap: 32px; align-items: baseline; padding: 24px 0; border-bottom: 1px solid var(--border); text-decoration: none; }
-  .idx-side time { display: block; margin-top: 4px; color: var(--text-soft); font-size: 12px; line-height: 16px; }
-  .idx-kind { display: block; color: var(--text); font-size: 14px; line-height: 20px; font-weight: 600; }
-  .idx-body { display: grid; gap: 8px; min-width: 0; }
-  .idx-title { color: var(--text-bright); font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: -.01em; transition: color var(--duration-micro) var(--ease-base); }
-  .idx-desc { max-width: 62ch; color: var(--text-muted); font-size: 14px; line-height: 22px; }
-  @media (hover: hover) and (pointer: fine) {
-    .idx-index a:hover .idx-title { color: var(--accent); }
+  .idx-cover h1 {
+    font-size: clamp(36px, 4.8vw, 54px);
+    line-height: 1.08;
+    letter-spacing: -0.035em;
   }
-  @media (max-width: 700px) {
-    .idx-hero { margin: 0 0 32px; }
-    html[data-archetype] .idx-hero h1 { font-size: 30px; line-height: 36px; }
-    .idx-index a { grid-template-columns: 1fr; row-gap: 8px; padding: 16px 0; }
+  .idx-bar {
+    display: grid;
+    grid-template-columns: 156px minmax(0, 1fr) 160px;
+    column-gap: 32px;
+    padding: 14px 0 12px;
+    border-bottom: 1px solid var(--rule);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  .idx-bar span:last-child { text-align: right; }
+
+  .idx-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .idx-list li { border-bottom: 1px solid var(--rule); }
+  .idx-row {
+    display: grid;
+    grid-template-columns: 156px minmax(0, 1fr) 160px;
+    column-gap: 32px;
+    align-items: baseline;
+    padding: 28px 12px;
+    margin: 0 -12px;
+    text-decoration: none;
+    transition: background-color var(--duration-micro) var(--ease-base);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .idx-row:hover { background: var(--plate); }
+    .idx-row:hover .idx-title { color: var(--signal); }
+    .idx-row:hover .idx-arrow { color: var(--signal); transform: translate(2px, -2px); }
+  }
+  .idx-meta {
+    display: grid;
+    gap: 5px;
+  }
+  .idx-date {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 500;
+    color: var(--ink);
+  }
+  .idx-kind {
+    font-size: 12.5px;
+    line-height: 18px;
+    font-weight: 600;
+    color: var(--signal);
+  }
+  .idx-main {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+  }
+  .idx-title {
+    font-size: 20px;
+    line-height: 1.38;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+    transition: color var(--duration-micro) var(--ease-base);
+  }
+  .idx-desc {
+    max-width: 60ch;
+    font-size: 14.5px;
+    line-height: 1.7;
+    color: var(--ink-muted);
+  }
+  .idx-spec {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    line-height: 16px;
+    color: var(--ink-soft);
+    text-align: right;
+  }
+  .idx-tag {
+    display: inline-block;
+    padding: 3px 7px;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-xs);
+    background: var(--plate);
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+  .idx-arrow {
+    font-size: 13px;
+    color: var(--ink-muted);
+    transition: color var(--duration-micro) var(--ease-base), transform var(--duration-micro) var(--ease-base);
+  }
+
+  @media (max-width: 920px) {
+    .idx-bar { display: none; }
+    .idx-row {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 8px;
+      padding: 22px 0;
+      margin: 0;
+    }
+    .idx-meta { display: flex; gap: 12px; align-items: baseline; }
+    .idx-spec { flex-direction: row; justify-content: space-between; align-items: center; margin-top: 4px; }
+  }
+  @media (max-width: 640px) {
+    .idx-cover h1 { font-size: 34px; }
+    .idx-title { font-size: 18px; }
   }
 </style>
 </head>
 <body>
 <a class="skip-link" href="#mainContent">跳至主要內容</a>
 
-<header class="prime-island">
-  <a class="prime-mark" href="./" aria-label="Jimmy-Prime 首頁"><span aria-hidden="true">P</span></a>
-  <span class="prime-island-label">Jimmy-Prime</span>
-  <button class="prime-scheme-btn" type="button" popovertarget="schemeMenu" aria-label="外觀" title="外觀">
-    <svg class="prime-icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm8,16.37a86.4,86.4,0,0,1,16,3V212.67a86.4,86.4,0,0,1-16,3Zm32,9.26a87.81,87.81,0,0,1,16,10.54V195.83a87.81,87.81,0,0,1-16,10.54ZM40,128a88.11,88.11,0,0,1,80-87.63V215.63A88.11,88.11,0,0,1,40,128Zm160,50.54V77.46a87.82,87.82,0,0,1,0,101.08Z"/></svg>
-  </button>
+<header class="swiss-bar">
+  <div class="swiss-bar-inner">
+    <a class="swiss-brand" href="./" aria-label="Jimmy-Prime 首頁">
+      <span class="swiss-square" aria-hidden="true"></span>
+      <span>Jimmy-Prime / Archive</span>
+    </a>
+    <div class="swiss-bar-right">
+      <nav class="swiss-nav" aria-label="外部連結">
+        <a href="https://github.com/Jimmy-Prime" rel="noopener">GITHUB ↗</a>
+      </nav>
+      <button class="swiss-bar-btn" type="button" popovertarget="schemeMenu" aria-label="外觀" title="外觀">
+        <svg class="prime-icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm8,16.37a86.4,86.4,0,0,1,16,3V212.67a86.4,86.4,0,0,1-16,3Zm32,9.26a87.81,87.81,0,0,1,16,10.54V195.83a87.81,87.81,0,0,1-16,10.54ZM40,128a88.11,88.11,0,0,1,80-87.63V215.63A88.11,88.11,0,0,1,40,128Zm160,50.54V77.46a87.82,87.82,0,0,1,0,101.08Z"/></svg>
+        <span class="btn-lbl">外觀</span>
+      </button>
+    </div>
+  </div>
 </header>
 <div id="schemeMenu" class="prime-popover" role="group" aria-label="外觀" popover="manual" data-prime-popover>
   <button type="button" data-scheme-choice="light" aria-pressed="false">淺色</button>
@@ -49,68 +159,117 @@
   <button type="button" data-scheme-choice="auto" aria-pressed="false">自動</button>
 </div>
 
-<main id="mainContent" class="prime-main">
-  <section class="idx-hero">
-    <h1 class="prime-hero-text">Jimmy-Prime</h1>
-    <p>系統架構筆記、公開研究整理與純前端互動工具。</p>
-  </section>
+<main id="mainContent" class="swiss-shell">
+  <header class="swiss-cover idx-cover">
+    <div>
+      <h1>Jimmy-Prime</h1>
+      <p class="swiss-cover-lead">系統架構筆記、公開研究整理與純前端互動工具。每一份條目皆以長期可讀、可查證與瀏覽器本機運作為前提。</p>
+    </div>
+    <div class="swiss-spec-table" aria-label="站點索引規格">
+      <div class="swiss-spec-row"><span class="swiss-spec-key">Catalog</span><span class="swiss-spec-val is-signal">05 ENTRIES</span></div>
+      <div class="swiss-spec-row"><span class="swiss-spec-key">Updated</span><span class="swiss-spec-val"><time datetime="2026-12-13">2026-12-13</time></span></div>
+      <div class="swiss-spec-row"><span class="swiss-spec-key">Formats</span><span class="swiss-spec-val">Essay · Dossier · Tool</span></div>
+      <div class="swiss-spec-row"><span class="swiss-spec-key">Repository</span><span class="swiss-spec-val">Jimmy-Prime.github.io</span></div>
+    </div>
+  </header>
 
-  <ul class="idx-index">
+  <div class="idx-bar" aria-hidden="true">
+    <span>Date / Type</span>
+    <span>Entry</span>
+    <span>Format</span>
+  </div>
+
+  <ul class="idx-list">
     <li>
-      <a href="multi-agent-architecture/">
-        <span class="idx-side"><span class="idx-kind">架構筆記</span><time datetime="2026-12-10">2026-12-10</time></span>
-        <span class="idx-body">
+      <a class="idx-row" href="multi-agent-architecture/">
+        <span class="idx-meta">
+          <time class="idx-date" datetime="2026-12-10">2026-12-10</time>
+          <span class="idx-kind">架構筆記</span>
+        </span>
+        <span class="idx-main">
           <span class="idx-title">當我同時養了 4 個 AI CLI：單人多模型 Agent 總機與會診架構實戰</span>
           <span class="idx-desc">維護十多個個人專案時演進出的三層架構：三層記憶總機（只讀最小集合）、跨 CLI 分層派工，以及帶 APFS clone 與 OS 級 Sandbox／Tool Gate 的多模型獨立會診（Agent Council）。</span>
         </span>
+        <span class="idx-spec">
+          <span class="idx-tag">READING · 3 FIGS</span>
+          <span class="idx-arrow" aria-hidden="true">OPEN ↗</span>
+        </span>
       </a>
     </li>
     <li>
-      <a href="melvor-idle-2/">
-        <span class="idx-side"><span class="idx-kind">互動工具</span><time datetime="2026-12-09">2026-12-09</time></span>
-        <span class="idx-body">
+      <a class="idx-row" href="melvor-idle-2/">
+        <span class="idx-meta">
+          <time class="idx-date" datetime="2026-12-09">2026-12-09</time>
+          <span class="idx-kind">互動工具</span>
+        </span>
+        <span class="idx-main">
           <span class="idx-title">Melvor Idle 2：全技能 Mastery Rank 1–6 動態攻略與存檔規劃</span>
           <span class="idx-desc">支援 Rank 1–6 目標切換與純瀏覽器端存檔匯入：各技能差距排行、建議順序、裝備與刷錢建議，以及可勾選的任務清單（依 0.11.8 版資料建置）。</span>
         </span>
+        <span class="idx-spec">
+          <span class="idx-tag">TOOL · v0.11.8</span>
+          <span class="idx-arrow" aria-hidden="true">OPEN ↗</span>
+        </span>
       </a>
     </li>
     <li>
-      <a href="huang-senate-hearing/">
-        <span class="idx-side"><span class="idx-kind">調查報告</span><time datetime="2026-12-05">2026-12-05</time></span>
-        <span class="idx-body">
+      <a class="idx-row" href="huang-senate-hearing/">
+        <span class="idx-meta">
+          <time class="idx-date" datetime="2026-12-05">2026-12-05</time>
+          <span class="idx-kind">調查報告</span>
+        </span>
+        <span class="idx-main">
           <span class="idx-title">黃仁勳參議院聽證會：完整逐字稿、提問與回應分析</span>
           <span class="idx-desc">2026-12-03 美國參議院銀行委員會聽證會的中英對照逐字稿、23 位參議員提問手法與時間分配分析、黃仁勳回應與治理檢視、關鍵法案對照、一手事實查證與政治獻金利益揭露。</span>
         </span>
-      </a>
-    </li>
-    <li>
-      <a href="local-llm/">
-        <span class="idx-side"><span class="idx-kind">硬體規劃</span><time datetime="2026-12-04">2026-12-04</time></span>
-        <span class="idx-body">
-          <span class="idx-title">本機 LLM 規劃：M5 Ultra、兩台串聯、M1 Pro 與 3060 Ti</span>
-          <span class="idx-desc">M5 Ultra 512GB 跑本機 LLM 的規劃（benchmark 門檻、候選模型、量化、速度），加上兩台串聯、M1 Pro 32GB 筆電和 RTX 3060 Ti 小機殼能跑什麼。</span>
+        <span class="idx-spec">
+          <span class="idx-tag">DOSSIER · 23 SENATORS</span>
+          <span class="idx-arrow" aria-hidden="true">OPEN ↗</span>
         </span>
       </a>
     </li>
     <li>
-      <a href="musevis-wiring/">
-        <span class="idx-side"><span class="idx-kind">硬體圖解</span><time datetime="2026-12-03">2026-12-03</time></span>
-        <span class="idx-body">
+      <a class="idx-row" href="local-llm/">
+        <span class="idx-meta">
+          <time class="idx-date" datetime="2026-12-04">2026-12-04</time>
+          <span class="idx-kind">硬體規劃</span>
+        </span>
+        <span class="idx-main">
+          <span class="idx-title">本機 LLM 規劃：M5 Ultra、兩台串聯、M1 Pro 與 3060 Ti</span>
+          <span class="idx-desc">M5 Ultra 512GB 跑本機 LLM 的規劃（benchmark 門檻、候選模型、量化、速度），加上兩台串聯、M1 Pro 32GB 筆電和 RTX 3060 Ti 小機殼能跑什麼。</span>
+        </span>
+        <span class="idx-spec">
+          <span class="idx-tag">SPEC · 4 RIGS</span>
+          <span class="idx-arrow" aria-hidden="true">OPEN ↗</span>
+        </span>
+      </a>
+    </li>
+    <li>
+      <a class="idx-row" href="musevis-wiring/">
+        <span class="idx-meta">
+          <time class="idx-date" datetime="2026-12-03">2026-12-03</time>
+          <span class="idx-kind">硬體圖解</span>
+        </span>
+        <span class="idx-main">
           <span class="idx-title">MuseVis 燈條接線</span>
           <span class="idx-desc">WS2812B 燈條接 Pico H GP2 的接法、元件、安全守則與線徑建議。</span>
+        </span>
+        <span class="idx-spec">
+          <span class="idx-tag">SCHEMATIC · SVG</span>
+          <span class="idx-arrow" aria-hidden="true">OPEN ↗</span>
         </span>
       </a>
     </li>
   </ul>
 </main>
 
-<footer class="prime-footer">
-  <div class="prime-footer-inner">
-    <a class="prime-footer-brand" href="./"><span class="prime-mini-mark" aria-hidden="true">P</span><span>Jimmy-Prime</span></a>
-    <span>更新於 <time datetime="2026-12-11">2026-12-11</time></span>
-    <a href="https://github.com/Jimmy-Prime" rel="noopener">GitHub</a>
+<footer class="swiss-footer">
+  <div class="swiss-footer-inner">
+    <span>JIMMY-PRIME // PUBLIC ARCHIVE</span>
+    <span>UPDATED <time datetime="2026-12-13">2026-12-13</time></span>
+    <a href="https://github.com/Jimmy-Prime" rel="noopener">GITHUB ↗</a>
   </div>
 </footer>
-<script src="./assets/prime/prime.js?v=20261211c" defer></script>
+<script src="./assets/prime/prime.js?v=20261213" defer></script>
 </body>
 </html>

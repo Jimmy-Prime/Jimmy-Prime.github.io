@@ -5,122 +5,123 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MuseVis 燈條接線（完整施工圖） · Jimmy-Prime</title>
 <meta name="description" content="MuseVis 14 欄 × 20 顆 WS2812B 燈條完整施工圖解、POC 接法、十步配圖與檢查清單。">
-<link rel="preload" href="../assets/prime/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/prime/fonts/ibm-plex-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/prime/fonts/ibm-plex-mono-500-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script>
 (function(){var r=document.documentElement,c;try{c=localStorage.getItem('prime-color-scheme');if(!c){var o=localStorage.getItem('theme');if(o==='light'||o==='dark'){c=o;localStorage.setItem('prime-color-scheme',c);localStorage.removeItem('theme');}}}catch(e){}if(c!=='light'&&c!=='dark')c='auto';r.dataset.colorSchemeChoice=c;r.dataset.colorScheme=c!=='auto'?c:matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';})();
 </script>
-<link rel="stylesheet" href="../assets/prime/prime.css?v=20261211c">
+<link rel="stylesheet" href="../assets/prime/prime.css?v=20261213">
 <link rel="icon" href="../assets/prime/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../assets/prime/apple-touch-icon.png" sizes="180x180">
 <style>
-/* Domain hardware schematic & 14-band LED spectrum tokens (dark default, light via [data-color-scheme='light']) */
+/* Domain hardware schematic & 14-band LED spectrum tokens (Light default, Dark via [data-color-scheme='dark']) */
 :root {
-  --fg: var(--text);
-  --paper: var(--surface);
-  --soft: var(--surface-2);
-  --line: var(--border-strong);
-  --muted: var(--text-muted);
-  --power: #ea6c63;
-  --ground: #a1a1a1;
-  --data: #3fbf86;
-  --board: #1c2e28;
-  --board-line: #5b9a84;
-  --chip: #272727;
+  --fg: var(--ink);
+  --paper: var(--plate);
+  --soft: var(--tint);
+  --line: var(--rule-heavy);
+  --muted: var(--ink-muted);
+  --power: #c02e23;
+  --ground-wire: #525854;
+  --data: #1b6b52;
+  --board: #e5efe9;
+  --board-line: #2f705b;
+  --chip: #e5e7e2;
   --warn-bg: var(--status-warning-soft);
   --warn: var(--status-warning);
-  --usb: #8f8f8f;
+  --usb: #636a65;
   --none: transparent;
+  --copper: #a86724;
+  --strip: #e7e9e4;
+  --heat: #232725;
+  --metal: #636a65;
+  --housing: #303431;
+  --band-0: hsl(0.000 68% 34%);   --band-1: hsl(20.769 68% 34%);  --band-2: hsl(41.538 68% 34%);
+  --band-3: hsl(62.308 68% 34%);  --band-4: hsl(83.077 68% 34%);  --band-5: hsl(103.846 68% 34%);
+  --band-6: hsl(124.615 68% 34%); --band-7: hsl(145.385 68% 34%); --band-8: hsl(166.154 68% 34%);
+  --band-9: hsl(186.923 68% 34%); --band-10: hsl(207.692 68% 34%); --band-11: hsl(228.462 68% 34%);
+  --band-12: hsl(249.231 68% 34%); --band-13: hsl(270.000 68% 34%);
+}
+:root[data-color-scheme='dark'] {
+  --power: #ee746a;
+  --ground-wire: #939b94;
+  --data: #46c499;
+  --board: #1c2e28;
+  --board-line: #5b9a84;
+  --chip: #272b28;
+  --usb: #8a928b;
   --copper: #cf9756;
-  --strip: #272727;
-  --heat: #121212;
-  --metal: #a1a1a1;
-  --housing: #1f1f1f;
+  --strip: #242825;
+  --heat: #111312;
+  --metal: #939b94;
+  --housing: #1f2320;
   --band-0: hsl(0.000 68% 64%);   --band-1: hsl(20.769 68% 64%);  --band-2: hsl(41.538 68% 64%);
   --band-3: hsl(62.308 68% 64%);  --band-4: hsl(83.077 68% 64%);  --band-5: hsl(103.846 68% 64%);
   --band-6: hsl(124.615 68% 64%); --band-7: hsl(145.385 68% 64%); --band-8: hsl(166.154 68% 64%);
   --band-9: hsl(186.923 68% 64%); --band-10: hsl(207.692 68% 64%); --band-11: hsl(228.462 68% 64%);
   --band-12: hsl(249.231 68% 64%); --band-13: hsl(270.000 68% 64%);
 }
-:root[data-color-scheme='light'] {
-  --power: #cc2f27;
-  --ground: #525252;
-  --data: #0f704f;
-  --board: #e5efe9;
-  --board-line: #2f705b;
-  --chip: #e5e5e5;
-  --usb: #666666;
-  --copper: #a86724;
-  --strip: #ededed;
-  --heat: #272727;
-  --metal: #666666;
-  --housing: #313131;
-  --band-0: hsl(0.000 68% 32%);   --band-1: hsl(20.769 68% 32%);  --band-2: hsl(41.538 68% 32%);
-  --band-3: hsl(62.308 68% 32%);  --band-4: hsl(83.077 68% 32%);  --band-5: hsl(103.846 68% 32%);
-  --band-6: hsl(124.615 68% 32%); --band-7: hsl(145.385 68% 32%); --band-8: hsl(166.154 68% 32%);
-  --band-9: hsl(186.923 68% 32%); --band-10: hsl(207.692 68% 32%); --band-11: hsl(228.462 68% 32%);
-  --band-12: hsl(249.231 68% 32%); --band-13: hsl(270.000 68% 32%);
-}
-.sheet { width: 100%; max-width: var(--page-max); margin-inline: auto; padding: 40px var(--gutter-right) 0 var(--gutter-left); display: grid; gap: 64px; min-width: 0 }
+.sheet { width: 100%; max-width: var(--page-max); margin-inline: auto; padding: 48px var(--gutter-right) 0 var(--gutter-left); display: grid; gap: 56px; min-width: 0 }
 .sheet h1,.sheet h2,.sheet h3,.sheet p,.sheet figure,.sheet ul,.sheet ol { margin: 0 }
-.sheet h2 { font-size: 24px; line-height: 32px; letter-spacing: -.015em }
+.sheet h2 { font-size: 22px; line-height: 30px; letter-spacing: -.015em }
 .sheet h3 { font-size: 18px; line-height: 28px }
-.sheet a { color: var(--accent); text-decoration: underline; text-decoration-color: var(--accent-line); text-underline-offset: 4px }
+.sheet a { color: var(--signal); text-decoration: underline; text-decoration-color: var(--signal-line); text-underline-offset: 4px }
 .sheet header,.sheet section,.sheet .checklist-sec,.sheet .stack { display: grid; gap: 16px; min-width: 0 }
+.sheet > section { padding-top: 24px; border-top: 2px solid var(--rule-heavy) }
 #build { gap: 48px }
 .header-row,.legend,.section-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px 24px }
-.sheet nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px }
-.sheet nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 16px; border-radius: 9999px; background: var(--surface); color: var(--text); font-size: 14px; line-height: 20px; font-weight: 600; text-decoration: none; transition: background-color var(--duration-micro) var(--ease-base), color var(--duration-micro) var(--ease-base), transform var(--duration-micro) var(--ease-base) }
-.sheet nav a:active { transform: scale(.98) }
+.sheet nav { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px }
+.sheet nav a { display: inline-flex; align-items: center; min-height: 40px; padding: 6px 12px; border: 1px solid var(--rule); border-radius: var(--radius-xs); background: var(--plate); color: var(--ink); font: 600 13px/18px var(--font-mono); text-decoration: none; transition: background-color var(--duration-micro) var(--ease-base), border-color var(--duration-micro) var(--ease-base) }
 @media (hover: hover) and (pointer: fine) {
-  .sheet nav a:hover { background: var(--surface-2); color: var(--text-bright) }
+  .sheet nav a:hover { border-color: var(--rule-heavy); background: var(--tint) }
 }
 .kicker,.number,.mono,.sheet code,.sheet svg text,.sheet td:first-child { font-family: var(--font-mono); font-variant-numeric: tabular-nums }
-.kicker { font-size: 12px; line-height: 16px; color: var(--text-soft) }
-.muted,.hint { color: var(--text-muted) }
-.hint { font-size: 14px; line-height: 20px }
-.safety { background: color-mix(in srgb, var(--status-warning) 12%, var(--surface)); color: var(--text); border-radius: 16px; padding: 24px; display: grid; gap: 8px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--status-warning) 36%, transparent) }
-.safety h2 { font-size: 18px; line-height: 28px; color: var(--status-warning) }
-.sheet ul,.sheet ol { padding-inline-start: 24px; display: grid; gap: 8px }
-.legend { font-size: 14px; line-height: 20px; gap: 12px 24px }
+.kicker { font-size: 12px; line-height: 16px; color: var(--ink-soft) }
+.muted,.hint { color: var(--ink-muted) }
+.hint { font-size: 13.5px; line-height: 1.65 }
+.safety { background: var(--plate); color: var(--ink); border: 1px solid var(--rule); border-top: 2px solid var(--status-danger); border-radius: 0; padding: 20px; display: grid; gap: 8px }
+.safety h2 { font-size: 17px; line-height: 24px; color: var(--status-danger) }
+.sheet ul,.sheet ol { padding-inline-start: 22px; display: grid; gap: 8px }
+.legend { font-size: 13.5px; line-height: 20px; gap: 12px 24px }
 .legend span { display: inline-flex; gap: 8px; align-items: center }
-.swatch { width: 28px; height: 4px; border-radius: 2px; background: var(--ground) }
+.swatch { width: 28px; height: 4px; border-radius: 1px; background: var(--ground-wire) }
 .swatch.power { background: var(--power) } .swatch.data { background: var(--data) }
 .section-heading { padding-block-start: 0 }
-.number { color: var(--accent); font-size: 24px; line-height: 32px; font-weight: 600 }
-.sheet figure { display: grid; gap: 12px; min-width: 0 }
-.diagram,.table-scroll { overflow-x: auto; max-width: 100%; min-width: 0; border-radius: 16px; background: var(--surface); padding: 16px }
+.number { color: var(--signal); font-size: 20px; line-height: 28px; font-weight: 700 }
+.sheet figure { display: grid; gap: 10px; min-width: 0 }
+.diagram,.table-scroll { overflow-x: auto; max-width: 100%; min-width: 0; border: 1px solid var(--rule); border-radius: var(--radius-xs); background: var(--plate); padding: 16px }
 .sheet svg { display: block; width: 100%; min-width: 760px; height: auto }
 .sheet svg text { fill: var(--fg); font-size: 16px }
 .sheet svg .small { font-size: 13px } .sheet svg .tiny { font-size: 11px } .sheet svg .strong { font-weight: 600 } .sheet svg .muted { fill: var(--muted) }
-.sheet svg .panel { fill: var(--bg); stroke: var(--line); stroke-width: 2 }
+.sheet svg .panel { fill: var(--ground); stroke: var(--line); stroke-width: 1.5 }
 .sheet svg .board { fill: var(--board); stroke: var(--board-line); stroke-width: 2 }
-.sheet svg .chip { fill: var(--chip); stroke: var(--fg); stroke-width: 2 }
+.sheet svg .chip { fill: var(--chip); stroke: var(--fg); stroke-width: 1.5 }
 .sheet svg .usb { fill: var(--soft); stroke: var(--usb); stroke-width: 2 }
-.sheet svg .pin { fill: var(--bg); stroke: var(--ground); stroke-width: 2 }
+.sheet svg .pin { fill: var(--plate); stroke: var(--ground-wire); stroke-width: 2 }
 .sheet svg .wire { fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round }
-.sheet svg .power-wire { stroke: var(--power) } .sheet svg .gnd-wire { stroke: var(--ground) } .sheet svg .data-wire { stroke: var(--data) }
+.sheet svg .power-wire { stroke: var(--power) } .sheet svg .gnd-wire { stroke: var(--ground-wire) } .sheet svg .data-wire { stroke: var(--data) }
 .sheet svg .plain-line { fill: none; stroke: var(--fg); stroke-width: 2 }
-.sheet svg .power-text { fill: var(--power) } .sheet svg .gnd-text { fill: var(--ground) } .sheet svg .data-text { fill: var(--data) }
+.sheet svg .power-text { fill: var(--power) } .sheet svg .gnd-text { fill: var(--ground-wire) } .sheet svg .data-text { fill: var(--data) }
 .sheet svg .danger { fill: var(--warn-bg); stroke: var(--warn); stroke-width: 1 }
 .sheet svg .warn-text { fill: var(--warn) }
-.sheet svg .junction-gnd { fill: var(--ground); stroke: none } .sheet svg .junction-power { fill: var(--power); stroke: none }
+.sheet svg .junction-gnd { fill: var(--ground-wire); stroke: none } .sheet svg .junction-power { fill: var(--power); stroke: none }
 .sheet svg .data-arrow { fill: var(--data); stroke: none }
-.sheet svg .cap-stripe { fill: var(--ground); stroke: none }
-.sheet svg .led { stroke: var(--bg); stroke-width: 1 }
-.sheet table { width: 100%; border-collapse: collapse; min-width: 740px; text-align: left; font-size: 14px; line-height: 20px }
-.sheet caption { text-align: left; padding: 0 0 12px; font-size: 16px; line-height: 24px; font-weight: 600; color: var(--text-bright) }
-.sheet th,.sheet td { padding: 12px; border-bottom: 1px solid var(--border); vertical-align: top }
-.sheet th { border-bottom-color: var(--border-strong); color: var(--text-muted); font-size: 12px; line-height: 16px; font-weight: 500 }
+.sheet svg .cap-stripe { fill: var(--ground-wire); stroke: none }
+.sheet svg .led { stroke: var(--plate); stroke-width: 1 }
+.sheet table { width: 100%; border-collapse: collapse; min-width: 740px; text-align: left; font-size: 13.5px; line-height: 20px }
+.sheet caption { text-align: left; padding: 0 0 12px; font-size: 15px; line-height: 22px; font-weight: 700; color: var(--ink) }
+.sheet th,.sheet td { padding: 11px 12px; border-bottom: 1px solid var(--rule); vertical-align: top }
+.sheet th { border-bottom-color: var(--rule-heavy); color: var(--ink-muted); font-family: var(--font-mono); font-size: 11.5px; line-height: 16px; font-weight: 600 }
 .sheet tr:last-child td { border-bottom: 0 }
 .sheet td:first-child { width: 24%; padding-left: 0 } .sheet td:last-child { width: 28%; padding-right: 0 }
-.note { padding: 24px; border-radius: 16px; background: var(--surface); display: grid; gap: 8px }
+.note { padding: 18px 20px; border: 1px solid var(--rule); border-radius: var(--radius-xs); background: var(--plate); display: grid; gap: 8px }
 .two-col { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px }
 .checks { list-style: disc }
 .checklist-sec { padding-block-start: 0 }
 .step { display: grid; gap: 16px; min-width: 0 }
-.step h3 { display: flex; align-items: baseline; gap: 12px; font-size: 20px; line-height: 28px }
-.step-no { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 20px; font-weight: 600; color: var(--accent); min-width: 1.6em }
-.check-line { max-width: none; border-radius: 12px; background: color-mix(in srgb, var(--data) 12%, var(--surface)); padding: 12px 16px; font-size: 14px; line-height: 20px }
+.step h3 { display: flex; align-items: baseline; gap: 12px; font-size: 19px; line-height: 26px }
+.step-no { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 18px; font-weight: 700; color: var(--signal); min-width: 1.6em }
+.check-line { max-width: none; border: 1px solid var(--rule); border-radius: var(--radius-xs); background: var(--status-success-soft); padding: 12px 16px; font-size: 14px; line-height: 20px; color: var(--ink) }
 .split { display: grid; gap: 16px; min-width: 0 }
 .split-text,.split-media { display: grid; gap: 16px; align-content: start; min-width: 0 }
 .sheet svg .strip { fill: var(--strip); stroke: var(--line); stroke-width: 2 }
@@ -168,15 +169,24 @@
 <body>
 <a class="skip-link" href="#mainContent">跳至主要內容</a>
 
-<header class="prime-island">
-  <a class="prime-mark" href="../" aria-label="Jimmy-Prime 首頁"><span aria-hidden="true">P</span></a>
-  <nav class="prime-island-nav" aria-label="版本切換">
-    <a href="./">精簡版</a>
-    <a href="wiring.html" class="is-active" aria-current="page">完整施工圖</a>
-  </nav>
-  <button class="prime-scheme-btn" type="button" popovertarget="schemeMenu" aria-label="外觀" title="外觀">
-    <svg class="prime-icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm8,16.37a86.4,86.4,0,0,1,16,3V212.67a86.4,86.4,0,0,1-16,3Zm32,9.26a87.81,87.81,0,0,1,16,10.54V195.83a87.81,87.81,0,0,1-16,10.54ZM40,128a88.11,88.11,0,0,1,80-87.63V215.63A88.11,88.11,0,0,1,40,128Zm160,50.54V77.46a87.82,87.82,0,0,1,0,101.08Z"/></svg>
-  </button>
+<header class="swiss-bar">
+  <div class="swiss-bar-inner">
+    <a class="swiss-brand" href="../" aria-label="Jimmy-Prime 首頁">
+      <span class="swiss-square" aria-hidden="true"></span>
+      <span>Jimmy-Prime / MuseVis</span>
+    </a>
+    <div class="swiss-bar-right">
+      <nav class="swiss-nav" aria-label="版本切換">
+        <a href="./">精簡版</a>
+        <a href="wiring.html" aria-current="page">完整施工圖</a>
+        <a href="../">全部作品</a>
+      </nav>
+      <button class="swiss-bar-btn" type="button" popovertarget="schemeMenu" aria-label="外觀" title="外觀">
+        <svg class="prime-icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm8,16.37a86.4,86.4,0,0,1,16,3V212.67a86.4,86.4,0,0,1-16,3Zm32,9.26a87.81,87.81,0,0,1,16,10.54V195.83a87.81,87.81,0,0,1-16,10.54ZM40,128a88.11,88.11,0,0,1,80-87.63V215.63A88.11,88.11,0,0,1,40,128Zm160,50.54V77.46a87.82,87.82,0,0,1,0,101.08Z"/></svg>
+        <span class="btn-lbl">外觀</span>
+      </button>
+    </div>
+  </div>
 </header>
 <div id="schemeMenu" class="prime-popover" role="group" aria-label="外觀" popover="manual" data-prime-popover>
   <button type="button" data-scheme-choice="light" aria-pressed="false">淺色</button>
@@ -186,10 +196,10 @@
 
 <main id="mainContent" class="sheet">
 <header>
-<div class="header-row"><p class="kicker">MUSEVIS / WIRING REFERENCE</p><p class="hint mono">WS2812B · 5 V · Pico H / GP2</p></div>
 <div class="split"><div class="split-text">
-<h1>MuseVis 燈條接線</h1>
+<h1>MuseVis 燈條接線（完整施工圖）</h1>
 <p>Pico H 由 Pi 4 的 USB 供電，燈條由獨立 5 V 3 A 變壓器供電。A 是 POC 時的接法；正式接法是 B 的 14 欄排列，照 <a href="#build">C</a> 的步驟裁切、焊接。</p>
+<p class="hint mono">WS2812B · 5 V · Pico H / GP2</p>
 <nav aria-label="頁面段落"><a href="#poc">A POC 接法</a><a href="#layout">B 排列與供電</a><a href="#build">C 動手步驟</a><a href="#checklist">檢查清單</a></nav>
 </div><div class="split-media">
 <div class="safety" aria-label="接線安全重點">
@@ -340,13 +350,13 @@
 </div></div>
 </section>
 </main>
-<footer class="prime-footer">
-  <div class="prime-footer-inner">
-    <a class="prime-footer-brand" href="../"><span class="prime-mini-mark" aria-hidden="true">P</span><span>Jimmy-Prime</span></a>
-    <span>完整施工圖 · 更新於 <time datetime="2026-12-03">2026-12-03</time> · <a href="./">回到精簡版</a></span>
-    <a href="../">回到全部作品</a>
+<footer class="swiss-footer">
+  <div class="swiss-footer-inner">
+    <span>JIMMY-PRIME // MUSEVIS FULL SCHEMATIC</span>
+    <span>UPDATED <time datetime="2026-12-03">2026-12-03</time> · <a href="./">回到精簡版</a></span>
+    <a href="../">← 回到全部作品</a>
   </div>
 </footer>
-<script src="../assets/prime/prime.js?v=20261211c" defer></script>
+<script src="../assets/prime/prime.js?v=20261213" defer></script>
 </body>
 </html>

@@ -32,7 +32,7 @@
 
   function resolveScheme(choice) {
     if (choice === 'light' || choice === 'dark') return choice;
-    return systemDark && systemDark.matches === false ? 'light' : 'dark';
+    return systemDark && systemDark.matches ? 'dark' : 'light';
   }
 
   function applyScheme(announce) {
@@ -321,7 +321,7 @@
   }
 
   window.Prime = {
-    version: '20261211c',
+    version: '20261213',
     leave: leave,
     trapDialogTab: trapDialogTab,
     scheme: {
