@@ -321,7 +321,7 @@
   }
 
   window.Prime = {
-    version: '20261213',
+    version: '20261214',
     leave: leave,
     trapDialogTab: trapDialogTab,
     scheme: {

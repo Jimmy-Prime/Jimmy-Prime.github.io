@@ -1,7 +1,7 @@
-# Jimmy-Prime 公開站設計規範（Swiss Technical Dossier v2.0）
+# Jimmy-Prime 公開站設計規範（Swiss Technical Dossier v2.1）
 
-> 適用範圍：`Jimmy-Prime.github.io` 全部公開頁面（`local-llm/` 待內容重排時再遷移）。
-> 版本：`v2.0`（2026-12-13，正式與 `~/source/dashboard` 視覺解耦；兩站僅共享品牌識別與工程紅線）。
+> 適用範圍：`Jimmy-Prime.github.io` 全部公開頁面。
+> 版本：`v2.1`（2026-12-14，檔案封面、行動導覽與長標題排版）。
 
 ---
 
@@ -41,10 +41,13 @@
 
 | 原型 | 對應頁面 | 專屬版面結構 | 正文行高與欄寬 |
 | --- | --- | --- | --- |
-| **`index`**（檔案總目） | `index.html` | 非對稱雙欄封面（左定位、右規格表）＋ **3 欄檔案目錄**（左等寬日期與分類、中標題與摘要、右格式標籤與 `OPEN ↗`；無多餘編號） | `15 / 1.72`，摘要 `max-width: 60ch` |
-| **`reading`**（深度閱讀／調查報告） | `multi-agent-architecture/`、`huang-senate-hearing/` | 封面雙欄規格表 ＋ **非對稱章節帶**（左 sticky 章節標題 `280px` ＋ 右主文欄 `680px`）；寬圖表與雙欄逐字稿於該區塊展開至 `1180px` | 正文 `16 / 1.84`、`letter-spacing: 0.01em`、閱讀欄 `680px` |
+| **`index`**（檔案總目） | `index.html` | 左側站名與索引摘要、右側 Night Glass Cat 檔案夾圖。下方三欄：日期與分類、標題與摘要、格式與 `OPEN ↗`。`≤800px` 改單欄。 | 摘要 `15 / 1.75`，`max-width: 74ch` |
+| **`reading`**（深度閱讀／調查報告） | `montage-pipeline/`、`multi-agent-architecture/`、`huang-senate-hearing/` | 封面雙欄規格表；長標題可在同一 `h1` 內用 `.swiss-subtitle` 分主副標。**非對稱章節帶**（左 sticky 章節標題 `280px` ＋ 右主文欄 `680px`）；寬圖表與雙欄逐字稿於該區塊展開至 `1180px` | 正文 `16 / 1.84`、`letter-spacing: 0.01em`、閱讀欄 `680px` |
 | **`schematic`**（硬體施工圖） | `musevis-wiring/`（含 `wiring.html`） | 封面規格與安全鐵則三欄 ＋ **全寬白底圖版展框**（`FIG.` 標頭＋SVG 施工圖）＋ 雙欄編號施工步驟表與故障排除表 | 正文 `16 / 1.84`，表格與標號 `tabular-nums` |
-| **`instrument`**（瀏覽器工具） | `melvor-idle-2/`（`local-llm/` 另案重排） | **全寬 `1180px` 儀器工作台**（不設左 280px 欄）：分段式切換軌＋一體化 KPI 帳本帶＋白底條圖與高密度數據表 | 全頁 `14.5 / 1.68`、`tabular-nums` |
+| **`instrument`**（瀏覽器工具） | `melvor-idle-2/`、`local-llm/` | **全寬 `1180px` 儀器工作台**（不設左 280px 欄）：分段式切換軌＋一體化 KPI 帳本帶＋白底條圖與高密度數據表 | 全頁 `14.5 / 1.68`、`tabular-nums` |
+
+- 首頁每一筆對應一張 `.idx-leaf`（最新在最前，SVG 最後畫）。增減作品時一併核對圖層、`:has()` 對應、筆數與更新日期。
+- 頂列路徑後半段用 `.swiss-path`，手機收起。導覽項目多時使用 `.has-chapters`，`≤960px` 切換到 `#chapterMenu`；兩套連結須一致。
 
 ---
 
@@ -54,7 +57,7 @@
 Jimmy-Prime.github.io/
 ├── brand/DESIGN-GUIDELINES.md
 ├── assets/prime/
-│   ├── prime.css                     # Swiss Technical Dossier v2.0
+│   ├── prime.css                     # Swiss Technical Dossier v2.1
 │   ├── prime.js                      # Classic IIFE (defer)：三態外觀、popover、鍵盤焦點
 │   ├── fonts/ibm-plex-{sans,mono}-*.woff2
 │   ├── favicon.svg                   # Night Glass Cat

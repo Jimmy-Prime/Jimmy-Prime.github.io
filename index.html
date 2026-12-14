@@ -10,26 +10,85 @@
 <script>
 (function(){var r=document.documentElement,c;try{c=localStorage.getItem('prime-color-scheme');if(!c){var o=localStorage.getItem('theme');if(o==='light'||o==='dark'){c=o;localStorage.setItem('prime-color-scheme',c);localStorage.removeItem('theme');}}}catch(e){}if(c!=='light'&&c!=='dark')c='auto';r.dataset.colorSchemeChoice=c;r.dataset.colorScheme=c!=='auto'?c:matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';})();
 </script>
-<link rel="stylesheet" href="./assets/prime/prime.css?v=20261213">
+<link rel="stylesheet" href="./assets/prime/prime.css?v=20261214">
 <link rel="icon" href="./assets/prime/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./assets/prime/apple-touch-icon.png" sizes="180x180">
 <style>
+  .idx-cover {
+    grid-template-columns: minmax(0, 1fr) 36%;
+    align-items: center;
+    gap: 12px 4%;
+    padding-bottom: clamp(28px, 3.8vw, 48px);
+  }
   .idx-cover h1 {
-    font-size: clamp(36px, 4.8vw, 54px);
-    line-height: 1.08;
-    letter-spacing: -0.035em;
+    margin-left: -.025em;
+    font-size: clamp(44px, 8.3vw, 96px);
+    line-height: 1;
+    letter-spacing: -.04em;
+  }
+  .idx-intro {
+    grid-column: 1;
+    display: grid;
+    gap: 4px;
+    text-wrap: balance;
+    color: var(--ink-muted);
+  }
+  .idx-intro strong {
+    font-size: clamp(17px, 1.7vw, 21px);
+    font-weight: 500;
+    color: var(--ink);
+  }
+  .idx-info {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 20px;
+    margin-top: 14px;
+    font: 500 12px/1.6 var(--font-mono);
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+  .idx-info strong { color: var(--signal); font-weight: 600; }
+  .idx-info > * { white-space: nowrap; }
+  .idx-art {
+    grid-area: 1 / 2 / 4;
+    width: 100%;
+    overflow: visible;
+    color: var(--ink);
+  }
+  .idx-leaf {
+    fill: var(--ground);
+    stroke: currentColor;
+    stroke-width: 1.5;
+    transition: transform var(--duration-move) var(--ease-base);
+  }
+  .idx-face {
+    fill: var(--signal);
+    stroke: var(--signal);
+  }
+  /* Catalogue order runs from the front of the file to the back. */
+  @media (hover: hover) and (pointer: fine) {
+    main:has(li:nth-child(1) .idx-row:is(:hover, :focus-visible)) .idx-leaf:nth-last-child(1),
+    main:has(li:nth-child(2) .idx-row:is(:hover, :focus-visible)) .idx-leaf:nth-last-child(2),
+    main:has(li:nth-child(3) .idx-row:is(:hover, :focus-visible)) .idx-leaf:nth-last-child(3),
+    main:has(li:nth-child(4) .idx-row:is(:hover, :focus-visible)) .idx-leaf:nth-last-child(4),
+    main:has(li:nth-child(5) .idx-row:is(:hover, :focus-visible)) .idx-leaf:nth-last-child(5),
+    main:has(li:nth-child(6) .idx-row:is(:hover, :focus-visible)) .idx-leaf:nth-last-child(6) {
+      transform: translateY(-18px);
+      stroke: var(--signal);
+    }
+  }
+  .idx-bar, .idx-row {
+    display: grid;
+    grid-template-columns: 14% minmax(0, 1fr) 16%;
+    column-gap: 3%;
   }
   .idx-bar {
-    display: grid;
-    grid-template-columns: 156px minmax(0, 1fr) 160px;
-    column-gap: 32px;
-    padding: 14px 0 12px;
+    padding: 13px 0;
     border-bottom: 1px solid var(--rule);
-    font-family: var(--font-mono);
-    font-size: 11.5px;
-    letter-spacing: 0.05em;
+    font: 500 11.5px/1.5 var(--font-mono);
+    letter-spacing: .06em;
     text-transform: uppercase;
-    color: var(--ink-soft);
+    color: var(--ink-muted);
   }
   .idx-bar span:last-child { text-align: right; }
 
@@ -38,98 +97,112 @@
     margin: 0;
     padding: 0;
   }
-  .idx-list li { border-bottom: 1px solid var(--rule); }
+  .idx-list li:not(:last-child) { border-bottom: 1px solid var(--rule); }
   .idx-row {
-    display: grid;
-    grid-template-columns: 156px minmax(0, 1fr) 160px;
-    column-gap: 32px;
     align-items: baseline;
-    padding: 28px 12px;
-    margin: 0 -12px;
+    padding: 30px 0 32px;
     text-decoration: none;
-    transition: background-color var(--duration-micro) var(--ease-base);
+    scroll-margin-top: 12px;
   }
   @media (hover: hover) and (pointer: fine) {
-    .idx-row:hover { background: var(--plate); }
-    .idx-row:hover .idx-title { color: var(--signal); }
-    .idx-row:hover .idx-arrow { color: var(--signal); transform: translate(2px, -2px); }
+    .idx-row:hover { --entry-ink: var(--signal); --lift: 3px; }
   }
+  .idx-row:focus-visible { --entry-ink: var(--signal); --lift: 3px; }
+  .idx-row:active { --entry-ink: var(--signal); --lift: 0px; }
   .idx-meta {
     display: grid;
-    gap: 5px;
+    gap: 6px;
   }
   .idx-date {
-    font-family: var(--font-mono);
-    font-size: 13px;
-    line-height: 18px;
-    font-weight: 500;
-    color: var(--ink);
+    font: 500 13px/18px var(--font-mono);
+    color: var(--ink-muted);
   }
   .idx-kind {
-    font-size: 12.5px;
-    line-height: 18px;
+    font-size: 14px;
+    line-height: 20px;
     font-weight: 600;
     color: var(--signal);
   }
   .idx-main {
     display: grid;
-    gap: 8px;
+    gap: 10px;
     min-width: 0;
   }
   .idx-title {
-    font-size: 20px;
+    font-size: clamp(20px, 1.95vw, 24px);
     line-height: 1.38;
-    font-weight: 700;
+    font-weight: 650;
     letter-spacing: -0.015em;
-    color: var(--ink);
+    color: var(--entry-ink, var(--ink));
+    text-wrap: balance;
     transition: color var(--duration-micro) var(--ease-base);
   }
   .idx-desc {
-    max-width: 60ch;
-    font-size: 14.5px;
-    line-height: 1.7;
+    max-width: 74ch;
+    font-size: 15px;
+    line-height: 1.75;
+    text-wrap: pretty;
     color: var(--ink-muted);
   }
   .idx-spec {
     display: flex;
     flex-direction: column;
     align-items: flex-end;
-    gap: 6px;
-    font-family: var(--font-mono);
-    font-size: 11.5px;
-    line-height: 16px;
-    color: var(--ink-soft);
+    gap: 12px;
+    font: 500 12px/18px var(--font-mono);
+    color: var(--ink-muted);
     text-align: right;
   }
-  .idx-tag {
-    display: inline-block;
-    padding: 3px 7px;
-    border: 1px solid var(--rule);
-    border-radius: var(--radius-xs);
-    background: var(--plate);
-    color: var(--ink-muted);
-    white-space: nowrap;
-  }
   .idx-arrow {
-    font-size: 13px;
-    color: var(--ink-muted);
-    transition: color var(--duration-micro) var(--ease-base), transform var(--duration-micro) var(--ease-base);
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    color: var(--entry-ink, var(--ink));
+    transition: color var(--duration-micro) var(--ease-base);
   }
-
-  @media (max-width: 920px) {
+  .idx-github::after, .idx-arrow::after {
+    content: '';
+    width: 23px;
+    height: 23px;
+    margin-right: -4px;
+    background: currentColor;
+    mask: var(--icon-arrow-up-right) center/contain no-repeat;
+    transform: translate(var(--lift, 0px), calc(-1 * var(--lift, 0px)));
+    transition: transform var(--duration-micro) var(--ease-base);
+  }
+  .idx-github { display: inline-flex; align-items: center; gap: 4px; }
+  .idx-github::after { width: 16px; height: 16px; margin-right: 0; }
+  .swiss-footer { margin-top: 0; }
+  @media (max-width: 1000px) {
+    .idx-bar, .idx-row { grid-template-columns: 112px minmax(0, 1fr) 124px; }
+    .idx-info { gap: 4px 14px; }
+  }
+  @media (max-width: 800px) {
     .idx-bar { display: none; }
     .idx-row {
       grid-template-columns: minmax(0, 1fr);
-      row-gap: 8px;
-      padding: 22px 0;
-      margin: 0;
+      row-gap: 10px;
+      padding: 24px 0;
     }
     .idx-meta { display: flex; gap: 12px; align-items: baseline; }
-    .idx-spec { flex-direction: row; justify-content: space-between; align-items: center; margin-top: 4px; }
+    .idx-spec { flex-direction: row; justify-content: space-between; align-items: center; }
+    .idx-cover { grid-template-columns: minmax(0, 1fr) 28%; gap: 14px 3%; }
+    .idx-art { grid-row: 1 / 3; }
+    .idx-info { grid-column: 1 / -1; margin-top: 0; }
   }
   @media (max-width: 640px) {
-    .idx-cover h1 { font-size: 34px; }
-    .idx-title { font-size: 18px; }
+    .idx-cover h1 { font-size: 10vw; }
+    .idx-art { grid-row: 1; }
+    .idx-leaf { stroke-width: 3; }
+    .idx-intro { grid-column: 1 / -1; font-size: 14px; }
+    .idx-intro strong { font-size: clamp(14px, 4.05vw, 17px); }
+    .idx-info { font-size: 11px; justify-content: space-between; gap: 4px 10px; }
+    .idx-desc { font-size: 14.5px; }
+    .idx-date { font-size: 12px; }
+    .idx-kind { font-size: 13px; }
+  }
+  @media (max-width: 380px) {
+    .idx-info span:first-of-type { order: 1; flex-basis: 100%; }
   }
 </style>
 </head>
@@ -140,11 +213,11 @@
   <div class="swiss-bar-inner">
     <a class="swiss-brand" href="./" aria-label="Jimmy-Prime 首頁">
       <span class="swiss-square" aria-hidden="true"></span>
-      <span>Jimmy-Prime / Archive</span>
+      <span>Jimmy-Prime<span class="swiss-path"> / Archive</span></span>
     </a>
     <div class="swiss-bar-right">
       <nav class="swiss-nav" aria-label="外部連結">
-        <a href="https://github.com/Jimmy-Prime" rel="noopener">GITHUB ↗</a>
+        <a class="idx-github" href="https://github.com/Jimmy-Prime" rel="noopener">GITHUB</a>
       </nav>
       <button class="swiss-bar-btn" type="button" popovertarget="schemeMenu" aria-label="外觀" title="外觀">
         <svg class="prime-icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm8,16.37a86.4,86.4,0,0,1,16,3V212.67a86.4,86.4,0,0,1-16,3Zm32,9.26a87.81,87.81,0,0,1,16,10.54V195.83a87.81,87.81,0,0,1-16,10.54ZM40,128a88.11,88.11,0,0,1,80-87.63V215.63A88.11,88.11,0,0,1,40,128Zm160,50.54V77.46a87.82,87.82,0,0,1,0,101.08Z"/></svg>
@@ -161,16 +234,51 @@
 
 <main id="mainContent" class="swiss-shell">
   <header class="swiss-cover idx-cover">
-    <div>
-      <h1>Jimmy-Prime</h1>
-      <p class="swiss-cover-lead">系統架構筆記、公開研究整理與純前端互動工具。每一份條目皆以長期可讀、可查證與瀏覽器本機運作為前提。</p>
+    <h1>Jimmy-Prime</h1>
+    <p class="idx-intro">
+      <strong>系統架構筆記、公開研究整理與純前端互動工具。</strong>
+      <span>每一份條目皆以長期可讀、<span class="swiss-phrase">可查證</span>與瀏覽器本機運作為前提。</span>
+    </p>
+    <div class="idx-info">
+      <strong>06 Entries</strong>
+      <span>Essay · Dossier · Tool</span>
+      <span>Updated <time datetime="2026-12-13">2026-12-13</time></span>
     </div>
-    <div class="swiss-spec-table" aria-label="站點索引規格">
-      <div class="swiss-spec-row"><span class="swiss-spec-key">Catalog</span><span class="swiss-spec-val is-signal">06 ENTRIES</span></div>
-      <div class="swiss-spec-row"><span class="swiss-spec-key">Updated</span><span class="swiss-spec-val"><time datetime="2026-12-13">2026-12-13</time></span></div>
-      <div class="swiss-spec-row"><span class="swiss-spec-key">Formats</span><span class="swiss-spec-val">Essay · Dossier · Tool</span></div>
-      <div class="swiss-spec-row"><span class="swiss-spec-key">Repository</span><span class="swiss-spec-val">Jimmy-Prime.github.io</span></div>
-    </div>
+    <svg class="idx-art" viewBox="0 0 400 250" aria-hidden="true" focusable="false">
+      <defs>
+        <g id="folio" transform="matrix(1 -.32 0 1 0 0)" stroke-linejoin="round">
+          <path d="M0 0H47L59 13H150V125H0Z"/>
+          <path d="M10 10H36M10 112H26" fill="none" stroke-width="2"/>
+        </g>
+        <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse">
+          <path d="M0 5L5 0" stroke="currentColor" stroke-width=".8"/>
+        </pattern>
+      </defs>
+      <g fill="none" stroke="currentColor" stroke-width="1">
+        <path opacity=".45" stroke-dasharray="2 4" d="M6 173L222 242L394 187M6 49L164 -2M222 242V116"/>
+        <path d="M0 10H12M6 4V16M388 10H400M394 4V16M0 240H12M6 234V246M388 240H400M394 234V246"/>
+      </g>
+      <g transform="translate(26 50)">
+        <g class="idx-leaf"><use href="#folio" fill="url(#hatch)"/></g>
+        <g class="idx-leaf"><use href="#folio" x="39" y="12.5"/></g>
+        <g class="idx-leaf"><use href="#folio" x="78" y="25"/></g>
+        <g class="idx-leaf"><use href="#folio" x="117" y="37.5"/></g>
+        <g class="idx-leaf"><use href="#folio" x="156" y="50"/></g>
+        <g class="idx-leaf idx-face">
+          <use href="#folio" x="195" y="62.5"/>
+          <!-- The site's Night Glass Cat, knocked out of the cover. -->
+          <g transform="matrix(1 -.32 0 1 195 62.5)" fill="var(--ground)" stroke="none">
+            <path d="M10 9H36V11H10Z"/>
+            <g transform="translate(31 24) scale(2.75)">
+              <path d="M13.2 8.8C13.9 6.3 15.6 5.9 16.5 7.7L16.7 9.8Z"/>
+              <path d="M12 26.8C6.1 26.6 5.6 19 10.2 14.8C11.2 13.7 10.8 11.2 10.9 8C11 6.7 12.1 6.7 13.1 7.8C14 8.5 15.1 8.1 16.4 8.3C19.1 8.5 20.5 10 20.8 11.7C21.8 12.3 21.7 13.9 20.4 14.9C19.6 15.7 19.7 17.3 20.1 19.4C20.5 21.6 20.5 24 20.7 25C21.7 25.4 21.6 26.8 20.1 26.8Z"/>
+              <ellipse cx="18.1" cy="11.8" rx=".95" ry="1.3" fill="var(--signal)"/>
+              <path d="M24.2 5.4Q24.4 8.1 27.1 8.3Q24.4 8.5 24.2 11.2Q24 8.5 21.3 8.3Q24 8.1 24.2 5.4ZM27.2 4.3L28.4 5.6L27.2 6.9L26 5.6Z"/>
+            </g>
+          </g>
+        </g>
+      </g>
+    </svg>
   </header>
 
   <div class="idx-bar" aria-hidden="true">
@@ -187,12 +295,12 @@
           <span class="idx-kind">媒體管線</span>
         </span>
         <span class="idx-main">
-          <span class="idx-title">用 5,000 行 Python 讓 AI Agent 剪出 10 部短片：Montage Skill 的架構演進與踩坑實錄</span>
+          <span class="idx-title">用 5,000 行 Python 讓 AI&nbsp;Agent 剪出 <span class="swiss-phrase">10 部短片：</span>Montage&nbsp;Skill 的架構演進與踩坑實錄</span>
           <span class="idx-desc">43 支單檔 Python 腳本與 10 部涵蓋 9 種風格的短片實戰：以統一渲染引擎、Marker 驅動音樂工程與程式碼級 QA 護欄，克服 AI 沒有耳朵與縮圖盲區的結構性難題。</span>
         </span>
         <span class="idx-spec">
           <span class="idx-tag">READING · 3 FIGS</span>
-          <span class="idx-arrow" aria-hidden="true">OPEN ↗</span>
+          <span class="idx-arrow" aria-hidden="true">OPEN</span>
         </span>
       </a>
     </li>
@@ -203,12 +311,12 @@
           <span class="idx-kind">架構筆記</span>
         </span>
         <span class="idx-main">
-          <span class="idx-title">當我同時養了 4 個 AI CLI：單人多模型 Agent 總機與會診架構實戰</span>
+          <span class="idx-title"><span class="swiss-phrase">當我同時養了</span> 4 個 AI&nbsp;CLI：單人多模型 Agent 總機與會診架構實戰</span>
           <span class="idx-desc">維護十多個個人專案時演進出的三層架構：三層記憶總機（只讀最小集合）、跨 CLI 分層派工，以及帶 APFS clone 與 OS 級 Sandbox／Tool Gate 的多模型獨立會診（Agent Council）。</span>
         </span>
         <span class="idx-spec">
           <span class="idx-tag">READING · 3 FIGS</span>
-          <span class="idx-arrow" aria-hidden="true">OPEN ↗</span>
+          <span class="idx-arrow" aria-hidden="true">OPEN</span>
         </span>
       </a>
     </li>
@@ -224,7 +332,7 @@
         </span>
         <span class="idx-spec">
           <span class="idx-tag">TOOL · v0.11.8</span>
-          <span class="idx-arrow" aria-hidden="true">OPEN ↗</span>
+          <span class="idx-arrow" aria-hidden="true">OPEN</span>
         </span>
       </a>
     </li>
@@ -240,7 +348,7 @@
         </span>
         <span class="idx-spec">
           <span class="idx-tag">DOSSIER · 23 SENATORS</span>
-          <span class="idx-arrow" aria-hidden="true">OPEN ↗</span>
+          <span class="idx-arrow" aria-hidden="true">OPEN</span>
         </span>
       </a>
     </li>
@@ -256,7 +364,7 @@
         </span>
         <span class="idx-spec">
           <span class="idx-tag">SPEC · 4 RIGS</span>
-          <span class="idx-arrow" aria-hidden="true">OPEN ↗</span>
+          <span class="idx-arrow" aria-hidden="true">OPEN</span>
         </span>
       </a>
     </li>
@@ -272,7 +380,7 @@
         </span>
         <span class="idx-spec">
           <span class="idx-tag">SCHEMATIC · SVG</span>
-          <span class="idx-arrow" aria-hidden="true">OPEN ↗</span>
+          <span class="idx-arrow" aria-hidden="true">OPEN</span>
         </span>
       </a>
     </li>
@@ -282,10 +390,10 @@
 <footer class="swiss-footer">
   <div class="swiss-footer-inner">
     <span>JIMMY-PRIME // PUBLIC ARCHIVE</span>
-    <span>UPDATED <time datetime="2026-12-13">2026-12-13</time></span>
-    <a href="https://github.com/Jimmy-Prime" rel="noopener">GITHUB ↗</a>
+    <a class="idx-github" href="https://github.com/Jimmy-Prime/Jimmy-Prime.github.io" rel="noopener">Jimmy-Prime.github.io</a>
+    <a class="idx-github" href="https://github.com/Jimmy-Prime" rel="noopener">GITHUB</a>
   </div>
 </footer>
-<script src="./assets/prime/prime.js?v=20261213" defer></script>
+<script src="./assets/prime/prime.js?v=20261214" defer></script>
 </body>
 </html>

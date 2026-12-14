@@ -10,7 +10,7 @@
 <script>
 (function(){var r=document.documentElement,c;try{c=localStorage.getItem('prime-color-scheme');if(!c){var o=localStorage.getItem('theme');if(o==='light'||o==='dark'){c=o;localStorage.setItem('prime-color-scheme',c);localStorage.removeItem('theme');}}}catch(e){}if(c!=='light'&&c!=='dark')c='auto';r.dataset.colorSchemeChoice=c;r.dataset.colorScheme=c!=='auto'?c:matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';})();
 </script>
-<link rel="stylesheet" href="../assets/prime/prime.css?v=20261213">
+<link rel="stylesheet" href="../assets/prime/prime.css?v=20261214">
 <link rel="icon" href="../assets/prime/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../assets/prime/apple-touch-icon.png" sizes="180x180">
 <style>
@@ -247,7 +247,7 @@ mark{background:var(--signal-soft);color:inherit;border-radius:var(--radius-xs);
   <div class="swiss-bar-inner">
     <a class="swiss-brand" href="../" aria-label="Jimmy-Prime 首頁">
       <span class="swiss-square" aria-hidden="true"></span>
-      <span>Jimmy-Prime / Dossier</span>
+      <span>Jimmy-Prime<span class="swiss-path"> / Dossier</span></span>
     </a>
     <div class="swiss-bar-right">
       <nav class="swiss-nav" aria-label="章節" data-keyboard-scroll>
@@ -436,7 +436,7 @@ mark{background:var(--signal-soft);color:inherit;border-radius:var(--radius-xs);
 </footer>
 
 <div class="tip" id="tip" role="tooltip"></div>
-<script src="../assets/prime/prime.js?v=20261213" defer></script>
+<script src="../assets/prime/prime.js?v=20261214" defer></script>
 <script>
 (function(){
   // chart tooltip

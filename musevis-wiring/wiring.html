@@ -10,7 +10,7 @@
 <script>
 (function(){var r=document.documentElement,c;try{c=localStorage.getItem('prime-color-scheme');if(!c){var o=localStorage.getItem('theme');if(o==='light'||o==='dark'){c=o;localStorage.setItem('prime-color-scheme',c);localStorage.removeItem('theme');}}}catch(e){}if(c!=='light'&&c!=='dark')c='auto';r.dataset.colorSchemeChoice=c;r.dataset.colorScheme=c!=='auto'?c:matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';})();
 </script>
-<link rel="stylesheet" href="../assets/prime/prime.css?v=20261213">
+<link rel="stylesheet" href="../assets/prime/prime.css?v=20261214">
 <link rel="icon" href="../assets/prime/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../assets/prime/apple-touch-icon.png" sizes="180x180">
 <style>
@@ -123,7 +123,7 @@
 .step-no { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 18px; font-weight: 700; color: var(--signal); min-width: 1.6em }
 .check-line { max-width: none; border: 1px solid var(--rule); border-radius: var(--radius-xs); background: var(--status-success-soft); padding: 12px 16px; font-size: 14px; line-height: 20px; color: var(--ink) }
 .split { display: grid; gap: 16px; min-width: 0 }
-.split-text,.split-media { display: grid; gap: 16px; align-content: start; min-width: 0 }
+.split-text,.split-media { display: grid; grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; gap: 16px; align-content: start; min-width: 0 }
 .sheet svg .strip { fill: var(--strip); stroke: var(--line); stroke-width: 2 }
 .sheet svg .copper { fill: var(--copper); stroke: none }
 .sheet svg .metal { fill: var(--metal); stroke: none }
@@ -173,7 +173,7 @@
   <div class="swiss-bar-inner">
     <a class="swiss-brand" href="../" aria-label="Jimmy-Prime 首頁">
       <span class="swiss-square" aria-hidden="true"></span>
-      <span>Jimmy-Prime / MuseVis</span>
+      <span>Jimmy-Prime<span class="swiss-path"> / MuseVis</span></span>
     </a>
     <div class="swiss-bar-right">
       <nav class="swiss-nav" aria-label="版本切換">
@@ -197,7 +197,7 @@
 <main id="mainContent" class="sheet">
 <header>
 <div class="split"><div class="split-text">
-<h1>MuseVis 燈條接線（完整施工圖）</h1>
+<h1>MuseVis 燈條接線<span class="swiss-subtitle">（完整施工圖）</span></h1>
 <p>Pico H 由 Pi 4 的 USB 供電，燈條由獨立 5 V 3 A 變壓器供電。A 是 POC 時的接法；正式接法是 B 的 14 欄排列，照 <a href="#build">C</a> 的步驟裁切、焊接。</p>
 <p class="hint mono">WS2812B · 5 V · Pico H / GP2</p>
 <nav aria-label="頁面段落"><a href="#poc">A POC 接法</a><a href="#layout">B 排列與供電</a><a href="#build">C 動手步驟</a><a href="#checklist">檢查清單</a></nav>
@@ -357,6 +357,6 @@
     <a href="../">← 回到全部作品</a>
   </div>
 </footer>
-<script src="../assets/prime/prime.js?v=20261213" defer></script>
+<script src="../assets/prime/prime.js?v=20261214" defer></script>
 </body>
 </html>
