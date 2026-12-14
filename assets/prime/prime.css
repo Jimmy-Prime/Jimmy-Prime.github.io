@@ -420,9 +420,9 @@ html[data-archetype] :is(input, select, textarea) {
 }
 .swiss-path { color: var(--ink-muted); font-weight: 400; }
 .swiss-square {
-  width: 10px;
-  height: 10px;
-  background: var(--signal);
+  width: 26px;
+  height: 26px;
+  background: url("./favicon.svg") center / contain no-repeat;
   flex: none;
 }
 .swiss-bar-right {

@@ -31,7 +31,7 @@
 3. **字型體系**：自架 `IBM Plex Sans`（variable 400–700，39 KB）＋ `IBM Plex Mono`（400/500/600，各 ~10 KB），中文落到系統黑體（`PingFang TC`、`Noto Sans TC`、`Microsoft JhengHei`）。禁止外部 Google Fonts、禁止文字漸層（`background-clip: text`）、禁止全站斜體。
 4. **銳利建築幾何**：容器與展板採 `2px–4px` 銳利圓角（`--radius-xs: 2px`、`--radius-sm: 4px`）；以 `1px solid var(--rule)` 與 `2px solid var(--rule-heavy)` 取代模糊大陰影與肥厚圓角卡片；禁止卡片左側單邊粗色條（`border-left >= 2.5px`）。
 5. **去裝飾誠實排版**：除非順序本身承載必要資訊（如施工步驟、排行榜名次），否則**不在作品目錄或章節前硬加無意義的 `01 / 02 / 03` 編號**，也不在標題上疊加無意義眉標（eyebrow）。
-6. **統一頂列與頁尾**：全寬 `50px` 黏性頂列 `.swiss-bar`（左端橘紅 `10px` 方塊＋站名路徑，右端精簡導覽＋外觀 popover 鈕；全頁最多 1 層 sticky 頂列）；頁尾 `.swiss-footer` 以 `2px solid var(--rule-heavy)` 收尾。
+6. **統一頂列與頁尾**：全寬 `50px` 黏性頂列 `.swiss-bar`（左端`26px` 石墨底 JP 字標，J 上方保留橘紅方塊＋站名路徑，右端精簡導覽＋外觀 popover 鈕；全頁最多 1 層 sticky 頂列）；頁尾 `.swiss-footer` 以 `2px solid var(--rule-heavy)` 收尾。
 
 ---
 
@@ -41,7 +41,7 @@
 
 | 原型 | 對應頁面 | 專屬版面結構 | 正文行高與欄寬 |
 | --- | --- | --- | --- |
-| **`index`**（檔案總目） | `index.html` | 左側站名與索引摘要、右側 Night Glass Cat 檔案夾圖。下方三欄：日期與分類、標題與摘要、格式與 `OPEN ↗`。`≤800px` 改單欄。 | 摘要 `15 / 1.75`，`max-width: 74ch` |
+| **`index`**（檔案總目） | `index.html` | 左側站名與索引摘要、右側 JP 字標 檔案夾圖。下方三欄：日期與分類、標題與摘要、格式與 `OPEN ↗`。`≤800px` 改單欄。 | 摘要 `15 / 1.75`，`max-width: 74ch` |
 | **`reading`**（深度閱讀／調查報告） | `montage-pipeline/`、`multi-agent-architecture/`、`huang-senate-hearing/` | 封面雙欄規格表；長標題可在同一 `h1` 內用 `.swiss-subtitle` 分主副標。**非對稱章節帶**（左 sticky 章節標題 `280px` ＋ 右主文欄 `680px`）；寬圖表與雙欄逐字稿於該區塊展開至 `1180px` | 正文 `16 / 1.84`、`letter-spacing: 0.01em`、閱讀欄 `680px` |
 | **`schematic`**（硬體施工圖） | `musevis-wiring/`（含 `wiring.html`） | 封面規格與安全鐵則三欄 ＋ **全寬白底圖版展框**（`FIG.` 標頭＋SVG 施工圖）＋ 雙欄編號施工步驟表與故障排除表 | 正文 `16 / 1.84`，表格與標號 `tabular-nums` |
 | **`instrument`**（瀏覽器工具） | `melvor-idle-2/`、`local-llm/` | **全寬 `1180px` 儀器工作台**（不設左 280px 欄）：分段式切換軌＋一體化 KPI 帳本帶＋白底條圖與高密度數據表 | 全頁 `14.5 / 1.68`、`tabular-nums` |
@@ -60,7 +60,7 @@ Jimmy-Prime.github.io/
 │   ├── prime.css                     # Swiss Technical Dossier v2.1
 │   ├── prime.js                      # Classic IIFE (defer)：三態外觀、popover、鍵盤焦點
 │   ├── fonts/ibm-plex-{sans,mono}-*.woff2
-│   ├── favicon.svg                   # Night Glass Cat
+│   ├── favicon.svg                   # JP 字標
 │   └── apple-touch-icon.png
 └── tools/check-brand.py              # push 前必跑，驗證全部工程紅線與對比度
 ```
