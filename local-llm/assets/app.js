@@ -14,7 +14,7 @@
   const VERDICT = { rec: '建議', alt: '可考慮', watch: '觀察', no: '不建議' };
   const GATE_RESULT = { pass: ['rec', '主力候選'], out: ['no', '移出'], pending: ['watch', '待定'] };
   const KEY_GATE_MODELS = new Set([
-    'DeepSeek V4.1 Flash 1017',
+    'DeepSeek V4.1 Flash 1214',
     'MiniMax M3.1 Flash',
     'ERNIE 5.5 Flash Preview（11/23）',
     'Amazon Ergo（12/01）',
@@ -251,10 +251,11 @@
   }
 
   const GATE_SHORT_WHY = {
-    'DeepSeek V4.1 Flash 1017': '主力首選',
+    'DeepSeek V4.1 Flash 1214': '主力首選 · 12/14 升級',
     'MiniMax M3.1 Flash': '第二候選 · 非商用',
     'ERNIE 5.5 Flash Preview（11/23）': '第三候選 · Preview',
     'Amazon Ergo（12/01）': '放不下 · 626 GB',
+    'Kimi K3.1 Pro（11/25）': '放不下 · 2.78T',
     'GLM-5.3-Flash': '第一備援 · SWE 未過',
     'Qwen4-35B-A3B（12/04）': '高速輔助 · SWE 61.8',
     'Qwen3.8-Flash-Next': '已由 Qwen4 取代',

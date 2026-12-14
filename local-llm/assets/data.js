@@ -6,7 +6,7 @@
 // 信心標記 conf：'c' 已確認（官方或一手來源）、'm' 公開實測、'r' 社群或廠商回報、'e' 推估（自行換算）
 
 window.PLAN = {
-  updated: '2026-12-04',
+  updated: '2026-12-14',
 
   hardware: {
     ramGiB: 512,
@@ -28,13 +28,13 @@ window.PLAN = {
   models: [
     {
       id: 'ds',
-      name: 'DeepSeek V4.1 Flash 1017',
-      short: 'DeepSeek V4.1 Flash',
+      name: 'DeepSeek V4.1 Flash 1214',
+      short: 'DeepSeek V4.1 Flash 1214',
       status: 'ok',
-      statusText: '權重已釋出（2026-10-17）',
-      repo: 'deepseek-ai/DeepSeek-V4.1-Flash-1017',
+      statusText: '1214 新版權重已釋出（2026-12-14，同架構無縫升級）',
+      repo: 'deepseek-ai/DeepSeek-V4.1-Flash-1214',
       license: 'MIT',
-      params: '552B 主幹 + 196.6B Engram 查表 + 14.2B DSpark',
+      params: '552B 主幹 + 196.6B Engram 查表 + 14.2B DSpark（總參 763.2B，與 1017 完全相同）',
       active: 'prefill 8B／decode 16B',
       attention: 'CSA2：每層 128 token 滑動窗 + 壓縮稀疏注意力（top-512），全域 KV 只存在 4 層，所有 head 共用一個 512 維 latent',
       ctx: 1048576,
@@ -43,13 +43,13 @@ window.PLAN = {
       kvNote: '官方 FP4 KV 每 token 890 B；KV 有做 FP4 QAT，存 BF16 或 8-bit 都不會再掉精度',
       fixedGiB: 0.005,
       actGiB: 18,
-      officialWeights: 'FP8 + routed experts 原生 MXFP4，Engram FP8，共 510 GB',
+      officialWeights: 'FP8 + routed experts 原生 MXFP4，Engram FP8，共 510.3 GB（48 檔，config.json 與 1017 零差異）',
       draft: 'DSpark（3 層 block drafter，已含在 -mtp 版本）',
-      mac: { omlx: 'yes', llamacpp: 'ggufbug', mlxlm: 'no', other: 'DwarfStar ds4、mlx-vlm ≥ 0.7.4（0.8.0 起原生 DSpark，全尺寸 DeepSeek 作者沒驗證；0.8.1 起含 DSML 工具呼叫 #2544，最新 0.8.2，還沒人驗證過全尺寸 DeepSeek）、mlx-serve、TensorFold（#1720 在 11/13 合併，1.2.8 起以實驗功能用官方權重 serve，要設 TF_EXPERIMENTAL=deepseek，最新 1.3.7（11/27，修 macOS 27.0 Metal 函式庫載入）：1.3.2 的 M5 Ultra 單 stream decode 不開 draft 46.4–49.5、greedy 82.2–84.3；#3547 用 11/24 的 main 量官方 FP8、不開 draft：decode 4K 50.4、32K 48.3，32K prompt 1,505–1,512）、Strata 0.2.23（Mac 的 DeepSeek engine 仍是 0.2.13 那版，只有 2-bit 以下：ISTA GSQ-RCO、Unsloth 1-bit、剪掉一半 experts 的 ISTA-DAS Coder）、Splash（最新 1.7.5，PR #619 還沒合併，只吃 GGUF、Engram 表只吃 IQ4_NL；社群已測過 M5 Max 128GB 4-bit UD-Q4_K_XL 59.6K prompt 321 tok/s 與 M3 Ultra 512GB 2-bit～3-bit/MXFP4 混合檔，尚無 M5 Ultra 512GB 數字）' },
-      macNote: 'oMLX 0.7.1 起有 fused decode kernel，正式版用 0.8.0（11/18）以上，最新正式版 0.8.5（12/04）已正式收進 MLX 0.32.5（#5652）、多請求並發 decode 快 10–24%（#5651/#5549）、MTP 預讀整批 Engram（#5464）、DeepSeek 省 1.29 GiB 記憶體（#5695）、預設開啟 residency refresh 修好閒置重 wire watchdog panic（#5693）、重寫檔 MTP 加速 +46%（#5766/#5779，190.6 → 278.9 tok/s）與 16 併發 +24%（228.1 → 283.2 tok/s）；0.7.4 沒有出正式版。0.8.3 把 Lightning MTP 的預設深度改成 5（#5527，M5 Ultra 256GB 上實際 code prompt 77.3 → 80.5 tok/s，prose 不變），0.8.3 以前存過深度 3 的設定會變成 Model default（#5541）。oMLX 的 CED prefill（後 20 層只算最後 128 個 token）0.8.0 起預設開（0.7.3 要在 Model Settings 手動打開）；M5 專用的 A8 prefill（#4946）0.8.0 預設關、標「May reduce quality」，也涵蓋 oQ4e 的 MXFP4 experts（#5058），這頁維持關閉；mlx-lm 遇到 Engram 層會直接丟 ValueError；llama.cpp 主線 10/25 合併 #31086（含 DSpark，Engram 改轉 BF16），但重用 prompt cache 會出現單一 token 錯字（#30944）。修正 PR #31292 在 11/3 合併，#30944 當天又被重新打開；11/14 有人在 CUDA 的 b12375 上驗證修好，但到 12/04（b12973）issue 還開著，Metal 上沒人驗證，所以還是要關掉 prompt cache（--cache-ram 0）。Unsloth 的 UD-Q3_K_XL 以上把 Engram 存成非官方的 ggml type 43（MXFP8），主線 b11997 以前拒絕載入，b12000（#27512 把 43 號給了 FP8）起能載入但輸出亂碼（#31385）；11/13 Unsloth 的 README 自己寫明主線會把 MXFP8 表當成 FP8、靜默算錯，b12233 起可以用 --ple 換成 Q6_K 表。官方 repo 11/10 加了 chat_template.jinja，llama.cpp 11/11 合併 #32072 支援它的語法，還沒人比對過 token，工具呼叫仍要靠支援 DSML 的 server',
-      bench: { deepswe: 77.0, nl2repo: 68.2, tb4: 42.3, hle: 42.6, ale: 35.4 },
+      mac: { omlx: 'yes', llamacpp: 'ggufbug', mlxlm: 'no', other: 'Ollama v0.40.22（12/05 起 Apple Silicon MLX 原生支援 deepseek-v4.1-flash 含 1M＋SSD conversation paging，建議 512GB Mac Studio，目前標籤仍為 1017-mxfp8）、DwarfStar ds4、mlx-vlm ≥ 0.8.4（12/07，全尺寸 DeepSeek DSML 仍未驗證）、mlx-serve、TensorFold 1.4.2 + Mac App 1.0.2（12/09–12/11，新增 opt-in Metal 4 NAX TF_METAL4=1，DeepSeek 仍屬實驗支援）、Strata 0.2.31（12/14，Mac 版 DeepSeek 仍限 ≤ 2-bit）、Splash 1.8.1（12/12，PR #619 仍未合併，尚無 M5 Ultra 512GB 數字）' },
+      macNote: '2026-12-14 釋出的 1214 版與 1017 的 config.json 完全一致（0-byte 差異、同樣 48 檔 510.3 GB），現有支援 1017 的引擎理論上直接相容，待 mlx-community／Jundot／Unsloth 轉出 1214 量化檔後即可無縫替換（chat_template.jinja 僅微調 3 處 tool_result／圖片佔位符防護）。oMLX 正式版維持 0.8.5（12/04，內建 MLX 0.32.5、residency refresh #5693、MTP 預設深度 5）；測試版已推進至 0.8.6rc2（12/13），新增 Apple GPU trellis 量化 oQh v2（#6211）與信心動態驗證 DFlash（#6317/#6329/#6394，涵蓋 DeepSeek V4.1、Qwen4、GLM 等五家族，greedy 輸出不變）。Ollama v0.40.22（12/05）首度在 Apple Silicon MLX 原生支援 deepseek-v4.1-flash 並加入自動 SSD conversation paging（目前標籤 1017-mxfp8），成為開箱即用備案。llama.cpp 最新 b13264（12/14），但 DeepSeek prompt cache 錯字 #30944 與 MXFP8 CPU #26157 仍開著、Metal 上無人驗證，故仍需 --cache-ram 0。',
+      bench: { deepswe: 83.2, nl2repo: null, tb4: null, hle: null, ale: null },
       summary:
-        '看過的模型裡 agentic coding 分數最高（DeepSWE 自報 77.0，第三方 Terminal-Bench 也在前段），1M context 的 KV 只要 3.1 GiB。oMLX 0.7.1／0.7.2 加了 fused decode kernel 之後，M3 Ultra 上 decode 快了約 1.8 倍、prefill 快 31%。代價是能跑的 runtime 少，而且多半是這兩個月才出來的專案。',
+        '12/14 釋出的 1214 同架構升級版（NVIDIA + Ascend 950DT 聯合訓練，MIT 授權）：在 Claude Code harness 下 Terminal-Bench 4.1 由 39.2 暴漲至 61.1（逼近 GPT 6.2 Sol 61.5）、DeepSWE v1.1 由 77.0 升至 High ~83.2（開 Low ~80.5 即打平 1017 的 Max 且耗時快 >3 倍）、TB Science 0.1 達 46.5（+35.2）、SWE-sweep 13.1（勝 GPT 6.2 Sol／Opus 5.5）、OSWorld V2.1 83.3、THU-ResearchMath 65.7，並以 parallel tool calling 大幅縮短端對端等待時間。硬體需求與 1017 完全相同（1M KV 僅 3.1 GiB），待社群量化檔上架與第三方（AA／tbench／Vals）補測。',
       ctxOptions: [
         { tokens: 1048576, label: '1M（原生）' },
         { tokens: 262144, label: '256K' },
@@ -71,7 +71,7 @@ window.PLAN = {
           decode: { lo: 60, hi: 90, conf: 'r', note: '開 DSpark（oMLX 叫 Lightning MTP）、temperature 1。M5 Ultra 512GB 社群上傳（11/13–11/14 的 6 個 session，未驗證）16K–195K 是 53.7–94.2，11/21–11/25 正式版 7 個 session 是 57–94，隨內容變動。對照：TensorFold 1.2.8 用官方權重開 draft（greedy、thinking 關），16 個 prompt 的中位數 72.0（11/15）；#1720 的 DSpark 單 stream 56.8–69.9。11/12 以前是推估 65–95（M3 Ultra 實測 64.1 × 1.5–1.6 再取保守值）' },
           decodePlain: { lo: 46, hi: 52, conf: 'r', note: 'M5 Ultra 512GB 社群上傳：oQ4e-mtp、Engram 放 RAM、CED 開、MTP 關（oMLX 0.8.0rc1，11/18）16K–195K 48.8–51.0；TensorFold 官方權重不開 draft：1.2.8 是 45.8、#1720 是 46.5–47.2，11/24 的 main（#3547）4K 50.4、32K 48.3。11/12 以前是推估 45–60' },
           verdict: 'rec',
-          verdictText: 'RAM 內的權重跟 oQ4e-mtp 完全一樣，只多佔 80 GB SSD',
+          verdictText: 'RAM 內的權重跟 oQ4e-mtp 完全一樣，只多佔 80 GB SSD；待 1214 同規格檔上架後直接替換（同架構沿用 1017 實測）',
         },
         {
           id: 'oq4e-ssd',
@@ -306,19 +306,20 @@ window.PLAN = {
   ],
 
   // 主力候選的門檻（2026-11-26 起）。三關都過才列入 models；每一格的 ok：true 過、false 不過、null 沒有數字
-  // 研究筆記：research_notes/2026-11-26 全面更新/inkling_and_benchmark_gate.md、research_notes/2026-12-02 Amazon Ergo 與全面更新/、research_notes/2026-12-04 Qwen4-35B-A3B 與 oMLX 0.8.5 更新/
+  // 研究筆記：research_notes/2026-11-26 全面更新/inkling_and_benchmark_gate.md、research_notes/2026-12-02 Amazon Ergo 與全面更新/、research_notes/2026-12-04 Qwen4-35B-A3B 與 oMLX 0.8.5 更新/、research_notes/2026-12-14 DeepSeek-V4.1-Flash-1214 與工具全面更新/
   gate: {
-    asOf: '2026-12-04',
+    asOf: '2026-12-14',
     rules: [
       { key: 'fit', label: '放得下', text: '480 GiB 內至少 4-bit（官方原精度優先），而且至少 256K context，還要留 prompt cache' },
-      { key: 'deepswe', label: 'DeepSWE v1.1 自報 ≥ 70', text: '領先的 DeepSeek 77.0 減 7。7 分大約是 Mercor 重跑時單一模型的 95% 信賴區間（±6–7），差距比這大，一次跑分就分得出來。注意：Epoch AI 評 DeepSWE v1.1 為 Flawed（113 題裡至少 23 題／20.3% 有瑕疵），且各家自報 harness 與重跑差異達 3–6 分，僅作粗篩' },
+      { key: 'deepswe', label: 'DeepSWE v1.1 自報 ≥ 70', text: '以 1017 領先基準 77.0 減 7 訂出（1214 同架構已推升至 ~83.2，暫維持 70 粗篩線以免誤殺二三候選）。7 分大約是 Mercor 重跑時單一模型的 95% 信賴區間（±6–7）。注意：Epoch AI 評 DeepSWE v1.1 為 Flawed（113 題裡至少 23 題／20.3% 有瑕疵），且各家自報 harness 與重跑差異達 3–6 分，僅作粗篩' },
       { key: 'third', label: '第三方 ≥ 領先者的一半', text: '綜合比對 Vals Terminal-Bench 4.0（統一用 mini-swe-agent，但注意 Epoch AI 評 TB4.0 為 Flawed，66 題中有 30 題／45.5% 有驗證器瑕疵）、tbench.ai Terminal-Bench 4.1 與 Artificial Analysis（FrontierCode-AA 2.0／AA TB4.1／Coding Agent Index v2.1）。放得下且過第 1 關的模型裡，Vals TB4.0 最高是 GLM-5.3-Flash 37.4（參考組 Hy4 為 39.4 但第 1 關未過），故設 ≥ 20；無 Vals 者看 TB4.1（tbench.ai 或 AA）≥ 19。完全無第三方數字者列「待定」' },
     ],
     rows: [
-      { name: 'DeepSeek V4.1 Flash 1017', fit: { ok: true, text: '原精度' }, deepswe: { ok: true, v: '77.0', note: 'Tencent 重跑 73.8、InternLM 73.9' }, mercor: '71.7 ±6.3（舊版，見註）', tb41: '38.5（Claude Code, max）', vals: { ok: true, v: '31.8' }, aa: 'FC2 28.2／TB4.1 32.3；CA v2.1 36.8 [DS]（Index 32.4）', valsIndex: '59.7', result: 'pass', why: '主力' },
+      { name: 'DeepSeek V4.1 Flash 1214', fit: { ok: true, text: '原精度（510.3 GB，同 1017）' }, deepswe: { ok: true, v: '~83.2', note: '官方 Pareto 圖 Claude Code harness：Low ~80.5、High ~83.2、Max ~82.9；1017 原為 77.0' }, mercor: '待補（12/14 剛釋出）', tb41: '自報 61.1（Claude Code, max；1017 第三方 38.5）', vals: { ok: true, v: '待補（1017 31.8）' }, aa: '12/14 剛釋出待測（1017：FC2 28.2／TB4.1 32.3／CA v2.1 36.8）', valsIndex: '待補（1017 59.7）', result: 'pass', why: '主力（12/14 同架構全面升級）：TB4.1 自報 39.2 → 61.1、DeepSWE High ~83.2、SWE-sweep 13.1、OSWorld V2.1 83.3，且支援 parallel tool calling 縮短耗時 >3 倍；待社群量化與第三方榜單補齊' },
       { name: 'MiniMax M3.1 Flash', fit: { ok: true, text: '原精度（官方 NVFP4）' }, deepswe: { ok: true, v: '73.7' }, mercor: '—', tb41: '—', vals: { ok: true, v: '25.3' }, aa: 'FC2 20.8／TB4.1 25.8（Index 29.1）', valsIndex: '51.8', result: 'pass', why: '第二候選（正式版已支援）。通過的三個裡第三方分數最弱且授權預設非商用，無 Claude Code harness 數字' },
       { name: 'ERNIE 5.5 Flash Preview（11/23）', fit: { ok: true, text: '原精度（FP4 165.9 GB／FP8 301.9 GB，oMLX 0.8.5 正式版）' }, deepswe: { ok: true, v: '71.2' }, mercor: '—', tb41: '—', vals: { ok: null, v: '—' }, aa: 'FC2 22.6／TB4.1 30.3（Index 31.3）', valsIndex: '—', result: 'pass', why: '第三候選（Preview）：12/04 已隨 oMLX 0.8.5 進正式版支援（M5 Ultra 32K prefill 2,312、decode 79.3）且 AA 獨立分數全面勝過 MiniMax；模型本身仍屬 Preview、缺 Vals／tbench.ai' },
       { name: 'Amazon Ergo（12/01）', fit: { ok: false, text: '官方 MXFP4 626 GB（583 GiB）放不下' }, deepswe: { ok: true, v: '74.2' }, mercor: '—', tb41: '—', vals: { ok: null, v: '—' }, aa: 'FC2 28.8／TB4.1 49.0（Index 38.0）', valsIndex: '—', result: 'out', why: '分數極強（AA Index 38.0、TB4.1 49.0 美國開源最高），但 1.1T／55B active 本機不可行：官方 MXFP4 超出 480 GiB 上限 103 GiB（兩台 256GB 也放不下），且非 expert 為 BF16 導致每 token 讀 59.8 GB、M5 Ultra 理論 decode 上限僅 16.9 tok/s（固定開推理更慢）；無 Mac runtime，建議直接用 Amazon Bedrock（$1／$3）' },
+      { name: 'Kimi K3.1 Pro（11/25）', fit: { ok: false, text: '2.78T 參數遠超 480 GiB' }, deepswe: { ok: null, v: '—' }, mercor: '—', tb41: '68.2（DS 表列對照）', vals: { ok: null, v: '—' }, aa: '—', valsIndex: '—', result: 'out', why: 'DeepSeek 1214 官方表對照組（TB4.1 68.2），雖獲 oMLX 0.8.6rc1 支援多機 TP/PP，但 2.78T 參數遠超單台 512GB 甚至雙台 256GB，不列入本機候選' },
       { name: 'GLM-5.3-Flash', fit: { ok: true, text: '原精度（FP8）' }, deepswe: { ok: false, v: '63.4', note: 'Datacurve 官方榜 63 ±4、Mercor 64.3，三個來源一致' }, mercor: '64.3 ±6.5', tb41: '37.0（Claude Code, max）', vals: { ok: true, v: '37.4' }, aa: 'FC2 17.2／TB4.1 32.8；CA v2.1 38.9 [Claude Code]（Index 27.7）', valsIndex: '49.5', result: 'out', why: '最接近的第一備援：Terminal-Bench 與 AA Coding Agent Index（Claude Code 38.9）皆與 DeepSeek 同級甚至小勝，僅 SWE 類（DeepSWE 63.4、FC2 17.2）與 Vals Vibe Code（19.4）較弱；主力出問題時優先頂替' },
       { name: 'Qwen4-35B-A3B（12/04）', fit: { ok: true, text: '原精度（BF16 113.7 GB／FP8 60.2 GB，oMLX 0.8.5 正式版）' }, deepswe: { ok: false, v: '61.8' }, mercor: '—', tb41: '—', vals: { ok: null, v: '—' }, aa: 'FC2 16.1／TB4.1 21.2（Index 24.7，xhigh；AutomationBench 57.9）', valsIndex: '—', result: 'out', why: '未達 512GB 主力門檻（DeepSWE 61.8 < 70），但以 35B-A3B（+20.5B PLE 查表，Apache-2.0，原生 1M＋視覺影片）在 DeepSWE、NL2Repo（51.7）與 AutomationBench（57.9）超越 180B 的 Qwen3.8-Flash-Next；M5 Ultra oMLX 0.8.5 實測 4K–64K prefill 10,640–11,071、decode 247–278 tok/s，取代 Flash-Next 成為 512GB 最強高速輔助／多模態模型，並在 M1 Pro 32GB 升為新日常主力' },
       { name: 'Qwen3.8-Flash-Next', fit: { ok: true, text: '8-bit' }, deepswe: { ok: false, v: '58.7', note: 'Tencent 重跑 65.1，也不到 70' }, mercor: '—', tb41: '—', vals: { ok: null, v: '—' }, aa: 'FC2 27.1／TB4.1 24.2（Index 28.5）', valsIndex: '—', result: 'out', why: '11/29 補回 AA 獨立分數：FrontierCode 2.0 達 27.1（放得下的模型裡僅次於 DeepSeek）、AA TB4.1 24.2，但 DeepSWE 未達 70；原本定位「最快讀檔」（8-bit 195 GB，prefill 4,500–4,900）12/04 起大致由更小且快兩倍的 Qwen4-35B-A3B 取代，僅在特別需要 FC2／知識密度（GPQA 91.7）時保留' },
@@ -363,7 +364,9 @@ window.PLAN = {
       ['Apple：macOS 27.3 release notes（beta 2，11/16）', 'https://developer.apple.com/documentation/macos-release-notes/macos-27_3-release-notes'],
     ]},
     { group: '模型', items: [
+      ['deepseek-ai/DeepSeek-V4.1-Flash-1214（12/14 新版，510.3 GB）', 'https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214'],
       ['deepseek-ai/DeepSeek-V4.1-Flash-1017', 'https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017'],
+      ['moonshotai/Kimi-K3.1-Pro（11/25，2.78T）', 'https://huggingface.co/moonshotai/Kimi-K3.1-Pro'],
       ['zai-org/GLM-5.3-Flash', 'https://huggingface.co/zai-org/GLM-5.3-Flash'],
       ['Qwen/Qwen3.8-Flash-Next', 'https://huggingface.co/Qwen/Qwen3.8-Flash-Next'],
       ['MiniMaxAI/MiniMax-M3.1-Flash', 'https://huggingface.co/MiniMaxAI/MiniMax-M3.1-Flash'],
@@ -524,8 +527,19 @@ window.PLAN = {
       ['llama.cpp #32825：Metal 的 NVFP4（11/23 合併）', 'https://github.com/ggml-org/llama.cpp/pull/32825'],
       ['TensorFold 1.3.7 release notes（11/27，修 macOS 27.0 Metal 函式庫載入）', 'https://github.com/ashhart/TensorFold/releases/tag/v1.3.7'],
       ['Splash 1.7.5 release notes（12/02，1.7.4/1.7.5 降 SSD 寫入、工具呼叫與 Bonsai 2.5 支援）', 'https://github.com/incoai/splash/releases/tag/1.7.5'],
-      ['LM Studio changelog（0.4.29）', 'https://lmstudio.ai/changelog/lmstudio'],
-      ['Claude Code 2.1.334（12/01，/config Auto-compact window、1M 模型預設近 400K）', 'https://github.com/anthropics/claude-code/releases/tag/v2.1.334'],
+      ['oMLX 0.8.6rc2 release notes（12/13，oQh trellis v2 量化 #6211、動態驗證 DFlash 五家族加速）', 'https://github.com/jundot/omlx/releases/tag/v0.8.6rc2'],
+      ['oMLX 0.8.6rc1 release notes（12/07，Qwen4 DFlash +44%、Kimi K3.1 Pro、HTTPS）', 'https://github.com/jundot/omlx/releases/tag/v0.8.6rc1'],
+      ['Jundot：oMLX oQh trellis 高品質量化合集（含 Qwen4 oQ3h、DeepSeek 等）', 'https://huggingface.co/collections/Jundot/omlx-oqh-high-quality-trellis-quants'],
+      ['RadixArk/Qwen4-35B-A3B-Dflash2（oMLX 0.8.6 DFlash drafter）', 'https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2'],
+      ['Ollama v0.40.22 release notes（12/05，Apple Silicon MLX 原生 deepseek-v4.1-flash 與 SSD conversation paging）', 'https://github.com/ollama/ollama/releases/tag/v0.40.22'],
+      ['Ollama Library：deepseek-v4.1-flash（1017-mxfp8，建議 512GB Mac Studio）', 'https://ollama.com/library/deepseek-v4.1-flash'],
+      ['Splash 1.8.1 release notes（12/12，Qwen4 decode 256 tok/s、NVFP4 4-bit KV、Runtime LoRA、Energy Mode）', 'https://github.com/incoai/splash/releases/tag/1.8.1'],
+      ['TensorFold 1.4.2 release notes（12/09，opt-in Metal 4 NAX TF_METAL4=1、EXL3 Metal v2）', 'https://github.com/ashhart/TensorFold/releases/tag/v1.4.2'],
+      ['TensorFold for Mac 1.0.2（12/11，桌面 App，Streamable HTTP MCP 與 Control Vectors）', 'https://github.com/ashhart/TensorFold/releases/tag/app-v1.0.2'],
+      ['mlx-vlm 0.8.4（12/07，0.8.3 加 Qwen4／Ergo，0.8.4 修分散式 wire memory）', 'https://github.com/Neywa-Labs/mlx-vlm/releases/tag/v0.8.4'],
+      ['Strata 0.2.31（12/14，Mac 補齊 Qwen4 0.1.79 與 12/07 新版 MTP）', 'https://github.com/Niko1221/Strata/releases/tag/v0.2.31'],
+      ['LM Studio changelog（0.4.31，12/09，Qwen4 GGUF lazy-read 估算與 Mac MLX tool-use 修正）', 'https://lmstudio.ai/changelog/lmstudio'],
+      ['Claude Code 2.1.346（12/11）', 'https://github.com/anthropics/claude-code/releases/tag/v2.1.346'],
     ]},
     { group: 'Speculative decoding', items: [
       ['TensorFold', 'https://github.com/ashhart/TensorFold'],
