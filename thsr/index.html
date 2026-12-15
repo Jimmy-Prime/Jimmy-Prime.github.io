@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-Hant-TW" data-archetype="instrument">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>台灣高鐵全天列車行進 · Jimmy-Prime</title>
+<meta name="description" content="依 2026/02/02 時刻表，在南港到左營 12 站的地理軌跡上播放週一至週日班次。可切換方向與車種，點列車看停靠。班表模擬，不是即時車位。">
+<link rel="preload" href="../assets/prime/fonts/ibm-plex-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/prime/fonts/ibm-plex-mono-500-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+(function(){var r=document.documentElement,c;try{c=localStorage.getItem('prime-color-scheme');if(!c){var o=localStorage.getItem('theme');if(o==='light'||o==='dark'){c=o;localStorage.setItem('prime-color-scheme',c);localStorage.removeItem('theme');}}}catch(e){}if(c!=='light'&&c!=='dark')c='auto';r.dataset.colorSchemeChoice=c;r.dataset.colorScheme=c!=='auto'?c:matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';})();
+</script>
+<link rel="stylesheet" href="../assets/prime/prime.css?v=20261214">
+<link rel="stylesheet" href="style.css?v=20261215">
+<link rel="icon" href="../assets/prime/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/prime/apple-touch-icon.png" sizes="180x180">
+</head>
+<body>
+<a class="skip-link" href="#mainContent">跳至主要內容</a>
+
+<header class="swiss-bar has-chapters">
+  <div class="swiss-bar-inner">
+    <a class="swiss-brand" href="../" aria-label="Jimmy-Prime 首頁">
+      <span class="swiss-square" aria-hidden="true"></span>
+      <span>Jimmy-Prime<span class="swiss-path"> / THSR</span></span>
+    </a>
+    <div class="swiss-bar-right">
+      <nav class="swiss-nav" aria-label="頁內導覽">
+        <a href="#mapStage">地圖</a>
+        <a href="#timeline">時間軸</a>
+        <a href="#activeRail">行駛班次</a>
+        <a href="../">全部作品</a>
+      </nav>
+      <button type="button" class="swiss-bar-btn swiss-chapter-btn" popovertarget="chapterMenu" aria-label="章節目錄">章節</button>
+      <button class="swiss-bar-btn" type="button" popovertarget="schemeMenu" aria-label="外觀" title="外觀">
+        <svg class="prime-icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm8,16.37a86.4,86.4,0,0,1,16,3V212.67a86.4,86.4,0,0,1-16,3Zm32,9.26a87.81,87.81,0,0,1,16,10.54V195.83a87.81,87.81,0,0,1-16,10.54ZM40,128a88.11,88.11,0,0,1,80-87.63V215.63A88.11,88.11,0,0,1,40,128Zm160,50.54V77.46a87.82,87.82,0,0,1,0,101.08Z"/></svg>
+        <span class="btn-lbl">外觀</span>
+      </button>
+    </div>
+  </div>
+</header>
+<div id="schemeMenu" class="prime-popover" role="group" aria-label="外觀" popover="manual" data-prime-popover>
+  <button type="button" data-scheme-choice="light" aria-pressed="false">淺色</button>
+  <button type="button" data-scheme-choice="dark" aria-pressed="false">深色</button>
+  <button type="button" data-scheme-choice="auto" aria-pressed="false">自動</button>
+</div>
+<div id="chapterMenu" class="prime-popover" role="navigation" aria-label="章節目錄" popover="manual" data-prime-popover data-popover-layout="list">
+  <a href="#mapStage">地圖</a>
+  <a href="#timeline">時間軸</a>
+  <a href="#activeRail">行駛班次</a>
+  <a href="../">← 回到全部作品</a>
+</div>
+
+<main id="mainContent" class="swiss-shell thsr">
+  <header class="mast">
+    <div>
+      <h1>台灣高鐵全天列車行進</h1>
+      <p class="lead">沿南港到左營 12 站的地理軌跡，播放 2026/02/02 時刻表。這是班表模擬，不是即時車位。</p>
+    </div>
+    <div class="ledger" aria-label="目前模擬狀態">
+    <div><span class="k">模擬時刻</span><b id="clockDisplay">05:50</b><span>由首班起算</span></div>
+    <div><span class="k">在線</span><b id="statActiveTotal">0</b><span>目前行駛</span></div>
+    <div><span class="k">南下</span><b id="statActiveS" class="is-signal">0</b><span>往左營</span></div>
+    <div><span class="k">北上</span><b id="statActiveN" class="is-north">0</b><span>往南港</span></div>
+    <div><span class="k">本日</span><b id="dayCount">—</b><span id="daySummaryText">尖峰 —</span></div>
+    </div>
+  </header>
+
+  <div class="days" role="group" aria-label="星期班表">
+    <button type="button" class="seg-btn" data-day="1" aria-pressed="false">週一</button>
+    <button type="button" class="seg-btn" data-day="2" aria-pressed="false">週二</button>
+    <button type="button" class="seg-btn" data-day="3" aria-pressed="false">週三</button>
+    <button type="button" class="seg-btn" data-day="4" aria-pressed="false">週四</button>
+    <button type="button" class="seg-btn" data-day="5" aria-pressed="false">週五</button>
+    <button type="button" class="seg-btn" data-day="6" aria-pressed="false">週六</button>
+    <button type="button" class="seg-btn" data-day="7" aria-pressed="false">週日</button>
+  </div>
+
+  <div class="bench">
+    <section class="stage" id="mapStage">
+      <div class="map-tools">
+        <div class="seg" role="group" aria-label="方向篩選">
+          <button type="button" class="seg-btn" data-dir="ALL" aria-pressed="true">全部</button>
+          <button type="button" class="seg-btn" data-dir="S" aria-pressed="false"><span class="swatch-label"><i class="swatch s" aria-hidden="true"></i>南下</span></button>
+          <button type="button" class="seg-btn" data-dir="N" aria-pressed="false"><span class="swatch-label"><i class="swatch n" aria-hidden="true"></i>北上</span></button>
+        </div>
+        <button type="button" class="seg-btn" id="toggleLabelsBtn" aria-pressed="true">車次編號</button>
+      </div>
+      <svg id="mapSvg" role="img" aria-label="台灣高鐵西部走廊列車動態地圖"></svg>
+      <ul class="map-legend">
+        <li><i class="swatch s" aria-hidden="true"></i>南下往左營</li>
+        <li><i class="swatch n" aria-hidden="true"></i>北上往南港</li>
+        <li><span class="num">1–2</span> 直達</li>
+        <li><span class="num">3·6</span> 跳停</li>
+        <li><span class="num">8</span> 站站停</li>
+        <li><span class="num">5</span> 區間</li>
+      </ul>
+    </section>
+
+    <section class="timeline" id="timeline" aria-label="播放">
+      <div class="spark">
+        <svg id="densitySparkline" aria-hidden="true"></svg>
+        <div id="sparkCursor" class="spark-cursor"></div>
+      </div>
+      <input id="timeSlider" class="timeline-slider" type="range" min="350" max="1439" step="0.5" value="350" aria-label="模擬時刻">
+      <div id="timeTicks" class="ticks" aria-hidden="true"></div>
+      <div class="transport">
+        <div class="transport-group">
+          <button type="button" class="swiss-btn swiss-btn-solid" id="playPauseBtn" aria-pressed="true">
+            <span id="playPauseText">暫停</span>
+          </button>
+          <button type="button" class="swiss-btn" id="restartBtn">從頭播放</button>
+          <button type="button" class="swiss-btn" id="loopToggleBtn" aria-pressed="true">循環：開</button>
+        </div>
+        <div class="transport-group">
+          <div class="seg" role="group" aria-label="播放倍速">
+            <button type="button" class="seg-btn" data-speed="0.5" aria-pressed="false">0.5×</button>
+            <button type="button" class="seg-btn" data-speed="1" aria-pressed="true">1×</button>
+            <button type="button" class="seg-btn" data-speed="2" aria-pressed="false">2×</button>
+            <button type="button" class="seg-btn" data-speed="4" aria-pressed="false">4×</button>
+          </div>
+          <span class="key-hint">空白鍵 暫停／播放</span>
+        </div>
+      </div>
+    </section>
+
+    <aside class="rail" id="activeRail">
+      <div class="rail-card">
+        <div class="rail-label">
+          <h2>車種</h2>
+        </div>
+        <div class="cats" role="group" aria-label="車種篩選">
+          <button type="button" class="seg-btn" data-cat="ALL" aria-pressed="true">全部</button>
+          <button type="button" class="seg-btn" data-cat="express" aria-pressed="false">直達</button>
+          <button type="button" class="seg-btn" data-cat="semi" aria-pressed="false">跳停</button>
+          <button type="button" class="seg-btn" data-cat="local" aria-pressed="false">站站停</button>
+          <button type="button" class="seg-btn" data-cat="regional" aria-pressed="false">區間</button>
+        </div>
+      </div>
+
+      <div class="rail-card inspector" id="inspectorCard" hidden>
+        <div class="inspector-head">
+          <div id="inspectorHeader"></div>
+          <button type="button" class="swiss-btn" id="closeInspectorBtn">取消追蹤</button>
+        </div>
+        <div id="inspectorBody"></div>
+      </div>
+
+      <div class="list-panel">
+        <div class="list-head">
+          <h2>正在行駛</h2>
+          <span id="listCountBadge" class="list-count">0 班</span>
+        </div>
+        <div id="activeTrainList" class="list-scroll"></div>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<div id="trainTooltip" class="tip" hidden></div>
+
+<footer class="swiss-footer">
+  <div class="swiss-footer-inner">
+    <span>2026-02-02 時刻表 · 班表模擬，非即時車位</span>
+    <a href="../">全部作品</a>
+    <a href="https://github.com/Jimmy-Prime/Jimmy-Prime.github.io" rel="noopener">Jimmy-Prime.github.io</a>
+  </div>
+</footer>
+<script src="../assets/prime/prime.js?v=20261214" defer></script>
+<script src="d3.min.js?v=7.9.0" defer></script>
+<script src="data.js?v=20260202" defer></script>
+<script src="app.js?v=20261215" defer></script>
+</body>
+</html>

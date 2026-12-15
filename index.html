@@ -72,7 +72,8 @@
     main:has(li:nth-child(3) .idx-row:is(:hover, :focus-visible)) .idx-leaf:nth-last-child(3),
     main:has(li:nth-child(4) .idx-row:is(:hover, :focus-visible)) .idx-leaf:nth-last-child(4),
     main:has(li:nth-child(5) .idx-row:is(:hover, :focus-visible)) .idx-leaf:nth-last-child(5),
-    main:has(li:nth-child(6) .idx-row:is(:hover, :focus-visible)) .idx-leaf:nth-last-child(6) {
+    main:has(li:nth-child(6) .idx-row:is(:hover, :focus-visible)) .idx-leaf:nth-last-child(6),
+    main:has(li:nth-child(7) .idx-row:is(:hover, :focus-visible)) .idx-leaf:nth-last-child(7) {
       transform: translateY(-18px);
       stroke: var(--signal);
     }
@@ -240,9 +241,9 @@
       <span>每一份條目皆以長期可讀、<span class="swiss-phrase">可查證</span>與瀏覽器本機運作為前提。</span>
     </p>
     <div class="idx-info">
-      <strong>06 Entries</strong>
+      <strong>07 Entries</strong>
       <span>Essay · Dossier · Tool</span>
-      <span>Updated <time datetime="2026-12-13">2026-12-13</time></span>
+      <span>Updated <time datetime="2026-12-15">2026-12-15</time></span>
     </div>
     <svg class="idx-art" viewBox="0 0 400 250" aria-hidden="true" focusable="false">
       <defs>
@@ -260,14 +261,15 @@
       </g>
       <g transform="translate(26 50)">
         <g class="idx-leaf"><use href="#folio" fill="url(#hatch)"/></g>
-        <g class="idx-leaf"><use href="#folio" x="39" y="12.5"/></g>
-        <g class="idx-leaf"><use href="#folio" x="78" y="25"/></g>
-        <g class="idx-leaf"><use href="#folio" x="117" y="37.5"/></g>
-        <g class="idx-leaf"><use href="#folio" x="156" y="50"/></g>
+        <g class="idx-leaf"><use href="#folio" x="36" y="11.5"/></g>
+        <g class="idx-leaf"><use href="#folio" x="72" y="23"/></g>
+        <g class="idx-leaf"><use href="#folio" x="108" y="34.5"/></g>
+        <g class="idx-leaf"><use href="#folio" x="144" y="46"/></g>
+        <g class="idx-leaf"><use href="#folio" x="180" y="57.5"/></g>
         <g class="idx-leaf idx-face">
-          <use href="#folio" x="195" y="62.5"/>
+          <use href="#folio" x="216" y="69"/>
           <!-- JP monogram on the front folder. -->
-          <g transform="matrix(1 -.32 0 1 195 62.5)" fill="var(--ground)" stroke="none">
+          <g transform="matrix(1 -.32 0 1 216 69)" fill="var(--ground)" stroke="none">
             <path d="M10 9H36V11H10Z"/>
             <g transform="translate(25.5 21) scale(3)">
               <path fill="var(--ink)" d="M8 6H13V11H8Z"/>
@@ -286,6 +288,22 @@
   </div>
 
   <ul class="idx-list">
+    <li>
+      <a class="idx-row" href="thsr/">
+        <span class="idx-meta">
+          <time class="idx-date" datetime="2026-12-15">2026-12-15</time>
+          <span class="idx-kind">互動工具</span>
+        </span>
+        <span class="idx-main">
+          <span class="idx-title">台灣高鐵全天列車行進</span>
+          <span class="idx-desc">依 2026/02/02 時刻表，在南港到左營 12 站的地理軌跡上播放週一至週日班次。可篩選<span class="swiss-phrase">方向與車種</span>，點列車看停靠。</span>
+        </span>
+        <span class="idx-spec">
+          <span class="idx-tag">TOOL · 12 STATIONS</span>
+          <span class="idx-arrow" aria-hidden="true">OPEN</span>
+        </span>
+      </a>
+    </li>
     <li>
       <a class="idx-row" href="montage-pipeline/">
         <span class="idx-meta">

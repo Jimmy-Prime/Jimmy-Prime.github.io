@@ -1,0 +1,729 @@
+(function () {
+  "use strict";
+
+  var STATIONS = THSR_DATA.stations;
+  var ALL_TRAINS = THSR_DATA.trains;
+  var START_MIN = 350;
+  var END_MIN = 1439;
+  var BASE_MIN_PER_SEC = 18;
+  var CAT_LABEL = { express: "直達", semi: "跳停", local: "站站停", regional: "區間" };
+  var CORRIDOR_COUNTIES = {
+    "台北市": 1, "新北市": 1, "桃園市": 1, "新竹縣": 1, "新竹市": 1,
+    "苗栗縣": 1, "台中市": 1, "彰化縣": 1, "雲林縣": 1, "嘉義縣": 1,
+    "嘉義市": 1, "台南市": 1, "高雄市": 1
+  };
+  var EXCLUDED_OFFSHORE = { "金門縣": 1, "連江縣": 1 };
+  var STATION_LABEL_LAYOUT = [
+    { dx: 16, dy: -18, anchor: "start", leader: true },
+    { dx: -4, dy: -22, anchor: "end", leader: true },
+    { dx: 16, dy: 18, anchor: "start", leader: true },
+    { dx: -14, dy: 16, anchor: "end", leader: true },
+    { dx: 14, dy: 4, anchor: "start", leader: false },
+    { dx: 14, dy: 4, anchor: "start", leader: false },
+    { dx: 14, dy: 4, anchor: "start", leader: false },
+    { dx: 14, dy: 4, anchor: "start", leader: false },
+    { dx: 14, dy: 4, anchor: "start", leader: false },
+    { dx: 14, dy: 4, anchor: "start", leader: false },
+    { dx: 14, dy: 4, anchor: "start", leader: false },
+    { dx: 14, dy: 5, anchor: "start", leader: false }
+  ];
+
+  var state = {
+    dayKey: todayKey(),
+    currentMin: START_MIN,
+    playing: true,
+    loop: true,
+    speed: 1,
+    dirFilter: "ALL",
+    catFilter: "ALL",
+    showLabels: true,
+    selectedTrainNo: null,
+    selectedStationIdx: null,
+    loopPauseTimer: 0
+  };
+
+  var dayTrains = [];
+  var trackPathEl = null;
+  var stationLengths = [];
+  var stationPoints = [];
+  var svgWidth = 760;
+  var svgHeight = 640;
+  var rafId = null;
+  var lastFrameTs = null;
+  var lastListRenderMin = -1;
+  var lastListRenderTs = 0;
+
+  function todayKey() {
+    var js = new Date().getDay();
+    return js === 0 ? "7" : String(js);
+  }
+
+  function esc(value) {
+    return String(value).replace(/[&<>"']/g, function (ch) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
+    });
+  }
+
+  function formatMin(m) {
+    var total = Math.floor(m + 0.0001);
+    var h = Math.floor(total / 60) % 24;
+    var mm = total % 60;
+    return String(h).padStart(2, "0") + ":" + String(mm).padStart(2, "0");
+  }
+
+  function pressOnly(selector, attr, value) {
+    document.querySelectorAll(selector).forEach(function (node) {
+      node.setAttribute("aria-pressed", node.getAttribute(attr) === value ? "true" : "false");
+    });
+  }
+
+  function getDayTrains(dayKey) {
+    return ALL_TRAINS.filter(function (train) { return train.days.indexOf(dayKey) !== -1; });
+  }
+
+  function syncDayBounds() {
+    START_MIN = dayTrains.reduce(function (min, train) { return Math.min(min, train.stops[0][1]); }, Infinity);
+    END_MIN = dayTrains.reduce(function (max, train) {
+      return Math.max(max, train.stops[train.stops.length - 1][1]);
+    }, -Infinity);
+    var slider = document.getElementById("timeSlider");
+    slider.min = START_MIN;
+    slider.max = END_MIN;
+    if (state.currentMin < START_MIN) state.currentMin = START_MIN;
+    if (state.currentMin > END_MIN) state.currentMin = END_MIN;
+    renderTicks();
+  }
+
+  function renderTicks() {
+    var slots = 8;
+    var html = "";
+    for (var i = 0; i < slots; i++) {
+      var minute = START_MIN + (END_MIN - START_MIN) * (i / (slots - 1));
+      html += "<span>" + formatMin(minute) + "</span>";
+    }
+    document.getElementById("timeTicks").innerHTML = html;
+  }
+
+  function computeDensitySeries(trains) {
+    var bins = [];
+    var peak = 0;
+    for (var m = START_MIN; m <= END_MIN; m += 5) {
+      var count = 0;
+      for (var i = 0; i < trains.length; i++) {
+        var stops = trains[i].stops;
+        if (stops[0][1] <= m && m <= stops[stops.length - 1][1]) count++;
+      }
+      bins.push({ m: m, c: count });
+      if (count > peak) peak = count;
+    }
+    return { bins: bins, peak: peak };
+  }
+
+  function evaluateTrain(train, t) {
+    var stops = train.stops;
+    var firstT = stops[0][1];
+    var lastT = stops[stops.length - 1][1];
+    if (t < firstT || t > lastT) return null;
+    var segIdx = 0;
+    for (var i = 0; i < stops.length - 1; i++) {
+      if (t >= stops[i][1] && t <= stops[i + 1][1]) {
+        segIdx = i;
+        break;
+      }
+    }
+    var sA = stops[segIdx][0];
+    var tA = stops[segIdx][1];
+    var sB = stops[segIdx + 1][0];
+    var tB = stops[segIdx + 1][1];
+    var segDur = Math.max(0.01, tB - tA);
+    var rawU = Math.max(0, Math.min(1, (t - tA) / segDur));
+    var easeU = 0.5 - 0.5 * Math.cos(Math.PI * rawU);
+    var smoothU = 0.72 * rawU + 0.28 * easeU;
+    var currentLen = stationLengths[sA] + (stationLengths[sB] - stationLengths[sA]) * smoothU;
+    return {
+      train: train,
+      currentLen: currentLen,
+      fromIdx: sA,
+      toIdx: sB,
+      nextArrMin: tB,
+      overallProgress: (t - firstT) / Math.max(1, lastT - firstT)
+    };
+  }
+
+  function getFilteredActiveTrains(t) {
+    var active = [];
+    var countS = 0;
+    var countN = 0;
+    for (var i = 0; i < dayTrains.length; i++) {
+      var train = dayTrains[i];
+      var ev = evaluateTrain(train, t);
+      if (!ev) continue;
+      if (train.dir === "S") countS++;
+      else countN++;
+      if (state.dirFilter !== "ALL" && train.dir !== state.dirFilter) continue;
+      if (state.catFilter !== "ALL" && train.cat !== state.catFilter) continue;
+      active.push(ev);
+    }
+    return { active: active, countS: countS, countN: countN, totalAll: countS + countN };
+  }
+
+  function buildMap() {
+    var container = document.getElementById("mapStage");
+    var rect = container.getBoundingClientRect();
+    svgWidth = Math.max(320, rect.width || 760);
+    svgHeight = Math.max(420, rect.height || 640);
+    var svg = d3.select("#mapSvg").attr("viewBox", "0 0 " + svgWidth + " " + svgHeight);
+    svg.selectAll("*").remove();
+
+    var bounds = {
+      type: "Feature",
+      geometry: {
+        type: "MultiPoint",
+        coordinates: [[119.72, 25.38], [122.15, 25.38], [119.72, 21.85], [122.15, 21.85]]
+      }
+    };
+    var padX = Math.max(28, svgWidth * 0.06);
+    var projection = d3.geoMercator().fitExtent([[padX, 64], [svgWidth - padX, svgHeight - 52]], bounds);
+    var pathGen = d3.geoPath().projection(projection);
+
+    var features = (TAIWAN_TOPO.features || []).filter(function (feature) {
+      return !EXCLUDED_OFFSHORE[feature.properties.n];
+    });
+    svg.append("g").attr("id", "layerMap").selectAll("path")
+      .data(features)
+      .join("path")
+      .attr("class", function (feature) {
+        return CORRIDOR_COUNTIES[feature.properties.n] ? "county-path corridor" : "county-path";
+      })
+      .attr("d", pathGen);
+
+    stationPoints = STATIONS.map(function (station) {
+      var xy = projection([station.lng, station.lat]);
+      return { id: station.id, name: station.name, x: xy[0], y: xy[1] };
+    });
+
+    var lineGen = d3.line().x(function (d) { return d.x; }).y(function (d) { return d.y; }).curve(d3.curveCatmullRom.alpha(0.5));
+    var trackD = lineGen(stationPoints);
+    var trackLayer = svg.append("g").attr("id", "layerTrack");
+    trackLayer.append("path").attr("class", "track-casing").attr("d", trackD);
+    trackPathEl = trackLayer.append("path").attr("id", "thsrTrackPath").attr("class", "track-core").attr("d", trackD).node();
+    computeStationArcLengths();
+
+    var stationLayer = svg.append("g").attr("id", "layerStations");
+    stationLayer.selectAll("g")
+      .data(stationPoints)
+      .join("g")
+      .attr("class", "station-group")
+      .on("click", function (event, d) {
+        event.stopPropagation();
+        var idx = STATIONS.findIndex(function (station) { return station.id === d.id; });
+        state.selectedTrainNo = null;
+        state.selectedStationIdx = state.selectedStationIdx === idx ? null : idx;
+        lastListRenderMin = -1;
+        renderInspector();
+        renderFrame();
+      })
+      .each(function (d, i) {
+        var g = d3.select(this);
+        var lay = STATION_LABEL_LAYOUT[i];
+        var terminal = i === 0 || i === 1 || i === 6 || i === 11;
+        if (lay.leader) {
+          g.append("line").attr("class", "station-leader")
+            .attr("x1", d.x).attr("y1", d.y)
+            .attr("x2", d.x + lay.dx - 3).attr("y2", d.y + lay.dy - 3);
+        }
+        g.append("circle").attr("class", "station-dot")
+          .attr("cx", d.x).attr("cy", d.y).attr("r", terminal ? 4.5 : 3.6);
+        g.append("text")
+          .attr("class", terminal ? "station-label is-terminal" : "station-label")
+          .attr("x", d.x + lay.dx).attr("y", d.y + lay.dy)
+          .attr("text-anchor", lay.anchor)
+          .text(d.name);
+      });
+
+    svg.append("g").attr("id", "layerTrains");
+    svg.append("g").attr("id", "layerTrainLabels");
+    svg.on("click", function () {
+      if (state.selectedTrainNo || state.selectedStationIdx !== null) {
+        state.selectedTrainNo = null;
+        state.selectedStationIdx = null;
+        lastListRenderMin = -1;
+        renderInspector();
+        renderFrame();
+      }
+    });
+  }
+
+  function computeStationArcLengths() {
+    if (!trackPathEl) return;
+    var totalLen = trackPathEl.getTotalLength();
+    var samples = 1200;
+    var pts = [];
+    for (var k = 0; k <= samples; k++) {
+      var len = (k / samples) * totalLen;
+      var p = trackPathEl.getPointAtLength(len);
+      pts.push({ l: len, x: p.x, y: p.y });
+    }
+    stationLengths = stationPoints.map(function (sp, idx) {
+      if (idx === 0) return 0;
+      if (idx === stationPoints.length - 1) return totalLen;
+      var bestL = 0;
+      var bestD = Infinity;
+      for (var n = 0; n < pts.length; n++) {
+        var dx = pts[n].x - sp.x;
+        var dy = pts[n].y - sp.y;
+        var d2 = dx * dx + dy * dy;
+        if (d2 < bestD) { bestD = d2; bestL = pts[n].l; }
+      }
+      return bestL;
+    });
+  }
+
+  function getPointAndNormal(len) {
+    var total = trackPathEl.getTotalLength();
+    var clamped = Math.max(0, Math.min(total, len));
+    var p = trackPathEl.getPointAtLength(clamped);
+    var p1 = trackPathEl.getPointAtLength(Math.max(0, clamped - 1.5));
+    var p2 = trackPathEl.getPointAtLength(Math.min(total, clamped + 1.5));
+    var tx = p2.x - p1.x;
+    var ty = p2.y - p1.y;
+    var mag = Math.hypot(tx, ty) || 1;
+    var wx = -ty / mag;
+    var wy = tx / mag;
+    if (wx > 0) { wx = -wx; wy = -wy; }
+    return { x: p.x, y: p.y, wx: wx, wy: wy };
+  }
+
+  function resolveLabelCollisions(items, minGap) {
+    if (items.length <= 1) return;
+    items.sort(function (a, b) { return a.ly - b.ly; });
+    for (var pass = 0; pass < 4; pass++) {
+      for (var i = 1; i < items.length; i++) {
+        var overlap = (items[i - 1].ly + minGap) - items[i].ly;
+        if (overlap > 0) {
+          items[i - 1].ly -= overlap * 0.45;
+          items[i].ly += overlap * 0.55;
+        }
+      }
+    }
+    for (var j = 0; j < items.length; j++) {
+      items[j].ly = Math.max(16, Math.min(svgHeight - 16, items[j].ly));
+    }
+  }
+
+  function renderFrame() {
+    if (!trackPathEl) return;
+    var t = state.currentMin;
+    var pack = getFilteredActiveTrains(t);
+    document.getElementById("clockDisplay").textContent = formatMin(t);
+    document.getElementById("statActiveTotal").textContent = pack.totalAll;
+    document.getElementById("statActiveS").textContent = pack.countS;
+    document.getElementById("statActiveN").textContent = pack.countN;
+    document.getElementById("timeSlider").value = t;
+    var span = Math.max(1, END_MIN - START_MIN);
+    document.getElementById("sparkCursor").style.left = (((t - START_MIN) / span) * 100).toFixed(2) + "%";
+
+    var selected = state.selectedTrainNo
+      ? dayTrains.find(function (train) { return train.no === state.selectedTrainNo; })
+      : null;
+    var stopSet = selected ? new Set(selected.stops.map(function (stop) { return stop[0]; })) : null;
+    d3.selectAll("#layerStations .station-dot").attr("class", function (_d, i) {
+      var cls = "station-dot";
+      if (state.selectedStationIdx === i) cls += " is-selected";
+      else if (stopSet && stopSet.has(i)) cls += selected.dir === "S" ? " is-stop-s" : " is-stop-n";
+      return cls;
+    });
+
+    var plotted = pack.active.map(function (ev) {
+      var pn = getPointAndNormal(ev.currentLen);
+      var side = ev.train.dir === "S" ? 1 : -1;
+      return {
+        train: ev.train,
+        fromIdx: ev.fromIdx,
+        toIdx: ev.toIdx,
+        nextArrMin: ev.nextArrMin,
+        overallProgress: ev.overallProgress,
+        x: pn.x + pn.wx * 6.5 * side,
+        y: pn.y + pn.wy * 6.5 * side,
+        ly: pn.y + pn.wy * 6.5 * side,
+        isSelected: ev.train.no === state.selectedTrainNo
+      };
+    });
+
+    var groups = d3.select("#layerTrains").selectAll("g.train-marker")
+      .data(plotted, function (d) { return d.train.no; })
+      .join(function (enter) {
+        var g = enter.append("g");
+        g.append("circle").attr("class", "train-pulse");
+        g.append("circle").attr("class", "train-dot");
+        return g;
+      })
+      .attr("class", function (d) {
+        return "train-marker " + (d.train.dir === "S" ? "dir-s" : "dir-n") + (d.isSelected ? " is-selected" : "");
+      })
+      .attr("transform", function (d) { return "translate(" + d.x.toFixed(1) + "," + d.y.toFixed(1) + ")"; })
+      .on("click", function (event, d) { event.stopPropagation(); selectTrain(d.train.no); })
+      .on("mouseenter", function (event, d) { showTooltip(event, d); })
+      .on("mousemove", moveTooltip)
+      .on("mouseleave", hideTooltip);
+
+    groups.select(".train-pulse").attr("r", function (d) { return d.isSelected ? 8 : 0; });
+    groups.select(".train-dot").attr("r", function (d) {
+      if (d.isSelected) return 6.2;
+      return d.train.cat === "express" ? 5 : 4.2;
+    });
+
+    var labelsLayer = d3.select("#layerTrainLabels");
+    if (state.showLabels) {
+      var south = plotted.filter(function (d) { return d.train.dir === "S"; });
+      var north = plotted.filter(function (d) { return d.train.dir === "N"; });
+      resolveLabelCollisions(south, 18);
+      resolveLabelCollisions(north, 18);
+      var pillW = 46;
+      var pillH = 16;
+      labelsLayer.selectAll("g.train-pill")
+        .data(south.concat(north), function (d) { return d.train.no; })
+        .join(function (enter) {
+          var g = enter.append("g");
+          g.append("line").attr("class", "pill-leader");
+          g.append("rect").attr("class", "pill-bg");
+          g.append("text").attr("class", "pill-text");
+          return g;
+        })
+        .attr("class", function (d) {
+          return "train-pill " + (d.train.dir === "S" ? "dir-s" : "dir-n") + (d.isSelected ? " is-selected" : "");
+        })
+        .on("click", function (event, d) { event.stopPropagation(); selectTrain(d.train.no); })
+        .on("mouseenter", function (event, d) { showTooltip(event, d); })
+        .on("mousemove", moveTooltip)
+        .on("mouseleave", hideTooltip)
+        .each(function (d) {
+          var g = d3.select(this);
+          var isS = d.train.dir === "S";
+          var pillX = isS ? (d.x - 16 - pillW) : (d.x + 66);
+          var pillY = d.ly - pillH / 2;
+          g.select(".pill-leader")
+            .attr("x1", d.x).attr("y1", d.y)
+            .attr("x2", isS ? pillX + pillW : pillX).attr("y2", d.ly);
+          g.select(".pill-bg")
+            .attr("x", pillX).attr("y", pillY)
+            .attr("width", pillW).attr("height", pillH).attr("rx", 2);
+          g.select(".pill-text")
+            .attr("x", pillX + pillW / 2).attr("y", pillY + 11.5)
+            .attr("text-anchor", "middle")
+            .text((isS ? "▼" : "▲") + d.train.no);
+        });
+    } else {
+      labelsLayer.selectAll("*").remove();
+    }
+
+    var now = performance.now();
+    if (lastListRenderMin < 0 || now - lastListRenderTs >= 200) {
+      lastListRenderMin = t;
+      lastListRenderTs = now;
+      renderActiveList(pack.active);
+      if (state.selectedTrainNo || state.selectedStationIdx !== null) renderInspector();
+    }
+  }
+
+  function renderActiveList(active) {
+    var container = document.getElementById("activeTrainList");
+    document.getElementById("listCountBadge").textContent = active.length + " 班";
+    if (!active.length) {
+      container.innerHTML = '<p class="list-empty">這個時刻、這個篩選下沒有行駛中的列車。</p>';
+      return;
+    }
+    var sorted = active.slice().sort(function (a, b) {
+      if (a.train.dir !== b.train.dir) return a.train.dir === "S" ? -1 : 1;
+      return a.train.stops[0][1] - b.train.stops[0][1];
+    });
+    container.innerHTML = sorted.map(function (ev) {
+      var train = ev.train;
+      var origin = STATIONS[train.stops[0][0]].name;
+      var dest = STATIONS[train.stops[train.stops.length - 1][0]].name;
+      var nextName = STATIONS[ev.toIdx].name;
+      var pct = Math.round(ev.overallProgress * 100);
+      var pressed = train.no === state.selectedTrainNo ? "true" : "false";
+      return '<button type="button" class="train-row" data-train-no="' + esc(train.no) + '" data-dir="' + train.dir + '" aria-pressed="' + pressed + '">' +
+        '<span class="train-no">' + (train.dir === "S" ? "▼ " : "▲ ") + esc(train.no) + "</span>" +
+        '<span class="cat-badge cat-' + esc(train.cat) + '">' + esc(CAT_LABEL[train.cat] || "班次") + "</span>" +
+        '<span class="train-route">' + esc(origin) + " → " + esc(dest) + "</span>" +
+        '<span class="train-next">下站 ' + esc(nextName) + " " + formatMin(ev.nextArrMin) + "</span>" +
+        '<span class="meter" aria-hidden="true"><span style="width:' + pct + '%"></span></span>' +
+        "</button>";
+    }).join("");
+  }
+
+  function selectTrain(trainNo) {
+    state.selectedStationIdx = null;
+    state.selectedTrainNo = state.selectedTrainNo === trainNo ? null : trainNo;
+    lastListRenderMin = -1;
+    renderInspector();
+    renderFrame();
+  }
+
+  function renderInspector() {
+    var card = document.getElementById("inspectorCard");
+    var header = document.getElementById("inspectorHeader");
+    var body = document.getElementById("inspectorBody");
+    if (state.selectedTrainNo) {
+      var train = dayTrains.find(function (item) { return item.no === state.selectedTrainNo; });
+      if (!train) { card.hidden = true; return; }
+      var firstT = train.stops[0][1];
+      var lastT = train.stops[train.stops.length - 1][1];
+      var t = state.currentMin;
+      var statusText = t < firstT ? "尚未發車" : (t > lastT ? "已抵達終點" : "行駛中");
+      card.hidden = false;
+      card.dataset.kind = train.dir === "S" ? "s" : "n";
+      header.innerHTML =
+        '<div class="inspector-title"><span class="train-no">' + (train.dir === "S" ? "南下 ▼ " : "北上 ▲ ") + esc(train.no) + "</span>" +
+        '<span class="cat-badge cat-' + esc(train.cat) + '">' + esc(CAT_LABEL[train.cat] || "班次") + "</span>" +
+        '<span class="num">' + statusText + "</span></div>" +
+        '<p class="inspector-route">' + esc(STATIONS[train.stops[0][0]].name) + " " + formatMin(firstT) +
+        " → " + esc(STATIONS[train.stops[train.stops.length - 1][0]].name) + " " + formatMin(lastT) +
+        " · 停靠 " + train.stops.length + " 站</p>";
+      body.innerHTML = '<div class="stops">' + train.stops.map(function (stop) {
+        var passed = t >= stop[1];
+        return '<div class="stop-row' + (passed ? " is-passed" : "") + '"><span class="stop-name"><i class="dot" aria-hidden="true"></i>' +
+          esc(STATIONS[stop[0]].name) + '</span><span class="num">' + formatMin(stop[1]) + "</span></div>";
+      }).join("") + "</div>";
+      return;
+    }
+    if (state.selectedStationIdx !== null) {
+      var station = STATIONS[state.selectedStationIdx];
+      var now = state.currentMin;
+      card.hidden = false;
+      card.dataset.kind = "station";
+      header.innerHTML =
+        '<div class="inspector-title"><span class="train-route">高鐵' + esc(station.name) + '站</span>' +
+        '<span class="num">' + esc(station.en) + " · " + station.km + " km</span></div>" +
+        '<p class="inspector-route">前後 30 分鐘內停靠的班次</p>';
+      var nearby = [];
+      dayTrains.forEach(function (train) {
+        var found = train.stops.find(function (stop) { return stop[0] === state.selectedStationIdx; });
+        if (found && Math.abs(found[1] - now) <= 30) nearby.push({ train: train, stopMin: found[1] });
+      });
+      nearby.sort(function (a, b) { return a.stopMin - b.stopMin; });
+      if (!nearby.length) {
+        body.innerHTML = '<p class="empty-note">這 30 分鐘內沒有停靠班次。</p>';
+      } else {
+        body.innerHTML = '<div class="near-list">' + nearby.map(function (item) {
+          var dest = STATIONS[item.train.stops[item.train.stops.length - 1][0]].name;
+          return '<button type="button" class="near-row" data-dir="' + item.train.dir + '" data-train-no="' + esc(item.train.no) + '">' +
+            '<span class="stop-name"><span class="train-no">' + (item.train.dir === "S" ? "▼ " : "▲ ") + esc(item.train.no) + "</span>" +
+            (item.train.dir === "S" ? "南下" : "北上") + "往" + esc(dest) + "</span>" +
+            '<span class="num' + (item.stopMin < now ? " is-past" : "") + '">' + formatMin(item.stopMin) + "</span></button>";
+        }).join("") + "</div>";
+      }
+      return;
+    }
+    card.hidden = true;
+  }
+
+  function showTooltip(event, ev) {
+    var tip = document.getElementById("trainTooltip");
+    var train = ev.train;
+    var isS = train.dir === "S";
+    var origin = STATIONS[train.stops[0][0]].name;
+    var dest = STATIONS[train.stops[train.stops.length - 1][0]].name;
+    tip.innerHTML =
+      '<b class="' + (isS ? "dir-s" : "dir-n") + '">' + (isS ? "南下 ▼ " : "北上 ▲ ") + esc(train.no) + " · " + esc(CAT_LABEL[train.cat] || "") + "</b>" +
+      "<p>" + esc(origin) + " → " + esc(dest) + "</p>" +
+      "<p>目前 " + esc(STATIONS[ev.fromIdx].name) + " → " + esc(STATIONS[ev.toIdx].name) + "</p>" +
+      "<p>下站 " + esc(STATIONS[ev.toIdx].name) + " " + formatMin(ev.nextArrMin) + "</p>";
+    tip.hidden = false;
+    moveTooltip(event);
+  }
+
+  function moveTooltip(event) {
+    var tip = document.getElementById("trainTooltip");
+    var x = Math.min(window.innerWidth - 250, event.clientX + 14);
+    var y = Math.max(12, event.clientY - 14);
+    tip.style.left = x + "px";
+    tip.style.top = y + "px";
+  }
+
+  function hideTooltip() {
+    document.getElementById("trainTooltip").hidden = true;
+  }
+
+  function renderSparkline() {
+    var series = computeDensitySeries(dayTrains);
+    var south = dayTrains.filter(function (train) { return train.dir === "S"; }).length;
+    document.getElementById("dayCount").textContent = String(dayTrains.length);
+    document.getElementById("daySummaryText").textContent =
+      "南 " + south + " · 北 " + (dayTrains.length - south) + " · 尖峰 " + series.peak;
+    var svg = d3.select("#densitySparkline");
+    svg.selectAll("*").remove();
+    var w = 1000;
+    var h = 36;
+    svg.attr("viewBox", "0 0 " + w + " " + h).attr("preserveAspectRatio", "none");
+    var xScale = d3.scaleLinear().domain([START_MIN, END_MIN]).range([0, w]);
+    var yScale = d3.scaleLinear().domain([0, Math.max(1, series.peak * 1.1)]).range([h - 2, 3]);
+    var area = d3.area().x(function (d) { return xScale(d.m); }).y0(h).y1(function (d) { return yScale(d.c); }).curve(d3.curveMonotoneX);
+    var line = d3.line().x(function (d) { return xScale(d.m); }).y(function (d) { return yScale(d.c); }).curve(d3.curveMonotoneX);
+    svg.append("path").attr("class", "spark-area").datum(series.bins).attr("d", area);
+    svg.append("path").attr("class", "spark-line").datum(series.bins).attr("d", line);
+  }
+
+  function updatePlayButton() {
+    var button = document.getElementById("playPauseBtn");
+    button.setAttribute("aria-pressed", state.playing ? "true" : "false");
+    document.getElementById("playPauseText").textContent = state.playing ? "暫停" : "播放";
+  }
+
+  function tick(ts) {
+    if (document.hidden) {
+      lastFrameTs = null;
+      rafId = requestAnimationFrame(tick);
+      return;
+    }
+    if (lastFrameTs === null) lastFrameTs = ts;
+    var dtSec = Math.min(0.1, (ts - lastFrameTs) / 1000);
+    lastFrameTs = ts;
+    if (state.playing) {
+      if (state.loopPauseTimer > 0) {
+        state.loopPauseTimer -= dtSec;
+        if (state.loopPauseTimer <= 0) {
+          state.currentMin = START_MIN;
+          lastListRenderMin = -1;
+        }
+      } else {
+        state.currentMin += dtSec * BASE_MIN_PER_SEC * state.speed;
+        if (state.currentMin >= END_MIN) {
+          state.currentMin = END_MIN;
+          if (state.loop) state.loopPauseTimer = 1.2;
+          else {
+            state.playing = false;
+            updatePlayButton();
+          }
+        }
+      }
+      renderFrame();
+    }
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function bindEvents() {
+    document.getElementById("playPauseBtn").addEventListener("click", function () {
+      if (!state.playing && state.currentMin >= END_MIN) state.currentMin = START_MIN;
+      state.playing = !state.playing;
+      state.loopPauseTimer = 0;
+      updatePlayButton();
+    });
+    document.getElementById("restartBtn").addEventListener("click", function () {
+      state.currentMin = START_MIN;
+      state.loopPauseTimer = 0;
+      state.playing = true;
+      lastListRenderMin = -1;
+      updatePlayButton();
+      renderFrame();
+    });
+    document.getElementById("loopToggleBtn").addEventListener("click", function () {
+      state.loop = !state.loop;
+      var button = document.getElementById("loopToggleBtn");
+      button.setAttribute("aria-pressed", state.loop ? "true" : "false");
+      button.textContent = state.loop ? "循環：開" : "循環：關";
+    });
+    document.getElementById("timeSlider").addEventListener("input", function (event) {
+      state.currentMin = parseFloat(event.target.value);
+      state.loopPauseTimer = 0;
+      lastListRenderMin = -1;
+      renderFrame();
+    });
+    document.querySelectorAll("[data-speed]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        state.speed = parseFloat(button.dataset.speed);
+        pressOnly("#timeline [data-speed]", "data-speed", button.dataset.speed);
+      });
+    });
+    document.querySelectorAll("[data-day]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        state.dayKey = button.dataset.day;
+        dayTrains = getDayTrains(state.dayKey);
+        syncDayBounds();
+        if (state.selectedTrainNo && !dayTrains.some(function (train) { return train.no === state.selectedTrainNo; })) {
+          state.selectedTrainNo = null;
+        }
+        pressOnly(".days [data-day]", "data-day", state.dayKey);
+        lastListRenderMin = -1;
+        renderSparkline();
+        renderInspector();
+        renderFrame();
+      });
+    });
+    document.querySelectorAll("[data-dir]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        state.dirFilter = button.dataset.dir;
+        pressOnly(".map-tools [data-dir]", "data-dir", state.dirFilter);
+        lastListRenderMin = -1;
+        renderFrame();
+      });
+    });
+    document.querySelectorAll("[data-cat]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        state.catFilter = button.dataset.cat;
+        pressOnly(".cats [data-cat]", "data-cat", state.catFilter);
+        lastListRenderMin = -1;
+        renderFrame();
+      });
+    });
+    document.getElementById("toggleLabelsBtn").addEventListener("click", function () {
+      state.showLabels = !state.showLabels;
+      this.setAttribute("aria-pressed", state.showLabels ? "true" : "false");
+      renderFrame();
+    });
+    document.getElementById("closeInspectorBtn").addEventListener("click", function () {
+      state.selectedTrainNo = null;
+      state.selectedStationIdx = null;
+      lastListRenderMin = -1;
+      renderInspector();
+      renderFrame();
+    });
+    document.getElementById("activeTrainList").addEventListener("click", function (event) {
+      var button = event.target.closest(".train-row");
+      if (button) selectTrain(button.dataset.trainNo);
+    });
+    document.getElementById("inspectorBody").addEventListener("click", function (event) {
+      var button = event.target.closest("[data-train-no]");
+      if (button) selectTrain(button.dataset.trainNo);
+    });
+    window.addEventListener("keydown", function (event) {
+      if (event.code === "Space" && event.target.tagName !== "INPUT" && event.target.tagName !== "BUTTON" && event.target.tagName !== "A") {
+        event.preventDefault();
+        document.getElementById("playPauseBtn").click();
+      }
+      if (event.code === "Escape") {
+        state.selectedTrainNo = null;
+        state.selectedStationIdx = null;
+        hideTooltip();
+        lastListRenderMin = -1;
+        renderInspector();
+        renderFrame();
+      }
+    });
+    var resizeTimer = null;
+    window.addEventListener("resize", function () {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(function () {
+        buildMap();
+        renderFrame();
+      }, 120);
+    });
+  }
+
+  function init() {
+    pressOnly(".days [data-day]", "data-day", state.dayKey);
+    dayTrains = getDayTrains(state.dayKey);
+    syncDayBounds();
+    state.currentMin = START_MIN;
+    bindEvents();
+    renderSparkline();
+    buildMap();
+    renderFrame();
+    updatePlayButton();
+    rafId = requestAnimationFrame(tick);
+  }
+
+  window.addEventListener("DOMContentLoaded", init);
+})();
