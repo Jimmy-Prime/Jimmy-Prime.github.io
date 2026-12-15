@@ -11,7 +11,7 @@
 (function(){var r=document.documentElement,c;try{c=localStorage.getItem('prime-color-scheme');if(!c){var o=localStorage.getItem('theme');if(o==='light'||o==='dark'){c=o;localStorage.setItem('prime-color-scheme',c);localStorage.removeItem('theme');}}}catch(e){}if(c!=='light'&&c!=='dark')c='auto';r.dataset.colorSchemeChoice=c;r.dataset.colorScheme=c!=='auto'?c:matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';})();
 </script>
 <link rel="stylesheet" href="../assets/prime/prime.css?v=20261214">
-<link rel="stylesheet" href="style.css?v=20261215">
+<link rel="stylesheet" href="style.css?v=20261215b">
 <link rel="icon" href="../assets/prime/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../assets/prime/apple-touch-icon.png" sizes="180x180">
 </head>
@@ -169,6 +169,6 @@
 <script src="../assets/prime/prime.js?v=20261214" defer></script>
 <script src="d3.min.js?v=7.9.0" defer></script>
 <script src="data.js?v=20260202" defer></script>
-<script src="app.js?v=20261215" defer></script>
+<script src="app.js?v=20261215b" defer></script>
 </body>
 </html>

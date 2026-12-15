@@ -52,6 +52,7 @@
   var lastFrameTs = null;
   var lastListRenderMin = -1;
   var lastListRenderTs = 0;
+  var activePointers = new Set();
 
   function todayKey() {
     var js = new Date().getDay();
@@ -599,19 +600,108 @@
           }
         }
       }
-      renderFrame();
+      if (activePointers.size === 0) renderFrame();
     }
     rafId = requestAnimationFrame(tick);
   }
 
+  function notePointerDown(event) {
+    activePointers.add(event.pointerId);
+  }
+
+  function notePointerEnd(event) {
+    if (!activePointers.has(event.pointerId)) return;
+    activePointers.delete(event.pointerId);
+    if (activePointers.size === 0) {
+      requestAnimationFrame(function () {
+        if (activePointers.size === 0 && state.playing) renderFrame();
+      });
+    }
+  }
+
+  function onTap(el, handler) {
+    var suppressClick = false;
+    var timer = 0;
+    var tracking = false;
+    var startX = 0;
+    var startY = 0;
+    el.addEventListener("pointerdown", function (event) {
+      if (event.pointerType === "mouse" || event.button !== 0) return;
+      tracking = true;
+      startX = event.clientX;
+      startY = event.clientY;
+    });
+    el.addEventListener("pointerup", function (event) {
+      if (!tracking || event.pointerType === "mouse" || event.button !== 0) return;
+      tracking = false;
+      if (Math.hypot(event.clientX - startX, event.clientY - startY) > 12) return;
+      suppressClick = true;
+      clearTimeout(timer);
+      timer = setTimeout(function () { suppressClick = false; }, 450);
+      handler(event);
+    });
+    el.addEventListener("pointercancel", function () { tracking = false; });
+    el.addEventListener("click", function (event) {
+      if (suppressClick && event.detail !== 0) {
+        suppressClick = false;
+        clearTimeout(timer);
+        return;
+      }
+      suppressClick = false;
+      handler(event);
+    });
+  }
+
+  function onTapDelegate(root, selector, handler) {
+    var suppressClick = false;
+    var timer = 0;
+    var tracking = false;
+    var startX = 0;
+    var startY = 0;
+    root.addEventListener("pointerdown", function (event) {
+      if (event.pointerType === "mouse" || event.button !== 0) return;
+      if (!event.target.closest || !event.target.closest(selector)) return;
+      tracking = true;
+      startX = event.clientX;
+      startY = event.clientY;
+    });
+    root.addEventListener("pointerup", function (event) {
+      if (!tracking || event.pointerType === "mouse" || event.button !== 0) return;
+      tracking = false;
+      var button = event.target.closest && event.target.closest(selector);
+      if (!button || !root.contains(button)) return;
+      if (Math.hypot(event.clientX - startX, event.clientY - startY) > 12) return;
+      suppressClick = true;
+      clearTimeout(timer);
+      timer = setTimeout(function () { suppressClick = false; }, 450);
+      handler(button, event);
+    });
+    root.addEventListener("pointercancel", function () { tracking = false; });
+    root.addEventListener("click", function (event) {
+      var button = event.target.closest && event.target.closest(selector);
+      if (!button || !root.contains(button)) return;
+      if (suppressClick && event.detail !== 0) {
+        suppressClick = false;
+        clearTimeout(timer);
+        return;
+      }
+      suppressClick = false;
+      handler(button, event);
+    });
+  }
+
   function bindEvents() {
-    document.getElementById("playPauseBtn").addEventListener("click", function () {
+    document.addEventListener("pointerdown", notePointerDown, true);
+    document.addEventListener("pointerup", notePointerEnd);
+    document.addEventListener("pointercancel", notePointerEnd);
+    window.addEventListener("blur", function () { activePointers.clear(); });
+    onTap(document.getElementById("playPauseBtn"), function () {
       if (!state.playing && state.currentMin >= END_MIN) state.currentMin = START_MIN;
       state.playing = !state.playing;
       state.loopPauseTimer = 0;
       updatePlayButton();
     });
-    document.getElementById("restartBtn").addEventListener("click", function () {
+    onTap(document.getElementById("restartBtn"), function () {
       state.currentMin = START_MIN;
       state.loopPauseTimer = 0;
       state.playing = true;
@@ -619,7 +709,7 @@
       updatePlayButton();
       renderFrame();
     });
-    document.getElementById("loopToggleBtn").addEventListener("click", function () {
+    onTap(document.getElementById("loopToggleBtn"), function () {
       state.loop = !state.loop;
       var button = document.getElementById("loopToggleBtn");
       button.setAttribute("aria-pressed", state.loop ? "true" : "false");
@@ -632,13 +722,13 @@
       renderFrame();
     });
     document.querySelectorAll("[data-speed]").forEach(function (button) {
-      button.addEventListener("click", function () {
+      onTap(button, function () {
         state.speed = parseFloat(button.dataset.speed);
         pressOnly("#timeline [data-speed]", "data-speed", button.dataset.speed);
       });
     });
     document.querySelectorAll("[data-day]").forEach(function (button) {
-      button.addEventListener("click", function () {
+      onTap(button, function () {
         state.dayKey = button.dataset.day;
         dayTrains = getDayTrains(state.dayKey);
         syncDayBounds();
@@ -652,41 +742,39 @@
         renderFrame();
       });
     });
-    document.querySelectorAll("[data-dir]").forEach(function (button) {
-      button.addEventListener("click", function () {
+    document.querySelectorAll(".map-tools [data-dir]").forEach(function (button) {
+      onTap(button, function () {
         state.dirFilter = button.dataset.dir;
         pressOnly(".map-tools [data-dir]", "data-dir", state.dirFilter);
         lastListRenderMin = -1;
         renderFrame();
       });
     });
-    document.querySelectorAll("[data-cat]").forEach(function (button) {
-      button.addEventListener("click", function () {
+    document.querySelectorAll(".cats [data-cat]").forEach(function (button) {
+      onTap(button, function () {
         state.catFilter = button.dataset.cat;
         pressOnly(".cats [data-cat]", "data-cat", state.catFilter);
         lastListRenderMin = -1;
         renderFrame();
       });
     });
-    document.getElementById("toggleLabelsBtn").addEventListener("click", function () {
+    onTap(document.getElementById("toggleLabelsBtn"), function () {
       state.showLabels = !state.showLabels;
-      this.setAttribute("aria-pressed", state.showLabels ? "true" : "false");
+      document.getElementById("toggleLabelsBtn").setAttribute("aria-pressed", state.showLabels ? "true" : "false");
       renderFrame();
     });
-    document.getElementById("closeInspectorBtn").addEventListener("click", function () {
+    onTap(document.getElementById("closeInspectorBtn"), function () {
       state.selectedTrainNo = null;
       state.selectedStationIdx = null;
       lastListRenderMin = -1;
       renderInspector();
       renderFrame();
     });
-    document.getElementById("activeTrainList").addEventListener("click", function (event) {
-      var button = event.target.closest(".train-row");
-      if (button) selectTrain(button.dataset.trainNo);
+    onTapDelegate(document.getElementById("activeTrainList"), ".train-row", function (button) {
+      selectTrain(button.dataset.trainNo);
     });
-    document.getElementById("inspectorBody").addEventListener("click", function (event) {
-      var button = event.target.closest("[data-train-no]");
-      if (button) selectTrain(button.dataset.trainNo);
+    onTapDelegate(document.getElementById("inspectorBody"), "[data-train-no]", function (button) {
+      selectTrain(button.dataset.trainNo);
     });
     window.addEventListener("keydown", function (event) {
       if (event.code === "Space" && event.target.tagName !== "INPUT" && event.target.tagName !== "BUTTON" && event.target.tagName !== "A") {
