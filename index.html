@@ -76,7 +76,8 @@
     main:has(li:nth-child(7) .idx-row:is(:hover, :focus-visible)) .idx-leaf:nth-last-child(7),
     main:has(li:nth-child(8) .idx-row:is(:hover, :focus-visible)) .idx-leaf:nth-last-child(8),
     main:has(li:nth-child(9) .idx-row:is(:hover, :focus-visible)) .idx-leaf:nth-last-child(9),
-    main:has(li:nth-child(10) .idx-row:is(:hover, :focus-visible)) .idx-leaf:nth-last-child(10) {
+    main:has(li:nth-child(10) .idx-row:is(:hover, :focus-visible)) .idx-leaf:nth-last-child(10),
+    main:has(li:nth-child(11) .idx-row:is(:hover, :focus-visible)) .idx-leaf:nth-last-child(11) {
       transform: translateY(-18px);
       stroke: var(--signal);
     }
@@ -244,7 +245,7 @@
       <span>每一份條目皆以長期可讀、<span class="swiss-phrase">可查證</span>與瀏覽器本機運作為前提。</span>
     </p>
     <div class="idx-info">
-      <strong>10 Entries</strong>
+      <strong>11 Entries</strong>
       <span>Essay · Dossier · Tool</span>
       <span>Updated <time datetime="2026-12-16">2026-12-16</time></span>
     </div>
@@ -264,14 +265,15 @@
       </g>
       <g transform="translate(26 50)">
         <g class="idx-leaf"><use href="#folio" fill="url(#hatch)"/></g>
-        <g class="idx-leaf"><use href="#folio" x="24" y="7.68"/></g>
-        <g class="idx-leaf"><use href="#folio" x="48" y="15.36"/></g>
-        <g class="idx-leaf"><use href="#folio" x="72" y="23.04"/></g>
-        <g class="idx-leaf"><use href="#folio" x="96" y="30.72"/></g>
-        <g class="idx-leaf"><use href="#folio" x="120" y="38.4"/></g>
-        <g class="idx-leaf"><use href="#folio" x="144" y="46.08"/></g>
-        <g class="idx-leaf"><use href="#folio" x="168" y="53.76"/></g>
-        <g class="idx-leaf"><use href="#folio" x="192" y="61.44"/></g>
+        <g class="idx-leaf"><use href="#folio" x="21.6" y="6.912"/></g>
+        <g class="idx-leaf"><use href="#folio" x="43.2" y="13.824"/></g>
+        <g class="idx-leaf"><use href="#folio" x="64.8" y="20.736"/></g>
+        <g class="idx-leaf"><use href="#folio" x="86.4" y="27.648"/></g>
+        <g class="idx-leaf"><use href="#folio" x="108" y="34.56"/></g>
+        <g class="idx-leaf"><use href="#folio" x="129.6" y="41.472"/></g>
+        <g class="idx-leaf"><use href="#folio" x="151.2" y="48.384"/></g>
+        <g class="idx-leaf"><use href="#folio" x="172.8" y="55.296"/></g>
+        <g class="idx-leaf"><use href="#folio" x="194.4" y="62.208"/></g>
         <g class="idx-leaf idx-face">
           <use href="#folio" x="216" y="69.12"/>
           <!-- JP monogram on the front folder. -->
@@ -294,6 +296,22 @@
   </div>
 
   <ul class="idx-list">
+    <li>
+      <a class="idx-row" href="musevis/">
+        <span class="idx-meta">
+          <time class="idx-date" datetime="2026-12-16">2026-12-16</time>
+          <span class="idx-kind">系統架構</span>
+        </span>
+        <span class="idx-main">
+          <span class="idx-title"><span class="swiss-phrase">MuseVis 系統架構：</span>零依賴 macOS 音訊擷取、14 頻帶 DSP 與 RP2040 燈條協定</span>
+          <span class="idx-desc">約 3,800 行零第三方依賴 C++17／ObjC++17：macOS Core Audio Process Tap 側錄、無配置 Catmull-Rom 重取樣、14 頻帶 Biquad 與 AGC、60 FPS USB 協定與可單元測試的 Pico&nbsp;H 韌體。</span>
+        </span>
+        <span class="idx-spec">
+          <span class="idx-tag">READING · 2 FIGS</span>
+          <span class="idx-arrow" aria-hidden="true">OPEN</span>
+        </span>
+      </a>
+    </li>
     <li>
       <a class="idx-row" href="wristscape/">
         <span class="idx-meta">

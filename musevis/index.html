@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="zh-Hant-TW" data-archetype="reading">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MuseVis 系統架構：零依賴 macOS 音訊擷取、14 頻帶 DSP 與 RP2040 燈條協定 · Jimmy-Prime</title>
+<meta name="description" content="零第三方依賴 C++17 / Objective-C++17 即時音訊頻譜系統：macOS Core Audio Process Tap 側錄、無配置 Catmull-Rom 重取樣、14 頻帶 Biquad 與 AGC、60 FPS MVL1 USB 協定與 RP2040 PIO 韌體。">
+<link rel="preload" href="../assets/prime/fonts/ibm-plex-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/prime/fonts/ibm-plex-mono-500-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+(function(){var r=document.documentElement,c;try{c=localStorage.getItem('prime-color-scheme');if(!c){var o=localStorage.getItem('theme');if(o==='light'||o==='dark'){c=o;localStorage.setItem('prime-color-scheme',c);localStorage.removeItem('theme');}}}catch(e){}if(c!=='light'&&c!=='dark')c='auto';r.dataset.colorSchemeChoice=c;r.dataset.colorScheme=c!=='auto'?c:matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';})();
+</script>
+<link rel="stylesheet" href="../assets/prime/prime.css?v=20261214">
+<link rel="icon" href="../assets/prime/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/prime/apple-touch-icon.png" sizes="180x180">
+<style>
+  .lead-deck {
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.8;
+    color: var(--ink);
+  }
+  .lead-deck strong { color: var(--signal); font-weight: 600; }
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1px;
+    margin: 26px 0 30px;
+    background: var(--rule);
+    border: 1px solid var(--rule);
+    border-top: 2px solid var(--rule-heavy);
+  }
+  .kpi-cell {
+    background: var(--plate);
+    padding: 14px 16px;
+    display: grid;
+    gap: 4px;
+  }
+  .kpi-val {
+    font-family: var(--font-mono);
+    font-size: 22px;
+    line-height: 1.2;
+    font-weight: 600;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .kpi-val.is-signal { color: var(--signal); }
+  .kpi-lbl {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+  .companion-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 20px 0 6px;
+  }
+  .dossier-table-wrap {
+    margin: 24px 0 28px;
+    overflow-x: auto;
+    border-top: 2px solid var(--rule-heavy);
+    border-bottom: 2px solid var(--rule-heavy);
+    background: var(--plate);
+  }
+  .dossier-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+    line-height: 1.58;
+    color: var(--ink-body);
+    min-width: 520px;
+  }
+  .dossier-table th {
+    padding: 10px 10px;
+    text-align: left;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    border-bottom: 1px solid var(--rule-heavy);
+    white-space: nowrap;
+  }
+  .dossier-table td {
+    padding: 10px 10px;
+    vertical-align: top;
+    border-bottom: 1px solid var(--rule);
+  }
+  .dossier-table tbody tr:last-child td { border-bottom: 0; }
+  .dossier-table .col-off {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--signal);
+    white-space: nowrap;
+  }
+  .dossier-table .col-field {
+    font-weight: 600;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .swiss-svg-frame {
+    width: 100%;
+    overflow-x: auto;
+    background: var(--ground);
+    border: 1px solid var(--rule);
+    padding: 12px;
+  }
+  .swiss-svg-frame svg {
+    display: block;
+    width: 100%;
+    min-width: 580px;
+    height: auto;
+  }
+  .matrix-list {
+    display: grid;
+    margin-top: 20px;
+    border-top: 2px solid var(--rule-heavy);
+  }
+  .matrix-row {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 16px;
+    padding: 18px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .matrix-idx {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--signal);
+  }
+  @media (max-width: 960px) {
+    .band-lead .swiss-body { order: -1; }
+  }
+  @media (max-width: 640px) {
+    .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#mainContent">跳至主要內容</a>
+
+<header class="swiss-bar has-chapters">
+  <div class="swiss-bar-inner">
+    <a class="swiss-brand" href="../" aria-label="Jimmy-Prime 首頁">
+      <span class="swiss-square" aria-hidden="true"></span>
+      <span>Jimmy-Prime<span class="swiss-path"> / MuseVis</span></span>
+    </a>
+    <div class="swiss-bar-right">
+      <nav class="swiss-nav" aria-label="章節導覽">
+        <a href="#sec-1">一、架構</a>
+        <a href="#sec-2">二、音訊</a>
+        <a href="#sec-3">三、DSP</a>
+        <a href="#sec-4">四、協定</a>
+        <a href="#sec-5">五、測試</a>
+        <a href="../musevis-wiring/">接線圖解</a>
+        <a href="../">全部作品</a>
+      </nav>
+      <button class="swiss-bar-btn swiss-chapter-btn" type="button" popovertarget="chapterMenu" aria-label="章節目錄">章節</button>
+      <button class="swiss-bar-btn" type="button" popovertarget="schemeMenu" aria-label="外觀" title="外觀">
+        <svg class="prime-icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm8,16.37a86.4,86.4,0,0,1,16,3V212.67a86.4,86.4,0,0,1-16,3Zm32,9.26a87.81,87.81,0,0,1,16,10.54V195.83a87.81,87.81,0,0,1-16,10.54ZM40,128a88.11,88.11,0,0,1,80-87.63V215.63A88.11,88.11,0,0,1,40,128Zm160,50.54V77.46a87.82,87.82,0,0,1,0,101.08Z"/></svg>
+        <span class="btn-lbl">外觀</span>
+      </button>
+    </div>
+  </div>
+</header>
+<div id="chapterMenu" class="prime-popover" role="menu" aria-label="章節目錄" popover="manual" data-prime-popover data-popover-layout="list">
+  <a href="#sec-1" data-close-popover>一、純 macOS ＋ Pico H 雙節點架構</a>
+  <a href="#sec-2" data-close-popover>二、Core Audio 側錄與零配置重取樣</a>
+  <a href="#sec-3" data-close-popover>三、14 頻帶 Biquad、AGC 與靜音歸零</a>
+  <a href="#sec-4" data-close-popover>四、MVL1 協定與可測試 Pico H 韌體</a>
+  <a href="#sec-5" data-close-popover>五、TUI 雙輸出與 20/20 無硬體測試</a>
+  <a href="../musevis-wiring/" data-close-popover>→ 查看 3D 組裝與接線圖解</a>
+  <a href="../" data-close-popover>← 回到全部作品</a>
+</div>
+<div id="schemeMenu" class="prime-popover" role="group" aria-label="外觀" popover="manual" data-prime-popover>
+  <button type="button" data-scheme-choice="light" aria-pressed="false">淺色</button>
+  <button type="button" data-scheme-choice="dark" aria-pressed="false">深色</button>
+  <button type="button" data-scheme-choice="auto" aria-pressed="false">自動</button>
+</div>
+
+<main id="mainContent" class="swiss-shell">
+  <header class="swiss-cover">
+    <h1><span class="swiss-phrase">MuseVis 系統架構：</span><span class="swiss-subtitle">零依賴 macOS 音訊擷取、14 頻帶 DSP 與 RP2040 燈條協定</span></h1>
+    <div class="swiss-spec-table" aria-label="系統規格">
+      <div class="swiss-spec-row"><span class="swiss-spec-key">Category</span><span class="swiss-spec-val is-signal">系統程式 · DSP · 嵌入式韌體</span></div>
+      <div class="swiss-spec-row"><span class="swiss-spec-key">Stack</span><span class="swiss-spec-val">C++17 · ObjC++17 · Core Audio · RP2040 PIO</span></div>
+      <div class="swiss-spec-row"><span class="swiss-spec-key">Scale</span><span class="swiss-spec-val">3.8k LOC · Zero Third-Party · 20/20 CTest</span></div>
+      <div class="swiss-spec-row"><span class="swiss-spec-key">Hardware</span><span class="swiss-spec-val">14 × 20 WS2812B (280 LEDs @ 60 FPS)</span></div>
+      <div class="swiss-spec-row"><span class="swiss-spec-key">Published</span><span class="swiss-spec-val"><time datetime="2026-12-16">2026-12-16</time></span></div>
+    </div>
+  </header>
+
+  <section class="swiss-band band-lead">
+    <aside class="swiss-aside">
+      <div class="swiss-aside-label">Abstract &amp; Contents</div>
+      <ul class="swiss-aside-toc">
+        <li><a href="#sec-1"><span>雙節點與端到端資料流</span><span>一</span></a></li>
+        <li><a href="#sec-2"><span>無配置音訊擷取與防休眠</span><span>二</span></a></li>
+        <li><a href="#sec-3"><span>14 頻帶 Biquad 與 AGC</span><span>三</span></a></li>
+        <li><a href="#sec-4"><span>MVL1 協定與 Pico 韌體</span><span>四</span></a></li>
+        <li><a href="#sec-5"><span>TUI 與 20/20 測試策略</span><span>五</span></a></li>
+      </ul>
+    </aside>
+    <div class="swiss-body">
+      <p class="lead-deck">在〈<a href="../musevis-wiring/">MuseVis 組裝與接線</a>〉裡，我把 14 欄 × 20 顆 WS2812B 壓克力疊板與 5 V 供電接線畫成了 3D 施工圖；這篇則拆解它背後的軟體與韌體系統——如何只用 <strong>Xcode Command Line Tools 與零第三方套件</strong>，從 macOS 原生 <strong>Core Audio Process Tap</strong> 即時側錄系統音訊，經過 14 頻帶 Biquad DSP 與 60 FPS USB CDC 封包，驅動 <strong>Raspberry Pi Pico H</strong> 的 PIO 狀態機點亮整面音訊光牆。</p>
+      <div class="companion-strip">
+        <a class="swiss-btn swiss-btn-solid" href="../musevis-wiring/">開啟 3D 組裝與接線圖解 ↗</a>
+        <a class="swiss-btn" href="https://github.com/Jimmy-Prime/MuseVis" rel="noopener">查看 GitHub 原始碼 ↗</a>
+      </div>
+      <div class="kpi-strip" aria-label="系統規模摘要">
+        <div class="kpi-cell"><span class="kpi-val is-signal">0</span><span class="kpi-lbl">Third-Party Deps</span></div>
+        <div class="kpi-cell"><span class="kpi-val">60 FPS</span><span class="kpi-lbl">856B Frame / 51.4 KB/s</span></div>
+        <div class="kpi-cell"><span class="kpi-val">14</span><span class="kpi-lbl">Biquad Bands (40–16kHz)</span></div>
+        <div class="kpi-cell"><span class="kpi-val">20 / 20</span><span class="kpi-lbl">Zero-Warning CTest</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="sec-1" class="swiss-band">
+    <aside class="swiss-aside">
+      <h2 class="swiss-band-title">一、為什麼砍掉虛擬音效卡與 Linux，收斂成純 macOS ＋ USB Pico H？</h2>
+      <p class="swiss-aside-caption">不裝 BlackHole、不動系統音量鍵、不留虛擬裝置。</p>
+    </aside>
+    <div class="swiss-body">
+      <p>桌面音樂視覺化最讓人放棄維護的，往往不是演算法，而是<strong>系統音訊管線的脆性</strong>。早期的版本跑在 Linux／Raspberry Pi 與 libpulse 上，在 Mac 上若想抓系統聲音，傳統做法是安裝 BlackHole 這類虛擬音效卡再建 Multi-Output Device——代價是系統音量鍵直接失效、換耳機或外接 DAC 動不動就沒聲音。</p>
+      <p>macOS 14.2 導入原生 <strong>Core Audio Process Tap</strong> 後，我果斷把所有 Raspberry Pi／Linux／libpulse 歷史包袱清光，將系統重構成最單純的兩端管線：Mac 端只讀側錄正在播放的聲音並完成所有 DSP 與影格組裝，Raspberry Pi Pico H 透過單條 USB 接收完整 RGB 畫面並由 RP2040 PIO 精準輸出 800 kbit/s WS2812B 時序。</p>
+
+      <figure class="swiss-figure">
+        <div class="swiss-fig-top">
+          <span><strong>FIG. 01</strong> / END-TO-END REAL-TIME AUDIO-TO-LED PIPELINE</span>
+          <span>SVG SCHEMATIC</span>
+        </div>
+        <div class="swiss-svg-frame">
+          <svg viewBox="0 0 880 314" role="img" aria-label="MuseVis 端到端資料流：從 Core Audio Process Tap 側錄、無配置 Catmull-Rom 重取樣、1024-frame 批次與 14 頻帶 DSP，經 SharedState 快照分流至 30 FPS TUI 與 60 FPS USB CDC 驅動 Pico H 280 顆燈珠">
+            <defs>
+              <marker id="mv-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--ink)"/>
+              </marker>
+              <marker id="mv-arr-sig" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--signal)"/>
+              </marker>
+            </defs>
+            <g font-family="var(--font-body)">
+              <!-- Row 1: Audio & DSP Thread -->
+              <rect x="16" y="20" width="176" height="92" rx="2" fill="var(--plate)" stroke="var(--rule-heavy)" stroke-width="1.5"/>
+              <text x="28" y="42" font-family="var(--font-mono)" font-size="10.5" font-weight="600" fill="var(--signal)">01 / AUDIO CAPTURE</text>
+              <text x="28" y="63" font-size="13" font-weight="600" fill="var(--ink)">Core Audio Process Tap</text>
+              <text x="28" y="83" font-size="11.5" fill="var(--ink-muted)">CATapUnmuted 唯讀側錄</text>
+              <text x="28" y="99" font-size="11.5" fill="var(--ink-muted)">或 --test-sweep / --test-file</text>
+
+              <line x1="192" y1="66" x2="218" y2="66" stroke="var(--ink)" stroke-width="1.4" marker-end="url(#mv-arr)"/>
+
+              <rect x="222" y="20" width="190" height="92" rx="2" fill="var(--plate)" stroke="var(--rule)" stroke-width="1.5"/>
+              <text x="234" y="42" font-family="var(--font-mono)" font-size="10.5" font-weight="600" fill="var(--signal)">02 / RESAMPLER</text>
+              <text x="234" y="63" font-size="13" font-weight="600" fill="var(--ink)">StereoResampler + Chunk</text>
+              <text x="234" y="83" font-size="11.5" fill="var(--ink-muted)">4-pt Catmull-Rom（零配置）</text>
+              <text x="234" y="99" font-size="11.5" fill="var(--ink-muted)">統一 44.1 kHz → 1024 frames</text>
+
+              <line x1="412" y1="66" x2="438" y2="66" stroke="var(--ink)" stroke-width="1.4" marker-end="url(#mv-arr)"/>
+
+              <rect x="442" y="20" width="210" height="92" rx="2" fill="var(--plate)" stroke="var(--rule)" stroke-width="1.5"/>
+              <text x="454" y="42" font-family="var(--font-mono)" font-size="10.5" font-weight="600" fill="var(--signal)">03 / 14-BAND DSP</text>
+              <text x="454" y="63" font-size="13" font-weight="600" fill="var(--ink)">FilterBankProcessor</text>
+              <text x="454" y="83" font-size="11.5" fill="var(--ink-muted)">14 組 Biquad ＋ 4/180ms 包絡</text>
+              <text x="454" y="99" font-size="11.5" fill="var(--ink-muted)">AGC 32× 靈敏度 ＋ Quiet Reset</text>
+
+              <line x1="652" y1="66" x2="678" y2="66" stroke="var(--signal)" stroke-width="1.5" marker-end="url(#mv-arr-sig)"/>
+
+              <rect x="682" y="20" width="182" height="92" rx="2" fill="var(--plate)" stroke="var(--signal)" stroke-width="1.6"/>
+              <text x="694" y="42" font-family="var(--font-mono)" font-size="10.5" font-weight="600" fill="var(--signal)">04 / BOUNDARY</text>
+              <text x="694" y="63" font-size="13" font-weight="600" fill="var(--ink)">SharedState 快照</text>
+              <text x="694" y="83" font-size="11.5" fill="var(--ink-muted)">值語意複製（56 bytes）</text>
+              <text x="694" y="99" font-size="11.5" fill="var(--ink-muted)">單鎖解耦音訊與渲染執行緒</text>
+
+              <!-- Split arrows down from SharedState -->
+              <path d="M 730 112 L 730 144 L 160 144 L 160 172" fill="none" stroke="var(--ink)" stroke-width="1.4" marker-end="url(#mv-arr)"/>
+              <path d="M 773 112 L 773 144 L 460 144 L 460 172" fill="none" stroke="var(--signal)" stroke-width="1.5" marker-end="url(#mv-arr-sig)"/>
+
+              <!-- Branch A: TUI -->
+              <rect x="16" y="176" width="286" height="114" rx="2" fill="var(--plate)" stroke="var(--rule)" stroke-width="1.5"/>
+              <text x="30" y="198" font-family="var(--font-mono)" font-size="10.5" font-weight="600" fill="var(--ink-muted)">BRANCH A // TERMINAL PREVIEW</text>
+              <text x="30" y="219" font-size="13.5" font-weight="600" fill="var(--ink)">musevis-tui（30 FPS 真彩終端）</text>
+              <text x="30" y="241" font-size="11.5" fill="var(--ink-muted)">• 獨立平滑與 Peak Hold 頂點指標</text>
+              <text x="30" y="259" font-size="11.5" fill="var(--ink-muted)">• 非阻塞寫出，無需硬體即可調校聽感</text>
+              <text x="30" y="277" font-family="var(--font-mono)" font-size="10.5" fill="var(--ink-soft)">--test-sweep / --stats 實時監測</text>
+
+              <!-- Branch B: LED Render -> USB -> Pico H -->
+              <rect x="322" y="176" width="262" height="114" rx="2" fill="var(--plate)" stroke="var(--rule-heavy)" stroke-width="1.5"/>
+              <text x="336" y="198" font-family="var(--font-mono)" font-size="10.5" font-weight="600" fill="var(--signal)">BRANCH B // MAC HOST (60 FPS)</text>
+              <text x="336" y="219" font-size="13.5" font-weight="600" fill="var(--ink)">RenderEngine ＋ SerialLEDOutput</text>
+              <text x="336" y="241" font-size="11.5" fill="var(--ink-muted)">• GCD DISPATCH_TIMER_STRICT (0ns)</text>
+              <text x="336" y="259" font-size="11.5" fill="var(--ink-muted)">• Serpentine 280 LED → MVL1 856B</text>
+              <text x="336" y="277" font-size="11.5" fill="var(--ink-muted)">• IOKit VID 0x2E8A ＋ select() 非阻塞</text>
+
+              <line x1="584" y1="233" x2="610" y2="233" stroke="var(--signal)" stroke-width="1.6" marker-end="url(#mv-arr-sig)"/>
+
+              <rect x="614" y="176" width="250" height="114" rx="2" fill="var(--plate)" stroke="var(--signal)" stroke-width="1.6"/>
+              <text x="628" y="198" font-family="var(--font-mono)" font-size="10.5" font-weight="600" fill="var(--signal)">FIRMWARE // RP2040 PICO H</text>
+              <text x="628" y="219" font-size="13.5" font-weight="600" fill="var(--ink)">FrameController ＋ WS2812 PIO</text>
+              <text x="628" y="241" font-size="11.5" fill="var(--ink-muted)">• 12B Header 提早拒絕 ＋ CRC-32</text>
+              <text x="628" y="259" font-size="11.5" fill="var(--ink-muted)">• capPixel() 保色相電流限幅</text>
+              <text x="628" y="277" font-size="11.5" fill="var(--ink-muted)">• 500ms 斷流自動熄燈 · GP2 800kbps</text>
+            </g>
+          </svg>
+        </div>
+        <figcaption>圖 1｜MuseVis 端到端資料流：音訊 IOProc 與 60 FPS 渲染透過 <code>SharedState</code> 輕量值快照徹底解耦。</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="sec-2" class="swiss-band">
+    <aside class="swiss-aside">
+      <h2 class="swiss-band-title">二、即時音訊側錄、零配置重取樣與抗 App Nap</h2>
+      <p class="swiss-aside-caption">在 Core Audio 即時回呼內嚴格零 malloc，並用 GCD 嚴格計時器守住 60 FPS。</p>
+    </aside>
+    <div class="swiss-body">
+      <ul>
+        <li><strong>唯讀側錄與資源零遺留（<code>AudioCapture.mm</code>）</strong>：透過 <code>CATapUnmuted</code> 建立系統音訊 Process Tap 與 private aggregate device，聲音照常流向使用者的喇叭、耳機或 USB DAC，不改預設裝置也不干擾音量鍵。若以 <code>--output UID</code> 鎖定特定輸出裝置，拔掉裝置時會原地等待重連、不私自回退到別的輸出；程式收到 <code>SIGINT</code>／<code>SIGTERM</code> 結束時依序停用 IOProc 並銷毀私有裝置，系統設定裡不會留下一堆幽靈音效卡。</li>
+        <li><strong>零記憶體配置的 4 點 Catmull-Rom 重取樣（<code>AudioResampler.h</code>）</strong>：Core Audio 的即時音訊執行緒絕不可配置 heap 記憶體。<code>StereoResampler</code> 在棧上使用固定 512-frame 緩衝區與 4 點滑動歷史視窗，把任意輸入取樣率（48 kHz、96 kHz 等）、單聲道／多聲道與 interleaved／planar 排列統一轉換成 44.1 kHz interleaved stereo（若本來就是 44.1 kHz stereo 則走零複製 fast path），再由 <code>ChunkAssembler</code> 切成 1,024-frame 批次送入濾波器組。</li>
+        <li><strong>對抗 macOS App Nap 的精準 60 Hz 節拍（<code>MacActivity</code> ＋ <code>StrictTicker</code>）</strong>：沒有 GUI 視窗的背景 CLI 很容易被 macOS 節電排程拉長 timer leeway，造成燈條忽然停頓接著補幀爆發。<code>MacActivity</code> 以 RAII 宣告 <code>NSActivityUserInitiated | NSActivityLatencyCritical</code> 並提升至 <code>QOS_CLASS_USER_INTERACTIVE</code>，再由 GCD <code>DISPATCH_TIMER_STRICT</code>（<code>0 ns</code> leeway）驅動 <code>RenderEngine</code>，確保每 16.67 ms 穩定送出一幀。</li>
+        <li><strong>免錄音權限的內建測試訊號源</strong>：只要加上 <code>--test-sweep</code>（依序掃描 14 頻帶中心頻率的 -12 dBFS 正弦波）或 <code>--test-file PATH</code>（透過 AudioToolbox <code>ExtAudioFile</code> 原生解碼 WAV／FLAC／MP3／M4A／AIFF），無需向系統申請「螢幕與系統音訊錄製」權限即可完整驅動 DSP、TUI 與實體燈條。</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="sec-3" class="swiss-band">
+    <aside class="swiss-aside">
+      <h2 class="swiss-band-title">三、14 頻帶 Biquad 濾波器組、AGC 與靜音歸零</h2>
+      <p class="swiss-aside-caption">以對數分佈的 14 組帶通濾波器取代 FFT，兼顧低頻解析度與低延遲。</p>
+    </aside>
+    <div class="swiss-body">
+      <p>許多頻譜專案直接拿 1,024 點 FFT 分組，但線性頻率刻度在 44.1 kHz 下每個 bin 寬達 43 Hz——低音區 40 Hz、63 Hz、100 Hz 幾乎擠在同一兩個 bin 裡，視覺上只有第一根柱子在狂跳。MuseVis 改採 <strong>14 組對數間隔的二階 Biquad 帶通濾波器（40 Hz – 16 kHz）</strong>，逐取樣直接計算，讓低頻鼓點、人聲中頻與鈸的高頻泛音各自落在獨立的壓克力柱上，並為每組頻帶獨立校準 Q 值與等響度補償增益：</p>
+
+      <figure class="swiss-figure">
+        <div class="swiss-fig-top">
+          <span><strong>FIG. 02</strong> / 14-BAND BIQUAD LAYOUT (CENTER HZ · Q · GAIN)</span>
+          <span>40 HZ — 16 KHZ</span>
+        </div>
+        <div class="swiss-svg-frame">
+          <svg viewBox="0 0 880 264" role="img" aria-label="14 頻帶 Biquad 參數圖譜：從 40 Hz 增益 1.70 倍、中頻 630 與 1k Hz 0.92 倍，到 16 kHz 1.25 倍的等響度補償分佈">
+            <g font-family="var(--font-mono)">
+              <!-- Horizontal reference lines (Baseline y=196, 1.0x at y=116, 1.7x at y=46) -->
+              <line x1="56" y1="46" x2="858" y2="46" stroke="var(--rule)" stroke-dasharray="3 3"/>
+              <text x="48" y="50" text-anchor="end" font-size="10.5" fill="var(--ink-muted)">1.7×</text>
+              <line x1="56" y1="116" x2="858" y2="116" stroke="var(--signal)" stroke-opacity="0.55" stroke-dasharray="4 3"/>
+              <text x="48" y="120" text-anchor="end" font-size="10.5" font-weight="600" fill="var(--signal)">1.0×</text>
+              <line x1="56" y1="196" x2="858" y2="196" stroke="var(--rule-heavy)" stroke-width="1.4"/>
+              <text x="48" y="200" text-anchor="end" font-size="10.5" fill="var(--ink-muted)">0.2×</text>
+
+              <!-- 14 Bars: x = 70 + i * 56, width = 38; y = 196 - (gain - 0.2) * 100 -->
+              <!-- 0: 40Hz, g=1.70, Q=1.10 -> h=150, y=46 -->
+              <rect x="70" y="46" width="38" height="150" rx="1" fill="var(--signal)" opacity="0.88"/>
+              <text x="89" y="38" text-anchor="middle" font-size="10" font-weight="600" fill="var(--ink)">1.70</text>
+              <text x="89" y="214" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--ink)">40</text>
+              <text x="89" y="230" text-anchor="middle" font-size="9.5" fill="var(--ink-muted)">Q1.10</text>
+
+              <!-- 1: 63Hz, g=1.55 -> h=135, y=61 -->
+              <rect x="126" y="61" width="38" height="135" rx="1" fill="var(--signal)" opacity="0.78"/>
+              <text x="145" y="53" text-anchor="middle" font-size="10" fill="var(--ink)">1.55</text>
+              <text x="145" y="214" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--ink)">63</text>
+              <text x="145" y="230" text-anchor="middle" font-size="9.5" fill="var(--ink-muted)">Q1.10</text>
+
+              <!-- 2: 100Hz, g=1.35 -> h=115, y=81 -->
+              <rect x="182" y="81" width="38" height="115" rx="1" fill="var(--signal)" opacity="0.68"/>
+              <text x="201" y="73" text-anchor="middle" font-size="10" fill="var(--ink)">1.35</text>
+              <text x="201" y="214" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--ink)">100</text>
+              <text x="201" y="230" text-anchor="middle" font-size="9.5" fill="var(--ink-muted)">Q1.10</text>
+
+              <!-- 3: 160Hz, g=1.15 -> h=95, y=101 -->
+              <rect x="238" y="101" width="38" height="95" rx="1" fill="var(--ink)" opacity="0.72"/>
+              <text x="257" y="93" text-anchor="middle" font-size="10" fill="var(--ink)">1.15</text>
+              <text x="257" y="214" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--ink)">160</text>
+              <text x="257" y="230" text-anchor="middle" font-size="9.5" fill="var(--ink-muted)">Q1.10</text>
+
+              <!-- 4: 250Hz, g=1.00 -> h=80, y=116 -->
+              <rect x="294" y="116" width="38" height="80" rx="1" fill="var(--ink)" opacity="0.62"/>
+              <text x="313" y="108" text-anchor="middle" font-size="10" fill="var(--ink)">1.00</text>
+              <text x="313" y="214" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--ink)">250</text>
+              <text x="313" y="230" text-anchor="middle" font-size="9.5" fill="var(--ink-muted)">Q1.15</text>
+
+              <!-- 5: 400Hz, g=0.95 -> h=75, y=121 -->
+              <rect x="350" y="121" width="38" height="75" rx="1" fill="var(--ink)" opacity="0.54"/>
+              <text x="369" y="113" text-anchor="middle" font-size="10" fill="var(--ink)">0.95</text>
+              <text x="369" y="214" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--ink)">400</text>
+              <text x="369" y="230" text-anchor="middle" font-size="9.5" fill="var(--ink-muted)">Q1.15</text>
+
+              <!-- 6: 630Hz, g=0.92 -> h=72, y=124 -->
+              <rect x="406" y="124" width="38" height="72" rx="1" fill="var(--ink)" opacity="0.50"/>
+              <text x="425" y="116" text-anchor="middle" font-size="10" fill="var(--ink)">0.92</text>
+              <text x="425" y="214" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--ink)">630</text>
+              <text x="425" y="230" text-anchor="middle" font-size="9.5" fill="var(--ink-muted)">Q1.15</text>
+
+              <!-- 7: 1.0k, g=0.92 -> h=72, y=124 -->
+              <rect x="462" y="124" width="38" height="72" rx="1" fill="var(--ink)" opacity="0.50"/>
+              <text x="481" y="116" text-anchor="middle" font-size="10" fill="var(--ink)">0.92</text>
+              <text x="481" y="214" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--ink)">1.0k</text>
+              <text x="481" y="230" text-anchor="middle" font-size="9.5" fill="var(--ink-muted)">Q1.20</text>
+
+              <!-- 8: 1.6k, g=0.95 -> h=75, y=121 -->
+              <rect x="518" y="121" width="38" height="75" rx="1" fill="var(--ink)" opacity="0.54"/>
+              <text x="537" y="113" text-anchor="middle" font-size="10" fill="var(--ink)">0.95</text>
+              <text x="537" y="214" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--ink)">1.6k</text>
+              <text x="537" y="230" text-anchor="middle" font-size="9.5" fill="var(--ink-muted)">Q1.20</text>
+
+              <!-- 9: 2.5k, g=1.00 -> h=80, y=116 -->
+              <rect x="574" y="116" width="38" height="80" rx="1" fill="var(--ink)" opacity="0.62"/>
+              <text x="593" y="108" text-anchor="middle" font-size="10" fill="var(--ink)">1.00</text>
+              <text x="593" y="214" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--ink)">2.5k</text>
+              <text x="593" y="230" text-anchor="middle" font-size="9.5" fill="var(--ink-muted)">Q1.25</text>
+
+              <!-- 10: 4.0k, g=1.05 -> h=85, y=111 -->
+              <rect x="630" y="111" width="38" height="85" rx="1" fill="var(--ink)" opacity="0.68"/>
+              <text x="649" y="103" text-anchor="middle" font-size="10" fill="var(--ink)">1.05</text>
+              <text x="649" y="214" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--ink)">4.0k</text>
+              <text x="649" y="230" text-anchor="middle" font-size="9.5" fill="var(--ink-muted)">Q1.25</text>
+
+              <!-- 11: 6.3k, g=1.12 -> h=92, y=104 -->
+              <rect x="686" y="104" width="38" height="92" rx="1" fill="var(--ink)" opacity="0.74"/>
+              <text x="705" y="96" text-anchor="middle" font-size="10" fill="var(--ink)">1.12</text>
+              <text x="705" y="214" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--ink)">6.3k</text>
+              <text x="705" y="230" text-anchor="middle" font-size="9.5" fill="var(--ink-muted)">Q1.30</text>
+
+              <!-- 12: 10k, g=1.18 -> h=98, y=98 -->
+              <rect x="742" y="98" width="38" height="98" rx="1" fill="var(--signal)" opacity="0.68"/>
+              <text x="761" y="90" text-anchor="middle" font-size="10" fill="var(--ink)">1.18</text>
+              <text x="761" y="214" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--ink)">10k</text>
+              <text x="761" y="230" text-anchor="middle" font-size="9.5" fill="var(--ink-muted)">Q1.30</text>
+
+              <!-- 13: 16k, g=1.25 -> h=105, y=91 -->
+              <rect x="798" y="91" width="38" height="105" rx="1" fill="var(--signal)" opacity="0.80"/>
+              <text x="817" y="83" text-anchor="middle" font-size="10" font-weight="600" fill="var(--ink)">1.25</text>
+              <text x="817" y="214" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--ink)">16k</text>
+              <text x="817" y="230" text-anchor="middle" font-size="9.5" fill="var(--ink-muted)">Q1.30</text>
+
+              <text x="464" y="254" text-anchor="middle" font-size="10.5" fill="var(--ink-muted)">CENTER FREQUENCY (HZ) · ENVELOPE ATTACK 4ms / RELEASE 180ms · AGC 32× SENSITIVITY</text>
+            </g>
+          </svg>
+        </div>
+        <figcaption>圖 2｜<code>kTeensyBandLayout</code> 14 頻帶參數分佈：低頻與極高頻適度拉升增益、隨頻率收窄 Q 值，讓音樂能量在 14 欄壓克力板上呈現平衡動態。</figcaption>
+      </figure>
+
+      <p>在 <code>FilterBankProcessor.cpp</code> 裡，每個取樣先混成單聲道、通過 14 組 Biquad，再以 <strong>4 ms attack / 180 ms release</strong> 的非對稱指數包絡平滑，讓鼓點衝得夠快、落得自然。接著由自動增益控制（AGC）依據當前活躍頻帶的均值動態調整正規化基準（attack <code>0.90</code>、release <code>0.995</code>）；搭配 <code>kSensitivity = 32×</code> 門檻設計，讓歌曲尾聲的小聲淡出依然看得見，同時確保 <code>-80 dBFS</code> 白噪音維持全暗。若連續 20 幀低於靜音門檻，會觸發 <strong>Quiet Reset</strong> 徹底清空濾波器內部狀態與 AGC 基準，音樂一停燈條乾脆全滅。</p>
+    </div>
+  </section>
+
+  <section id="sec-4" class="swiss-band">
+    <aside class="swiss-aside">
+      <h2 class="swiss-band-title">四、<code>MVL1</code> USB 協定、IOKit 自動探索與可測試韌體</h2>
+      <p class="swiss-aside-caption">主機與 Pico 共用單一標頭檔；不用實機就能把韌體狀態機跑完單元測試。</p>
+    </aside>
+    <div class="swiss-body">
+      <p>主機端與 Pico H 韌體共用同一份 header-only 的 <code>include/musevis/LedProtocol.h</code>，確保編碼與解碼永遠不會出現版本分岔。280 顆燈珠一幀封包剛好 <strong>856 bytes</strong>，在 60 FPS 下頻寬僅約 <strong>51.4 KB/s</strong>，USB CDC 游刃有餘：</p>
+
+      <div class="dossier-table-wrap">
+        <table class="dossier-table">
+          <thead>
+            <tr>
+              <th>Byte Offset</th>
+              <th>欄位</th>
+              <th>規格與錯誤處理</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="col-off">0–3</td><td class="col-field">Magic</td><td>固定 ASCII <code>MVL1</code>，解碼器以滑動視窗對齊封包開頭</td></tr>
+            <tr><td class="col-off">4–5</td><td class="col-field">Version / Flags</td><td>版本固定 <code>1</code>、保留位元必須為 <code>0</code></td></tr>
+            <tr><td class="col-off">6–7</td><td class="col-field">LED Count</td><td><code>uint16</code> little-endian（280）；若與 <code>expectedCount</code> 不符，在 12-byte Header 階段立刻拒絕</td></tr>
+            <tr><td class="col-off">8–11</td><td class="col-field">Sequence</td><td><code>uint32</code> little-endian 單調遞增幀序號，供診斷掉幀</td></tr>
+            <tr><td class="col-off">12–851</td><td class="col-field">RGB Payload</td><td>280 × 3 bytes，已依 serpentine 蛇形走線排好（偶數欄由下而上、奇數欄由上而下）</td></tr>
+            <tr><td class="col-off">852–855</td><td class="col-field">CRC-32</td><td>ISO-HDLC 多項式 <code>0xedb88320</code>，涵蓋整包前 852 bytes</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>三個特別耐操的軟硬體邊界設計</h3>
+      <ul>
+        <li><strong>IOKit 自動探索 ＋ 獨占非阻塞寫入</strong>：<code>MacSerialDiscovery</code> 直接呼叫 macOS IOKit 掃描 USB VID <code>0x2E8A</code>（Raspberry Pi）的 <code>/dev/cu.usbmodem*</code>；只有偵測到唯一一台 Pico H 時才自動連線，避免誤寫其他序列裝置。開啟後立刻加上 <code>TIOCEXCL</code> 與 <code>flock</code> 防止雙開互撞，所有寫入都經過 <code>select()</code> 逾時保護，實體拔線或換埠重插時自動重連，絕不卡死音訊執行緒。</li>
+        <li><strong>保色相亮度限幅（<code>capPixel()</code>）</strong>：WS2812B 280 顆全白滿載電流極高，除了主機端 <code>--brightness</code>，韌體端也鎖了一道編譯期硬上限（例如 <code>cap32</code>）。但若把 R／G／B 三通道各自 clamp 到上限，橘色 <code>(255, 88, 0)</code> 會被硬切變成黃色 <code>(32, 32, 0)</code>。<code>capPixel()</code> 改用三通道最大值做等比整數縮放，嚴守安全電流同時完整保住色相。</li>
+        <li><strong>零 SDK 依賴的韌體狀態機（<code>FrameController.h</code>）</strong>：Pico 的解包、100 ms 殘包逾時重置、500 ms 斷流自動熄燈、USB 斷線歸零與 60 Hz 節流全部寫成純 C++17 模板類別，完全不依賴 Pico SDK，並且全零初始化以落在 <code>.bss</code> 省下 Flash。結果是這份真實韌體邏輯可以直接被 macOS 主機編譯並納入 CTest，用虛擬微秒時鐘精準測過每一條逾時與斷線分支。</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="sec-5" class="swiss-band">
+    <aside class="swiss-aside">
+      <h2 class="swiss-band-title">五、TUI 雙輸出與 20/20 無硬體整合測試</h2>
+      <p class="swiss-aside-caption">不必接上燈條，在終端機與 CI 裡就能驗證整條訊號鏈。</p>
+    </aside>
+    <div class="swiss-body">
+      <p>硬體專案最怕每次改一行 DSP 參數就得插上電源與燈條肉眼驗收。MuseVis 從第一天就把「無硬體可驗證」做成一等公民：</p>
+      <div class="matrix-list">
+        <div class="matrix-row">
+          <div class="matrix-idx">01</div>
+          <div><strong>30 FPS 真彩終端機（<code>musevis-tui</code>）</strong>：直接讀取同一份 <code>SharedState</code>，在終端機繪製 14 欄 ANSI 24-bit 色彩頻譜與 Peak Hold 頂點指標，並於底部即時印出 <code>--stats</code>（chunks、延遲微秒數、幀序號與峰值頻帶），調校 DSP 聽感完全不必接硬體。</div>
+        </div>
+        <div class="matrix-row">
+          <div class="matrix-idx">02</div>
+          <div><strong>虛擬 Pico H 端到端整合測試（<code>--fake-pico</code>）</strong>：<code>scripts/led_test.py</code> 在 PTY 上模擬一台真實 Pico H，用內建 14 頻帶掃頻跑完 14 秒完整訊號鏈，逐幀解碼 <code>MVL1</code>、校驗 CRC-32，並反向驗證每一秒點亮的精確是對應那一欄的 serpentine 燈珠座標。</div>
+        </div>
+        <div class="matrix-row">
+          <div class="matrix-idx">03</div>
+          <div><strong>20 / 20 CTest 零警告基線</strong>：涵蓋重取樣精度、chunk 邊界、濾波器頻帶平衡、AGC 靜音門檻、<code>MVL1</code> 協定容錯、Pico <code>FrameController</code> 逾時熄燈、TUI 渲染與假硬體整合測試——讓 C++ 系統程式與嵌入式韌體擁有跟純軟體專案同等級的回歸防護。</div>
+        </div>
+      </div>
+
+      <div class="swiss-note">
+        <div class="swiss-note-tag">Hardware Companion</div>
+        <div>想看這套軟體驅動的實體硬體長什麼樣子？前往〈<a href="../musevis-wiring/">MuseVis 組裝與接線</a>〉旋轉展開 3D 透明壓克力疊板模型，檢視 14 欄 serpentine 燈條配線、470 Ω 訊號電阻與獨立 5 V 電源施工步驟；完整程式碼與建置腳本公開於 <a href="https://github.com/Jimmy-Prime/MuseVis" rel="noopener">GitHub：Jimmy-Prime/MuseVis</a>。</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="swiss-footer">
+  <div class="swiss-footer-inner">
+    <span>JIMMY-PRIME // MUSEVIS ARCHITECTURE</span>
+    <span>UPDATED <time datetime="2026-12-16">2026-12-16</time></span>
+    <a href="../musevis-wiring/">3D 接線圖解</a>
+    <a href="../">← 回到全部作品</a>
+  </div>
+</footer>
+<script src="../assets/prime/prime.js?v=20261214" defer></script>
+</body>
+</html>
