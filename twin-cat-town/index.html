@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-Hant-TW" data-archetype="instrument">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>雙貓城 Twin Cat Town · 3D 蒸氣龐克互動港城 · Jimmy-Prime</title>
+<meta name="description" content="以 Three.js 程序化建構的中世紀蒸氣龐克海港：26 棟可點擊建築、擎日天儀太陽儀、即時日夜與暮光陰影、可調時鐘與行駛船艇，並串聯站內公開作品導覽。">
+<link rel="preload" href="../assets/prime/fonts/ibm-plex-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/prime/fonts/ibm-plex-mono-500-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+(function(){var r=document.documentElement,c;try{c=localStorage.getItem('prime-color-scheme');if(!c){var o=localStorage.getItem('theme');if(o==='light'||o==='dark'){c=o;localStorage.setItem('prime-color-scheme',c);localStorage.removeItem('theme');}}}catch(e){}if(c!=='light'&&c!=='dark')c='auto';r.dataset.colorSchemeChoice=c;r.dataset.colorScheme=c!=='auto'?c:matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';})();
+</script>
+<link rel="stylesheet" href="../assets/prime/prime.css?v=20261214">
+<link rel="stylesheet" href="style.css?v=20261216b">
+<link rel="icon" href="../assets/prime/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/prime/apple-touch-icon.png" sizes="180x180">
+</head>
+<body class="town-page">
+<a class="skip-link" href="#mainContent">跳至主要內容</a>
+
+<header class="swiss-bar">
+  <div class="swiss-bar-inner">
+    <a class="swiss-brand" href="../" aria-label="Jimmy-Prime 首頁">
+      <span class="swiss-square" aria-hidden="true"></span>
+      <span>Jimmy-Prime<span class="swiss-path"> / Twin Cat Town</span></span>
+    </a>
+    <div class="swiss-bar-right">
+      <nav class="swiss-nav" aria-label="頁面導覽">
+        <a href="../">全部作品</a>
+      </nav>
+      <button class="swiss-bar-btn" type="button" id="openTownInfo" aria-haspopup="dialog" aria-controls="townInfoDialog">技術說明</button>
+      <button class="swiss-bar-btn" type="button" popovertarget="schemeMenu" aria-label="外觀" title="外觀">
+        <svg class="prime-icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm8,16.37a86.4,86.4,0,0,1,16,3V212.67a86.4,86.4,0,0,1-16,3Zm32,9.26a87.81,87.81,0,0,1,16,10.54V195.83a87.81,87.81,0,0,1-16,10.54ZM40,128a88.11,88.11,0,0,1,80-87.63V215.63A88.11,88.11,0,0,1,40,128Zm160,50.54V77.46a87.82,87.82,0,0,1,0,101.08Z"/></svg>
+        <span class="btn-lbl">外觀</span>
+      </button>
+    </div>
+  </div>
+</header>
+<div id="schemeMenu" class="prime-popover" role="group" aria-label="外觀" popover="manual" data-prime-popover>
+  <button type="button" data-scheme-choice="light" aria-pressed="false">淺色</button>
+  <button type="button" data-scheme-choice="dark" aria-pressed="false">深色</button>
+  <button type="button" data-scheme-choice="auto" aria-pressed="false">自動</button>
+</div>
+
+<main id="mainContent" class="town-main">
+  <section id="townScreen" aria-label="雙貓城 3D 互動地圖">
+    <h1 class="town-loading">雙貓城 · Twin Cat Town</h1>
+  </section>
+</main>
+
+<dialog id="townInfoDialog" class="town-dialog" aria-labelledby="townInfoTitle">
+  <div class="town-dialog-head">
+    <h2 id="townInfoTitle">雙貓城 · Twin Cat Town 技術說明</h2>
+    <button type="button" class="town-dialog-close" id="closeTownInfo" aria-label="關閉技術說明">ESC 關閉</button>
+  </div>
+  <div class="town-dialog-body">
+    <p>一座完全以程式碼在瀏覽器內程序化建構的中世紀蒸氣龐克港城。整座島嶼由六大城區、26 棟可點擊建築與廣場中央的「擎日天儀」太陽儀組成；多棟工坊直接串聯本站已公開的系統架構筆記與互動工具，可在城鎮誌或點選建築後直接前往閱讀。</p>
+    <p>場景採用單頁離線可用的 Three.js 管線，包含真實地形高程網格、日夜與暮光天球光影、可調倍速時鐘（0.25× 至 4× 與暫停）、水面鏡像倒影、自動航行船艇與防穿屋頂的鏡頭高度保護；並完整支援 <code>prefers-reduced-motion</code> 與鍵盤操作（<code>Q</code>/<code>E</code> 旋轉、<code>F</code> 切換船艇、<code>Home</code> 回到全景）。</p>
+    <div class="swiss-spec-table" aria-label="場景規格">
+      <div class="swiss-spec-row"><span class="swiss-spec-key">Category</span><span class="swiss-spec-val is-signal">3D 互動作品地圖</span></div>
+      <div class="swiss-spec-row"><span class="swiss-spec-key">Landmarks</span><span class="swiss-spec-val">6 Districts · 26 Buildings + Orrery</span></div>
+      <div class="swiss-spec-row"><span class="swiss-spec-key">Lighting</span><span class="swiss-spec-val">Real-Time Day / Twilight / Night</span></div>
+      <div class="swiss-spec-row"><span class="swiss-spec-key">Controls</span><span class="swiss-spec-val">Orbit · Pan · Zoom · Keys Q / E / F</span></div>
+      <div class="swiss-spec-row"><span class="swiss-spec-key">Published</span><span class="swiss-spec-val"><time datetime="2026-12-16">2026-12-16</time></span></div>
+    </div>
+    <p class="town-dialog-credits">Engine: Three.js (MIT) bundled via esbuild · PBR Surface Atlases: Poly Haven (CC0) · Runs 100% client-side with zero backend requests.</p>
+  </div>
+</dialog>
+
+<footer class="swiss-footer town-footer">
+  <div class="swiss-footer-inner">
+    <span>JIMMY-PRIME // TWIN CAT TOWN</span>
+    <span class="town-footer-meta">THREE.JS (MIT) · POLY HAVEN (CC0) · 26 LANDMARKS</span>
+    <a href="../">← 回到全部作品</a>
+  </div>
+</footer>
+
+<script src="../assets/prime/prime.js?v=20261214" defer></script>
+<script type="module">
+  import { mountTown } from './scripts/view.js';
+  const root = document.getElementById('townScreen');
+  if (root) mountTown(root);
+
+  const dialog = document.getElementById('townInfoDialog');
+  const openBtn = document.getElementById('openTownInfo');
+  const closeBtn = document.getElementById('closeTownInfo');
+  if (dialog && openBtn && closeBtn) {
+    openBtn.addEventListener('click', () => dialog.showModal());
+    closeBtn.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', e => {
+      if (e.target === dialog) dialog.close();
+    });
+  }
+</script>
+</body>
+</html>
