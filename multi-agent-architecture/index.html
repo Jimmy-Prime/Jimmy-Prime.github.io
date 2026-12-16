@@ -133,7 +133,7 @@
       </figure>
     </div>
     <div class="swiss-body">
-      <p>這套目錄能長期維持下來，靠的是三個寫死的習慣：</p>
+      <p>平常維護這套目錄主要守這幾件事：</p>
       <ul>
         <li><strong>入口卡不抄 README</strong>：<code>handoff/</code> 裡每張卡只留四樣東西：路徑、跨專案介面、紅線、任務分流指標。實作細節全部留在各 repo 自己的文件，不然兩邊沒多久就會不同步。</li>
         <li><strong>用到再讀</strong>：每次開場只讀跟當下任務有關的 1–2 張卡；真的碰到特定細項（像是資料清洗規則或硬體接線規格）才去翻 <code>reference/</code>。</li>
@@ -142,7 +142,7 @@
 
       <div class="swiss-note">
         <div class="swiss-note-tag">Note</div>
-        <div>實務上用下來，AI 表現不穩定很多時候不是模型不夠強，而是把一整包過時或無關的文件全倒進 context。先界定哪些東西「不用讀、不能讀」，效果比堆更多背景說明明顯得多。</div>
+        <div>實務上用下來，AI 表現不穩定很多時候是因為一整包過時或無關的文件全被倒進 context。先界定哪些東西「不用讀、不能讀」，效果比堆更多背景說明明顯得多。</div>
       </div>
     </div>
   </section>
@@ -194,7 +194,7 @@
     </div>
     <div class="swiss-body">
       <p>遇到架構抉擇、難解的 bug 或重要規格審查時，不想只聽單一模型的說法，也懶得手動開四個視窗複製貼上，於是寫了一支多模型會診腳本（<code>agent-council</code>）。主控當主持人，把同一份中立的 <code>prompt.md</code> 同時平行丟給幾個不同家族的模型，各自獨立分析、互相看不到答案，最後由主持人比對分歧再查證定案。</p>
-      <p>後來把這支腳本從「只讀討論」擴充到「可以實際跑程式查證（<code>exec</code> 模式）」時，踩到三個滿意外的安全坑：</p>
+      <p>後來把這支腳本從「唯讀討論」擴充到「可以實際跑程式查證（<code>exec</code> 模式）」時，踩到三個滿意外的安全坑：</p>
 
       <h3 class="pit-heading"><span class="pit-code">坑 1</span><span>別把 CLI 的 plan mode 當成唯讀沙盒</span></h3>
       <p>不少 CLI 有 <code>--mode plan</code> 或 <code>--permission-mode plan</code>，名字聽起來像只看不改。但實測發現有些 CLI 在 plan 模式下照樣能跑 shell 指令，甚至在 headless 模式會自動放行 <code>touch</code>、<code>mkdir</code> 或寫檔。<strong>軟性的模式旗標不能拿來當安全邊界。</strong></p>
@@ -222,7 +222,7 @@
     </div>
     <div class="swiss-body">
       <ol>
-        <li><strong>APFS Copy-on-Write 副本（<code>clonefile</code>）</strong>：每次開會診，腳本直接呼 macOS <code>libc.clonefile()</code> 幫每位成員建一份專案目錄的 APFS clone。上萬個檔案大概 0.2 秒就建完，沒寫入前幾乎不佔空間，建完立刻把副本裡的 <code>.env</code> 全刪掉。這樣每個模型都能在自己副本裡改檔、跑 Python 或 <code>pytest</code>，不會弄髒原目錄，彼此也不會打架。</li>
+        <li><strong>APFS Copy-on-Write 副本（<code>clonefile</code>）</strong>：每次開會診，腳本直接呼叫 macOS <code>libc.clonefile()</code> 幫每位成員建一份專案目錄的 APFS clone。上萬個檔案大概 0.2 秒就建完，沒寫入前幾乎不佔空間，建完立刻把副本裡的 <code>.env</code> 全刪掉。這樣每個模型都能在自己副本裡改檔、跑 Python 或 <code>pytest</code>，不會弄髒原目錄，彼此也不會打架。</li>
         <li><strong>依 CLI 特性決定用 OS Sandbox 還是 <code>PreToolUse</code> Tool Gate</strong>：
           <ul>
             <li><strong>不用讀 Keychain 的 CLI</strong>：直接用 <code>sandbox-exec</code> 載入動態產生的 Seatbelt profile 啟動。讀取面擋掉 <code>$HOME</code> 下的敏感路徑（<code>.ssh</code>、<code>.aws</code>、Keychains、各 CLI 憑證檔）、<code>.env</code> 和其他會診成員的輸出目錄；寫入面只放行它自己的 APFS 副本和暫存區。</li>

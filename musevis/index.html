@@ -115,7 +115,7 @@
     </div>
     <div class="swiss-body">
       <p>以前這套程式是跑在 Linux／Raspberry Pi 上用 libpulse 抓音訊。換到 Mac 之後，常見的做法是裝 BlackHole 這類虛擬音效卡再建 Multi-Output Device，但這樣系統音量鍵會直接失效，換耳機或外接 DAC 也常會突然沒聲音，用起來很煩。</p>
-      <p>後來 macOS 14.2 加了原生的 <strong>Core Audio Process Tap</strong>，乾脆把原本 Raspberry Pi、Linux 和 libpulse 的程式碼全部砍掉，改成單純的兩邊：Mac 只讀側錄正在播放的聲音，做完所有 DSP 和畫面計算，再用一條 USB 把整幀 RGB 資料送給 Raspberry Pi Pico H，Pico 單純靠 RP2040 PIO 輸出 800 kbit/s 的 WS2812B 訊號就好。</p>
+      <p>後來 macOS 14.2 加了原生的 <strong>Core Audio Process Tap</strong>，乾脆把原本 Raspberry Pi、Linux 和 libpulse 的程式碼全部砍掉，改成單純的兩邊：Mac 唯讀側錄正在播放的聲音，做完所有 DSP 和畫面計算，再用一條 USB 把整幀 RGB 資料送給 Raspberry Pi Pico H，Pico 單純靠 RP2040 PIO 輸出 800 kbit/s 的 WS2812B 訊號就好。</p>
     </div>
     <div class="swiss-body swiss-wide">
       <figure class="swiss-figure">
@@ -175,7 +175,7 @@
               <text x="30" y="219" font-size="13.5" font-weight="600" fill="var(--ink)">musevis-tui（30 FPS 真彩終端）</text>
               <text x="30" y="241" font-size="11.5" fill="var(--ink-muted)">• 獨立平滑與 Peak Hold 頂點指標</text>
               <text x="30" y="259" font-size="11.5" fill="var(--ink-muted)">• 非阻塞寫出，無需硬體即可調校聽感</text>
-              <text x="30" y="277" font-family="var(--font-mono)" font-size="10.5" fill="var(--ink-soft)">--test-sweep / --stats 實時監測</text>
+              <text x="30" y="277" font-family="var(--font-mono)" font-size="10.5" fill="var(--ink-soft)">--test-sweep / --stats 即時監測</text>
 
               <!-- Branch B: LED Render -> USB -> Pico H -->
               <rect x="322" y="176" width="262" height="114" rx="2" fill="var(--plate)" stroke="var(--rule-heavy)" stroke-width="1.5"/>

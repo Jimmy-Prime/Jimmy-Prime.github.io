@@ -347,7 +347,7 @@
             <tr><td class="col-id">F06</td><td class="col-mod">習慣紀錄</td><td>自訂週期與補登打卡、保留原紀錄的軟復原（void timestamp）與跨機合併</td><td class="col-src">PersonalLibrary v1</td></tr>
             <tr><td class="col-id">F07</td><td class="col-mod">天文與節氣</td><td>縣市月相、下次滿月與二十四節氣，內建離線包並附雜湊校驗</td><td class="col-src">CWA 公開天文資源</td></tr>
             <tr><td class="col-id">F08</td><td class="col-mod">活動節奏</td><td>今日步數與運動分鐘數對照個人基線</td><td class="col-src">HealthKit</td></tr>
-            <tr><td class="col-id">F09</td><td class="col-mod">每日離線卡</td><td>依本地日期顯示單字、提問或科學短識，支援收藏、略過與筆記</td><td class="col-src">內建離線卡庫</td></tr>
+            <tr><td class="col-id">F09</td><td class="col-mod">每日離線卡</td><td>依本機日期顯示單字、提問或科學短識，支援收藏、略過與筆記</td><td class="col-src">內建離線卡庫</td></tr>
             <tr><td class="col-id">F10</td><td class="col-mod">年度格點</td><td>可選週起始日的 54 週年度視覺化網格，依實際 365／366 天算至小數第一位</td><td class="col-src">純本機 Gregorian 計算</td></tr>
             <tr><td class="col-id">F11</td><td class="col-mod">台股收盤</td><td>自選台股或加權指數收盤漲跌摘要</td><td class="col-src">TWSE 公開資料</td></tr>
             <tr><td class="col-id">F12</td><td class="col-mod">居家端點</td><td>讀取自訂 HTTPS 端點回傳的單筆狀態觀測值</td><td class="col-src">URLSession ＋ Keychain</td></tr>
@@ -455,7 +455,7 @@
       <p>一般天氣 App 常會把使用者的經緯度寫進快取，甚至直接送給外部 API。這邊的做法是在 App 裡內建一份從全台 22 縣市整理出來的鄉鎮代表點表：前景進來的時候只做一次單次定位（不開持續追蹤），在裝置本機算完最近的鄉鎮名稱，就把原始經緯度丟掉（離所有代表點超過 100 公里就直接拒絕）。之後背景更新只拿快取裡的鄉鎮名去抓預報，完全不會再叫醒 GPS。</p>
 
       <h3 class="pit-heading"><span class="pit-code">細節 2</span><span>缺資料就老實留空或標記，不自己補值</span></h3>
-      <p>錶面和鎖定螢幕空間很小，寫久了很容易想說「這邊缺一筆，乾脆幫它算個大概的值補上去」，但其實這樣反而更會誤導自己。後來乾脆把幾條底線直接寫進單元測試：</p>
+      <p>錶面和鎖定螢幕空間很小，寫久了很容易想說「這邊缺一筆，乾脆幫它算個大概的值補上去」，但這樣反而容易誤導自己。後來乾脆把幾條底線直接寫進單元測試：</p>
       <ul>
         <li><strong>天氣不硬湊</strong>：原始資料沒給每日高低溫就不顯示，也不做內插；已經過期的時段不會拿來充當「現在」。如果新版預報還沒覆蓋到目前這個整點，就先留著同鄉鎮還沒過期的舊預報，並保留它原本的抓取時間來算過期提示。</li>
         <li><strong>戶外窗口不跨洞硬接</strong>：中間有缺值或條件不符的整點就直接斷開，每一小時都留著通過或失敗的原因方便看；判斷白天黑夜一律對照官方縣市日出日落，不用 06:00–18:00 隨便帶過。</li>
@@ -480,7 +480,7 @@
       <p>不過不架後端、雙機各自運作也有幾個換來的代價：</p>
       <ul>
         <li><strong>憑證同步比較手動</strong>：為了不讓 key 進背景暫存佇列，同步 API key 時一定要 iPhone 和 Watch 同時開在前景，換機或重灌的時候會多一個步驟。</li>
-        <li><strong>公開 API 的髒活得自己扛</strong>：沒有後端幫忙整理格式和快取，CWA、TDX、TWSE 的欄位變動、缺值和逾時都得在 App 端自己處理。</li>
+        <li><strong>公開 API 的格式和例外得自己扛</strong>：沒有後端幫忙整理格式和快取，CWA、TDX、TWSE 的欄位變動、缺值和逾時都得在 App 端自己處理。</li>
         <li><strong>實機部署多一道工</strong>：採用內嵌 Watch App 之後，開發時不能偷懶只重裝手錶端，每次都要 iPhone 和 Watch 一起 build 一起裝。</li>
       </ul>
       <p>以自己日常使用的需求來說，這些麻煩換掉維護一台伺服器的成本還算划算。之後如果還有什麼常看的資訊想放到錶面，再直接往裡面加模組就好。</p>

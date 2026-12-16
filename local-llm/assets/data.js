@@ -458,7 +458,7 @@ window.PLAN = {
       ['oMLX PR #5058：oQ4e 的 A8 prefill', 'https://github.com/jundot/omlx/pull/5058'],
       ['oMLX PR #5155：A8 改回預設關閉、CED 開關的 KL', 'https://github.com/jundot/omlx/pull/5155'],
       ['oMLX #5108：A8＋CED 的 thinking 迴圈與當機回報', 'https://github.com/jundot/omlx/issues/5108'],
-      ['oMLX #5165：沒設 wired limit 時卸載模型會把上限重設成 0', 'https://github.com/jundot/omlx/issues/5165'],
+      ['oMLX #5165：沒設 wired limit 時釋放模型會把上限重設成 0', 'https://github.com/jundot/omlx/issues/5165'],
       ['oMLX #4981：M5 Ultra 256GB 的 wired 記憶體掉落、watchdog panic 與 MLX_METAL_RESIDENCY_REFRESH_INTERVAL_MS 避開法（11/23–11/25）', 'https://github.com/jundot/omlx/issues/4981'],
       ['omlx.ai：M5 Ultra 512GB 的 DeepSeek oQ4e-mtp 社群上傳', 'https://omlx.ai/benchmarks/performance/qkplej9w'],
       ['omlx.ai：M5 Ultra 512GB 的 Qwen oQ8e-mtp 社群上傳', 'https://omlx.ai/benchmarks/performance/ydww52ji'],

@@ -228,7 +228,7 @@
         <li><strong>Fail-Closed 准入、聊天室不放控制指令</strong>：只收指定伺服器與頻道（或其討論串）內、真的帶有字面 <code>&lt;@bot&gt;</code> 的人類訊息。單純按「回覆」帶出的 ping 不算，所有 bot 發的訊息直接略過；私訊（DM）只收擁有者。另外 <strong>Discord 端沒有任何 <code>/model</code> 或 <code>/new</code> 之類的管理指令</strong>，所有輸入都只當一般對話處理，切後端或重啟服務一律從本機 <code>agent-gateway</code> CLI 做。</li>
         <li><strong>多 Bot 避免搶開討論串</strong>：在主頻道同時點名多個 bot 時，如果各自開串會把討論拆掉。<code>ThreadRouter</code> 在呼叫 REST 查既有討論串之前，會先掛上 <code>on_thread_create</code> 事件 waiter 避免漏接；如果偵測到一起被點名的其他 bot 先用 seed message 開了串（同時檢查該訊息確實是回覆原訊息或內含原訊息的 <code>discord.com/channels/...</code> 連結、同伺服器同頻道、且非 webhook），最多等 2 秒就直接共用同一個討論串，不靠標題相似度或時間戳去猜。</li>
         <li><strong>每個討論串各自排隊並合併追問</strong>：收到合格請求時，先在任何 <code>await</code> 前把 <code>message.id</code> 塞進去重集合（保留最近 4,096 筆），再記下當下的 <code>snapshot</code> 訊息上界。全域用 <code>asyncio.Semaphore(3)</code> 限制同時跑的討論串數；同一個討論串在思考期間多進來的幾則訊息，會合併成下一個 turn 一次交給模型回，不會重疊跑也不會互蓋工作目錄。</li>
-        <li><strong>只存 ID 的增量游標，換後端自動補抓歷史</strong>：SQLite 裡只有 <code>sessions</code>、<code>cursors</code>、<code>represented_triggers</code> 三張表，<strong>不存任何聊天文字</strong>。平常原生 CLI session 自己記得前面的對話，gateway 只需要拉 <code>(cursor, upper)</code> 區間裡新增的他人或其他 bot 訊息；視窗從舊到新消化，超出字元或則數上限就留給下個 turn，不會默默丟掉。而且<strong>只有這個 turn 成功才推進 cursor</strong>；如果本機熱切換了 backend 或原生 session 不見了，<code>hydrated</code> 狀態會自動觸發全量重載，把開串訊息跟 gateway 自己先前講過的話（標上 <code>from_this_gateway</code>）一起餵給新後端。</li>
+        <li><strong>只存 ID 的增量游標，換後端自動補抓歷史</strong>：SQLite 裡只有 <code>sessions</code>、<code>cursors</code>、<code>represented_triggers</code> 三張表，<strong>不存任何聊天文字</strong>。平常原生 CLI session 自己記得前面的對話，gateway 只需要拉 <code>(cursor, upper)</code> 區間裡新增的他人或其他 bot 訊息；視窗從舊到新消化，超出字元或則數上限就留給下個 turn，不會默默丟掉。而且<strong>只有這個 turn 成功才推進 cursor</strong>；如果本機熱切換了 backend 或原生 session 不見了，<code>hydrated</code> 狀態會自動觸發完整重載，把開串訊息跟 gateway 自己先前講過的話（標上 <code>from_this_gateway</code>）一起餵給新後端。</li>
       </ul>
     </div>
   </section>
@@ -319,14 +319,14 @@ attachment: attachments/134908-0-spec.png (image/png, 48210 bytes)
             <tr>
               <td class="col-dim">出站網路能力</td>
               <td><code>WebSearch</code>、<code>WebFetch</code>、<code>Bash</code> 皆可連網</td>
-              <td><code>web_search="live"</code>，顯式開啟 <code>sandbox_workspace_write.network_access=true</code></td>
+              <td><code>web_search="live"</code>，明確開啟 <code>sandbox_workspace_write.network_access=true</code></td>
               <td><code>search_web</code> 可用；OS 沙盒預設斷網，須在 <code>permissions.allow</code> 加 <code>read_url(*)</code> 才開出站 DNS／HTTP</td>
             </tr>
             <tr>
               <td class="col-dim">Session 接續與檢查</td>
               <td><code>--resume &lt;id&gt;</code>，解析結尾 JSON 的 <code>session_id</code></td>
-              <td><code>codex exec resume</code> 必須用 <code>-c</code> 重新顯式帶入全部沙盒與審批參數</td>
-              <td>先檢查本地 conversation 檔是否存在，跑完再核對回傳 ID 是否一致，防靜默開新對話</td>
+              <td><code>codex exec resume</code> 必須用 <code>-c</code> 重新明確帶入全部沙盒與核准參數</td>
+              <td>先檢查本機 conversation 檔是否存在，跑完再核對回傳 ID 是否一致，防靜默開新對話</td>
             </tr>
           </tbody>
         </table>
@@ -378,7 +378,7 @@ attachment: attachments/134908-0-spec.png (image/png, 48210 bytes)
               <text x="318" y="220" font-family="var(--font-mono)" font-size="11.5" fill="var(--ink-muted)">• --ignore-user-config / rules</text>
               <text x="318" y="240" font-family="var(--font-mono)" font-size="11.5" fill="var(--ink-muted)">• sandbox_mode="workspace-write"</text>
               <text x="318" y="260" font-family="var(--font-mono)" font-size="11.5" fill="var(--ink-muted)">• approvals_reviewer="auto_review"</text>
-              <text x="318" y="280" font-family="var(--font-mono)" font-size="11.5" fill="var(--ink-muted)">• resume 必用 -c 顯式重帶參數</text>
+              <text x="318" y="280" font-family="var(--font-mono)" font-size="11.5" fill="var(--ink-muted)">• resume 必用 -c 明確重帶參數</text>
               <text x="318" y="308" font-size="11.5" fill="var(--ink-soft)">特色：圖片走 -i 旗標，文字走 stdin</text>
 
               <!-- Backend 3: Agy -->
@@ -401,7 +401,7 @@ attachment: attachments/134908-0-spec.png (image/png, 48210 bytes)
       <h3>四個實際跑才踩到的坑</h3>
 
       <h3 class="pit-heading"><span class="pit-code">坑 1</span><span><code>codex exec resume</code> 不吃縮寫旗標，容易退回個人高權限設定</span></h3>
-      <p>第一次跑 <code>codex exec</code> 可以用 <code>-s workspace-write</code> 指定沙盒，但接續對話的 <code>codex exec resume</code> 不吃這組縮寫。沒注意的話，第二輪開始就會默默退回本機預設設定。解法是把沙盒、審批、網路和 <code>developer_instructions</code> 全部改寫成顯式的 <code>-c key=value</code>，加上 <code>--ignore-user-config --ignore-rules</code>，再實測檢查 rollout 紀錄裡的 <code>turn_context</code> 確認真的生效。</p>
+      <p>第一次跑 <code>codex exec</code> 可以用 <code>-s workspace-write</code> 指定沙盒，但接續對話的 <code>codex exec resume</code> 不吃這組縮寫。沒注意的話，第二輪開始就會默默退回本機預設設定。解法是把沙盒、核准、網路和 <code>developer_instructions</code> 全部改寫成完整的 <code>-c key=value</code>，加上 <code>--ignore-user-config --ignore-rules</code>，再實測檢查 rollout 紀錄裡的 <code>turn_context</code> 確認真的生效。</p>
 
       <h3 class="pit-heading"><span class="pit-code">坑 2</span><span>沒有 Safe Mode 的 CLI，工作目錄的 <code>.agents/</code> 會變成跨 Turn 後門</span></h3>
       <p><code>agy</code> 沒有 <code>--safe-mode</code>，而且啟動時會自動載入工作目錄下的 <code>.agents</code>、<code>.agent</code>、<code>_agents</code>、<code>_agent</code> 四個資料夾（裡面可能放 hooks、rules、skills 或自訂 agent）。如果上一輪被誘導在工作目錄寫進一支 hook，下一輪就會自動跑起來。解法乾脆一點：<strong>每個 turn 啟動前（含重試前），先把這四個路徑不管是檔案、目錄還是 symlink 全刪掉，再當場寫出一份乾淨的 <code>.agents/agents/agent-gateway/agent.md</code></strong>，把能用的工具鎖在 6 個白名單裡。</p>
@@ -410,7 +410,7 @@ attachment: attachments/134908-0-spec.png (image/png, 48210 bytes)
       <p>在 <code>agy</code> 的 OS sandbox 裡沒開網路規則的話，連 <code>curl</code> 解 DNS 都會失敗。實測後要在 <code>permissions.allow</code> 加 <code>read_url(*)</code> 打開沙盒的出站白名單，同時故意不把內建的網頁讀取工具放進 <code>tools</code> 白名單。另一個比較隱蔽的坑是：headless 模式下只要模型試著要求跳出沙盒（<code>BypassSandbox</code>），CLI 軟拒絕之後會<strong>直接取消整段對話並回傳空字串</strong>。所以在 <code>_run_agy()</code> 補了一段續跑迴圈：看到 <code>denied_actions</code> 且剩餘逾時預算還有 30 秒以上時，用同一個 turn 的隨機 nonce 寫一則系統通知，拿 <code>--conversation</code> 續跑最多 2 次，告訴模型那個動作不會核准，請它改用沙盒內能力收尾。</p>
 
       <h3 class="pit-heading"><span class="pit-code">坑 4</span><span>找不到 Conversation ID 不報錯，而是默默開一段新對話</span></h3>
-      <p>本機 session 檔被清掉或過期時，<code>claude</code> 和 <code>codex</code> 會直接報錯，讓 gateway 知道要重載歷史。但 <code>agy</code> 收到不存在的 <code>--conversation</code> ID 時不會報錯，反而默默建一個新 ID 直接回答，看起來就像 bot 突然失憶。解法分成兩步檢查：呼叫前先看本機對話檔還在不在，跑完再核對回傳的 <code>conversation_id</code> 跟送出去的一不一樣，只要對不上就當 session 遺失，立刻觸發全量歷史重載再重跑。</p>
+      <p>本機 session 檔被清掉或過期時，<code>claude</code> 和 <code>codex</code> 會直接報錯，讓 gateway 知道要重載歷史。但 <code>agy</code> 收到不存在的 <code>--conversation</code> ID 時不會報錯，反而默默建一個新 ID 直接回答，看起來就像 bot 突然失憶。解法分成兩步檢查：呼叫前先看本機對話檔還在不在，跑完再核對回傳的 <code>conversation_id</code> 跟送出去的一不一樣，只要對不上就當 session 遺失，立刻觸發完整歷史重載再重跑。</p>
     </div>
   </section>
 
@@ -421,7 +421,7 @@ attachment: attachments/134908-0-spec.png (image/png, 48210 bytes)
     </aside>
     <div class="swiss-body">
       <p>因為資料庫只存 ID、對話歷史都能直接從 Discord 重建，換後端變得很單純。在本機終端機跑 <code>agent-gateway model &lt;backend&gt; &lt;model&gt; --effort &lt;level&gt;</code>，CLI 會用 <code>tempfile.mkstemp()</code> 加 <code>os.replace()</code> 原子寫入 <code>backend.toml</code>。<strong>正在跑的 turn 不受影響，下一個 turn 馬上套用，不用重啟服務</strong>；常駐的 LaunchAgent 每 30 秒會原子更新一次 <code>status.json</code>，想看連線狀態、活躍討論串或排隊數直接從本機查就好。</p>
-      <p>這整套做下來最花時間的其實不是串 Discord API，而是對每家 CLI 的實際行為一個一個驗證（<code>resume</code> 漏參數、軟拒權回空字串、未知 session 靜默重開），最後把這些邊界全部補進 81 個 pytest 測試裡，之後工具改版至少比較容易發現哪裡破掉。</p>
+      <p>這整套做下來，大部分時間都花在一個一個實測每家 CLI 的實際行為（<code>resume</code> 漏參數、軟拒權回空字串、未知 session 靜默重開），再把這些邊界全部補進 81 個 pytest 測試裡，之後工具改版至少比較容易發現哪裡破掉。</p>
 
       <div class="swiss-note">
         <div class="swiss-note-tag">Known Boundary</div>

@@ -59,7 +59,7 @@
   <header class="swiss-cover">
     <h1><span class="swiss-phrase">讓 AI&nbsp;Agent 剪短片：</span><span class="swiss-subtitle">Montage Skill 的管線設計與踩坑紀錄</span></h1>
     <div class="swiss-spec-table" aria-label="文章規格">
-      <div class="swiss-spec-row"><span class="swiss-spec-key">Category</span><span class="swiss-spec-val is-signal">AI 媒體管線與實戰復盤</span></div>
+      <div class="swiss-spec-row"><span class="swiss-spec-key">Category</span><span class="swiss-spec-val is-signal">AI 媒體管線與踩坑紀錄</span></div>
       <div class="swiss-spec-row"><span class="swiss-spec-key">Published</span><span class="swiss-spec-val"><time datetime="2026-12-13">2026-12-13</time></span></div>
       <div class="swiss-spec-row"><span class="swiss-spec-key">Scope</span><span class="swiss-spec-val">43 Scripts · 10 Films · 3 Figures</span></div>
       <div class="swiss-spec-row"><span class="swiss-spec-key">Author</span><span class="swiss-spec-val">Jimmy-Prime</span></div>
@@ -78,7 +78,7 @@
       </ul>
     </aside>
     <div class="swiss-body">
-      <p class="lead-deck">讓 AI 寫程式或整理文章已經滿順手了，但如果想讓它從查資料、挑配樂、抓素材、對拍點、混音、上雙語字幕一路做到輸出 16:9 和 9:16 兩版短片，中間會碰到很多跟寫程式完全不同的問題。過去半個多月邊做邊修，用這套 <code>montage</code> skill 剪了 <strong>10 部不同風格的短片</strong>，把每次退件抓出來的毛病寫進腳本檢查，這篇記錄整套工具怎麼長出來的。</p>
+      <p class="lead-deck">讓 AI 寫程式或整理文章已經滿順手了，但如果想讓它從查資料、挑配樂、抓素材、對拍點、混音、上雙語字幕一路做到輸出 16:9 和 9:16 兩版短片，中間會碰到很多跟寫程式完全不同的問題。過去半個多月邊做邊修，用這套 <code>montage</code> skill 剪了 <strong>10 部不同風格的短片</strong>，每次退件抓出毛病就補一支檢查腳本。</p>
     </div>
   </section>
 
@@ -129,7 +129,7 @@
 <pre data-keyboard-scroll><code>scripts/
 ├── 音樂工程   dynamics.py · gridfit.py · analyze_music.py · musiclib.py
 ├── 素材人聲   download_yt.py · contact_sheet.py · peek.py · voicefit.py · transcribe.py
-├── 社群數據   fetch_posts.py · verify_posts.py · parse_yahoo.py
+├── 社群資料   fetch_posts.py · verify_posts.py · parse_yahoo.py
 ├── 風格模組   overlays_doc.py · overlays_meme.py · cards.py · wall.py · chart.py
 ├── 核心引擎   render.py (346 行) · mix_audio.py (135 行) · sfx.py (322 行)
 └── 自動 QA    check_edl.py · check_order.py · frames.py · edges.py · mixcheck.py</code></pre>
@@ -243,7 +243,7 @@
       </div>
     </div>
     <div class="swiss-body">
-      <p>十部裡面效果最滿意的是《Gemini 4 王者歸來》和《2026 台股暴漲暴跌》，後來甚至照這兩部的節奏回頭把最早 5 部重做了一輪。這套<strong>「Gemini 節奏基準」</strong>重點在於讓音樂跟著劇情起伏走，而不是單純把鏡頭切很快：</p>
+      <p>十部裡面效果最滿意的是《Gemini 4 王者歸來》和《2026 台股暴漲暴跌》，後來甚至照這兩部的節奏回頭把最早 5 部重做了一輪。這套<strong>「Gemini 節奏基準」</strong>主要是讓音樂跟著劇情起伏走：</p>
     </div>
     <div class="swiss-body swiss-wide">
       <figure class="swiss-figure">
@@ -293,7 +293,7 @@
       <p>處理語速很快的實況主素材時，Whisper 給的 <code>segment.end</code> 幾乎固定比實際講完早 <strong>0.10–0.25 秒</strong>，加上 <code>mix_audio.py</code> 結尾 30 ms fade-out，聽起來就像每句話都被硬掐斷。後來在 <code>voicefit.py</code> 加了 <code>extend_tail()</code>：先過 <strong>250–3800 Hz 帶通濾波</strong>，算每 10 ms 人聲頻段 RMS，用 90 百分位減 18 dB 當門檻，往後找到連續 ≥ 70 ms 的低谷再多留 60 ms 緩衝（不超過下個字起點）；算圖前如果最後 80 ms 能量還在人聲 RMS 12 dB 內直接報錯。</p>
 
       <h3 class="pit-heading"><span class="pit-code">坑 2</span><span>高動態配樂的壓低混音與 True Peak 爆表</span></h3>
-      <p>有人聲進來時不是只把配樂轉小聲，還會順便掛 <strong>1100–1400 Hz 低通濾波</strong>把中頻讓給語音，並照風格分三組 ducking 預設（演講長段 -15 dB 慢回、迷因密吐槽 -13 dB 快回；緊貼 drop 前的台詞另外設 <code>release: 0.2</code>）。另外高動態電子樂只做 peak-normalize 響度常只有 -15.9 LUFS，硬拉配一般 limiter 轉 AAC 後 True Peak 又會爆表。最後在 <code>mix_master.sh</code> 改用 <strong>192 kHz 升頻 oversampled limiter</strong>，穩在 -13～-16 LUFS、≤ -1 dBTP：</p>
+      <p>有人聲進來時除了把配樂轉小聲，還會順便掛 <strong>1100–1400 Hz 低通濾波</strong>把中頻讓給語音，並照風格分三組 ducking 預設（演講長段 -15 dB 慢回、迷因密吐槽 -13 dB 快回；緊貼 drop 前的台詞另外設 <code>release: 0.2</code>）。另外高動態電子樂只做 peak-normalize 響度常只有 -15.9 LUFS，硬拉配一般 limiter 轉 AAC 後 True Peak 又會爆表。最後在 <code>mix_master.sh</code> 改用 <strong>192 kHz 升頻 oversampled limiter</strong>，穩在 -13～-16 LUFS、≤ -1 dBTP：</p>
 
       <div class="swiss-code">
         <div class="swiss-code-meta">
@@ -330,8 +330,8 @@
       <p class="swiss-aside-caption">哪些部分真的幫上忙，哪些還是得靠自己看跟聽。</p>
     </aside>
     <div class="swiss-body">
-      <p>回頭看這十部片能越剪越順，最有幫助的其實是兩件事：一個是把每次退件抓到的問題都轉成客觀檢查（像 <code>license.json</code> 擋變速、<code>edges.py</code> 照邊緣、<code>voicefit.py</code> 驗最後 80 ms RMS、<code>mixcheck.py</code> 反聽寫），把 AI 聽不到、看不清的東西換成它讀得懂的數字和報錯；另一個是把配樂 marker、EDL、Overlay 和鏡頭快取拆開，改單顆鏡頭、換配樂或從 16:9 轉做 9:16 都只要幾分鐘就能重算。</p>
-      <p>不過這套管線還是沒辦法完全無人值守：AI 終究沒有耳朵，配樂聽起來有沒有張力、drop 點對起來順不順、雙語字幕的節奏會不會太趕，最後還是要自己戴上耳機從頭看一次。這些腳本能做到的是把明顯的硬傷先攔掉，省下反覆人工抓低級錯誤的時間。</p>
+      <p>這十部片能越剪越順，最有用的是兩件事：一個是把每次退件抓到的問題都轉成客觀檢查（像 <code>license.json</code> 擋變速、<code>edges.py</code> 照邊緣、<code>voicefit.py</code> 驗最後 80 ms RMS、<code>mixcheck.py</code> 反聽寫），把 AI 聽不到、看不清的東西換成它讀得懂的數字和報錯；另一個是把配樂 marker、EDL、Overlay 和鏡頭快取拆開，改單顆鏡頭、換配樂或從 16:9 轉做 9:16 都只要幾分鐘就能重算。</p>
+      <p>不過這套管線還是沒辦法完全無人值守：AI 終究沒有耳朵，配樂聽起來有沒有張力、drop 點對起來順不順、雙語字幕的節奏會不會太趕，最後還是要自己戴上耳機從頭看一次。這些腳本能先把明顯的毛病攔下來，省下反覆人工抓低級錯誤的時間。</p>
     </div>
   </section>
 </main>

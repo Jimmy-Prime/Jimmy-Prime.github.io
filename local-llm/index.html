@@ -598,7 +598,7 @@ export CLAUDE_CODE_AUTO_MODE_SERVER=0</pre>
               <tr>
                 <th scope="row">到貨前 · 免 SSD 對照</th>
                 <td><strong>Qwen3.6-35B-A3B</strong> <code>UD-IQ3_XXS</code>（13.21 GB）</td>
-                <td>llama.cpp b13264+：~10 層 experts 上顯卡，其餘 RAM（若 SSD 非 NVMe 則選這支）</td>
+                <td>llama.cpp b13264+：~10 層 experts 放 VRAM，其餘 RAM（若 SSD 非 NVMe 則選這支）</td>
                 <td class="num">P 350–1,000 / D 16–26 <span class="conf" data-c="e">推估</span></td>
               </tr>
               <tr class="pick">
@@ -624,7 +624,7 @@ export CLAUDE_CODE_AUTO_MODE_SERVER=0</pre>
   --spec-type draft-mtp --spec-draft-n-max 2 -c 65536 -ctk q8_0 -ctv q8_0 \
   -np 1 -b 2048 -ub 1024 --ctx-checkpoints 12 --cache-ram 2048 \
   --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0</pre>
-        <p class="note">註：不適用 oMLX Prefill Accelerator（7.65 GiB 扣 6 GiB 保留後放不進 1 層 DeepSeek）。不追蹤已停止更新的 Betelgeuse（需 12GB VRAM）與需全進顯存的 TensorFold。</p>
+        <p class="note">註：不適用 oMLX Prefill Accelerator（7.65 GiB 扣 6 GiB 保留後放不進 1 層 DeepSeek）。不追蹤已停止更新的 Betelgeuse（需 12GB VRAM）與需全進 VRAM 的 TensorFold。</p>
       </div>
 
       <!-- Panel 3: 2x M5 Ultra 256GB -->
@@ -684,7 +684,7 @@ export CLAUDE_CODE_AUTO_MODE_SERVER=0</pre>
       <div class="sec-head">
         <h2>追蹤雷達與近期更新</h2>
       </div>
-      <p class="sec-dek">整併四台硬體所有尚未閉環的驗證項、上游 issue 與重評觸發條件；歷史 14 次完整變更日誌留存於本機研究筆記。</p>
+      <p class="sec-dek">整理四台硬體還沒驗證完的項目、上游 issue 與重評條件；歷史 14 次完整變更日誌留存於本機研究筆記。</p>
 
       <div class="radar-grid">
         <div class="radar-col">
