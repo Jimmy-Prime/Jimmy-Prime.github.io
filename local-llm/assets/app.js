@@ -152,7 +152,7 @@
     track.append(el('div', {
       class: 'mmap-reserve',
       style: { width: pct(SCALE - wired) + '%' },
-      text: 'macOS ' + fmt(SCALE - wired),
+      text: size === 'lg' ? 'macOS ' + fmt(SCALE - wired) : '',
     }));
 
     let cum = 0;

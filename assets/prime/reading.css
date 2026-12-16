@@ -1,0 +1,149 @@
+/* Technical articles. Keep prose at the reading measure, give diagrams and
+   comparisons their own rows so they can use the full sheet. */
+.swiss-band { row-gap: 28px; }
+.swiss-band > .swiss-body > :first-child { margin-top: 0; }
+.swiss-band > .swiss-body > :last-child { margin-bottom: 0; }
+.swiss-body > h3:first-child { padding-top: 0; border-top: 0; }
+.swiss-wide { grid-column: 1 / -1; }
+
+@media (min-width: 961px) {
+  .swiss-band { grid-template-columns: 280px minmax(0, 1fr); }
+  /* Constrain the sticky heading to the text row above a wide plate. */
+  .swiss-rail { align-self: stretch; }
+  .swiss-body:not(.swiss-wide) { grid-column: 2; max-width: var(--measure); }
+  .swiss-aside:has(+ .swiss-wide) {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 280px minmax(0, var(--measure));
+    column-gap: 64px;
+    position: static;
+  }
+  .swiss-aside:has(+ .swiss-wide) .swiss-aside-caption { margin: 0; }
+}
+@media (max-width: 960px) {
+  .swiss-band { row-gap: 22px; }
+  .band-lead .swiss-body { order: -1; }
+}
+.lead-deck {
+  font-size: 18px;
+  line-height: 1.8;
+  color: var(--ink);
+}
+.lead-deck strong { color: var(--signal); }
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  margin-top: 26px;
+  background: var(--rule);
+  border: 1px solid var(--rule);
+  border-top: 2px solid var(--rule-heavy);
+}
+.kpi-cell {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  background: var(--plate);
+  padding: 14px 16px;
+}
+.kpi-val {
+  font: 600 22px/1.25 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.kpi-val.is-signal { color: var(--signal); }
+.kpi-lbl {
+  font: 500 11.5px/1.5 var(--font-mono);
+  letter-spacing: .025em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.pit-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.pit-code {
+  flex: none;
+  font: 600 12px/1.5 var(--font-mono);
+  color: var(--signal);
+}
+.matrix-list {
+  margin-top: 20px;
+  border-top: 2px solid var(--rule-heavy);
+}
+.matrix-row {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 16px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.matrix-idx {
+  font: 600 13px/1.84 var(--font-mono);
+  color: var(--signal);
+}
+
+.swiss-wide .swiss-figure { margin: 0; }
+.swiss-figure-scroll, .dossier-table-wrap {
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+}
+.swiss-figure-scroll svg {
+  display: block;
+  width: 100%;
+  min-width: 860px;
+  height: auto;
+  background: var(--ground);
+}
+.swiss-figure-scroll img { min-width: 840px; }
+.dossier-table {
+  width: 100%;
+  min-width: 700px;
+  border-collapse: collapse;
+  border-top: 2px solid var(--rule-heavy);
+  border-bottom: 1px solid var(--rule-heavy);
+  background: var(--plate);
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink-body);
+}
+.dossier-table th,
+.dossier-table td {
+  padding: 12px 14px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--rule);
+}
+.dossier-table th {
+  font: 600 12px/1.5 var(--font-mono);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  border-bottom-color: var(--rule-heavy);
+  white-space: nowrap;
+}
+.dossier-table tr:last-child td { border-bottom: 0; }
+.dossier-table :is(.col-id, .col-idx, .col-off) {
+  font: 600 12.5px/1.6 var(--font-mono);
+  color: var(--signal);
+  white-space: nowrap;
+}
+.dossier-table :is(.col-mod, .col-work, .col-field, .col-dim) {
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.dossier-table :is(.col-src, .col-fmt) {
+  font: 400 12.5px/1.6 var(--font-mono);
+  color: var(--ink-muted);
+}
+@media (max-width: 640px) {
+  .lead-deck { font-size: 17px; line-height: 1.76; }
+  .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 20px; }
+  .kpi-cell { padding: 12px; }
+  .matrix-row { grid-template-columns: 32px minmax(0, 1fr); gap: 10px; }
+}
+@media print {
+  .swiss-figure-scroll svg, .swiss-figure-scroll img, .dossier-table { min-width: 0; }
+}

@@ -10,7 +10,7 @@
 <script>
 (function(){var r=document.documentElement,c;try{c=localStorage.getItem('prime-color-scheme');if(!c){var o=localStorage.getItem('theme');if(o==='light'||o==='dark'){c=o;localStorage.setItem('prime-color-scheme',c);localStorage.removeItem('theme');}}}catch(e){}if(c!=='light'&&c!=='dark')c='auto';r.dataset.colorSchemeChoice=c;r.dataset.colorScheme=c!=='auto'?c:matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';})();
 </script>
-<link rel="stylesheet" href="../assets/prime/prime.css?v=20261214">
+<link rel="stylesheet" href="../assets/prime/prime.css?v=20261216">
 <link rel="icon" href="../assets/prime/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../assets/prime/apple-touch-icon.png" sizes="180x180">
 <script>location.replace("index.html"+location.search+location.hash)</script>
@@ -22,7 +22,7 @@
   <div class="swiss-bar-inner">
     <a class="swiss-brand" href="../" aria-label="Jimmy-Prime 首頁">
       <span class="swiss-square" aria-hidden="true"></span>
-      <span>Jimmy-Prime<span class="swiss-path"> / MuseVis</span></span>
+      <span>Jimmy-Prime<span class="swiss-path"> / MuseVis Wiring</span></span>
     </a>
     <div class="swiss-bar-right">
       <nav class="swiss-nav" aria-label="作品導覽">
@@ -41,7 +41,12 @@
   <button type="button" data-scheme-choice="auto" aria-pressed="false">自動</button>
 </div>
 
-<main class="sheet" id="mainContent"><h1>MuseVis 組裝與接線</h1><a href="index.html">開啟完整施工圖</a></main>
+<main class="swiss-shell" id="mainContent">
+  <header class="swiss-cover">
+    <h1>MuseVis 組裝與接線</h1>
+    <a class="swiss-btn swiss-btn-solid" href="index.html">開啟完整施工圖</a>
+  </header>
+</main>
 <footer class="swiss-footer">
   <div class="swiss-footer-inner">
     <span>JIMMY-PRIME // MUSEVIS FULL SCHEMATIC</span>

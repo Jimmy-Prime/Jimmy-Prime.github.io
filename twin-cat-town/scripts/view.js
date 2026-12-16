@@ -46,7 +46,7 @@ export function mountTown(root) {
     <div class="town-hud">
       <div class="town-titlebar">
         <span class="town-brand">${crest}<h1>雙貓城</h1></span>
-        <button class="town-book" type="button" aria-controls="townIndex" aria-expanded="false">
+        <button class="town-book" type="button" aria-label="城鎮誌" aria-controls="townIndex" aria-expanded="false">
           ${icon('book')}<span>城鎮誌</span>
         </button>
       </div>
@@ -101,15 +101,29 @@ export function mountTown(root) {
   tip.hidden = true;
   labels.append(tip);
 
-  // Use the current canvas size. Reading layout between pin writes forces
-  // the browser to lay out the overlay repeatedly while orbiting.
+  // Measure controls only when the viewport or an open panel changes.
+  // Reading layout between pin writes would force a reflow while orbiting.
+  const controls = root.querySelectorAll('.town-clock, .town-sun, .town-hud, .town-guide, .town-panel');
+  let labelBounds;
   function positionLabels(project, hovered, selected, width, height) {
     const active = hovered || (show && selected);
     if (!active && !show && tip.hidden && pins.every(pin => pin.hidden)) return;
+    if (labelBounds?.width !== width || labelBounds.height !== height) {
+      const origin = canvas.getBoundingClientRect();
+      const blocked = Array.from(controls, el => el.getBoundingClientRect())
+        .filter(r => r.width && r.height)
+        .map(r => ({
+          left: r.left - origin.left - 46, right: r.right - origin.left + 46,
+          top: r.top - origin.top - 10, bottom: r.bottom - origin.top + 4
+        }));
+      labelBounds = { width, height, blocked };
+    }
     const used = [];
     const position = (el, p) => {
       const [x, y] = project(p);
-      const fits = x > 42 && x < width - 42 && y > 76 && y < height - 80;
+      const top = y - (el === tip ? 30 : 44);
+      const fits = x > 42 && x < width - 42 && top > 0 && y < height - 6 &&
+        !labelBounds.blocked.some(r => x > r.left && x < r.right && y > r.top && top < r.bottom);
       const hidden = !fits || used.some(([u, v]) => Math.abs(x - u) < 94 && Math.abs(y - v) < 52);
       if (el.hidden !== hidden) el.hidden = hidden;
       if (!el.hidden) {
@@ -128,9 +142,11 @@ export function mountTown(root) {
   }
 
   function toggleIndex(open) {
+    labelBounds = null;
     index.hidden = !open;
     book.setAttribute('aria-expanded', String(open));
     story.hidden = open || !current || !!current.craft;
+    map?.requestDraw();
     if (open) $('header button').focus({ preventScroll: true });
   }
   function select(p) {

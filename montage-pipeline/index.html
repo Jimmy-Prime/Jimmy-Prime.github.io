@@ -10,101 +10,10 @@
 <script>
 (function(){var r=document.documentElement,c;try{c=localStorage.getItem('prime-color-scheme');if(!c){var o=localStorage.getItem('theme');if(o==='light'||o==='dark'){c=o;localStorage.setItem('prime-color-scheme',c);localStorage.removeItem('theme');}}}catch(e){}if(c!=='light'&&c!=='dark')c='auto';r.dataset.colorSchemeChoice=c;r.dataset.colorScheme=c!=='auto'?c:matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';})();
 </script>
-<link rel="stylesheet" href="../assets/prime/prime.css?v=20261214">
+<link rel="stylesheet" href="../assets/prime/prime.css?v=20261216">
+<link rel="stylesheet" href="../assets/prime/reading.css?v=20261216">
 <link rel="icon" href="../assets/prime/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../assets/prime/apple-touch-icon.png" sizes="180x180">
-<style>
-  .lead-deck {
-    margin: 0;
-    font-size: 18px;
-    line-height: 1.8;
-    color: var(--ink);
-  }
-  .lead-deck strong { color: var(--signal); font-weight: 600; }
-  .pit-heading {
-    display: flex;
-    align-items: baseline;
-    gap: 10px;
-  }
-  .pit-code {
-    font-family: var(--font-mono);
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--signal);
-    flex: none;
-  }
-  .matrix-list {
-    display: grid;
-    margin-top: 20px;
-    border-top: 2px solid var(--rule-heavy);
-  }
-  .matrix-row {
-    display: grid;
-    grid-template-columns: 44px minmax(0, 1fr);
-    gap: 16px;
-    padding: 18px 0;
-    border-bottom: 1px solid var(--rule);
-  }
-  .matrix-idx {
-    font-family: var(--font-mono);
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--signal);
-  }
-  .dossier-table-wrap {
-    margin: 22px 0;
-    overflow-x: auto;
-    border-top: 2px solid var(--rule-heavy);
-    border-bottom: 1px solid var(--rule-heavy);
-    background: var(--plate);
-  }
-  .dossier-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 13.5px;
-    line-height: 1.6;
-    color: var(--ink-body);
-  }
-  .dossier-table th {
-    padding: 10px 12px;
-    text-align: left;
-    font-family: var(--font-mono);
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--ink-soft);
-    border-bottom: 1px solid var(--rule-heavy);
-    white-space: nowrap;
-  }
-  .dossier-table td {
-    padding: 10px 12px;
-    vertical-align: top;
-    border-bottom: 1px solid var(--rule);
-  }
-  .dossier-table tbody tr:last-child td { border-bottom: 0; }
-  .dossier-table .col-idx {
-    font-family: var(--font-mono);
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--signal);
-    white-space: nowrap;
-  }
-  .dossier-table .col-work {
-    font-weight: 600;
-    color: var(--ink);
-    white-space: nowrap;
-  }
-  .dossier-table .col-fmt {
-    font-family: var(--font-mono);
-    font-size: 12px;
-    color: var(--ink-muted);
-    white-space: nowrap;
-  }
-  @media (max-width: 960px) {
-    .band-lead .swiss-body { order: -1; }
-  }
-</style>
 </head>
 <body>
 <a class="skip-link" href="#mainContent">跳至主要內容</a>
@@ -113,7 +22,7 @@
   <div class="swiss-bar-inner">
     <a class="swiss-brand" href="../" aria-label="Jimmy-Prime 首頁">
       <span class="swiss-square" aria-hidden="true"></span>
-      <span>Jimmy-Prime<span class="swiss-path"> / Archive</span></span>
+      <span>Jimmy-Prime<span class="swiss-path"> / Montage</span></span>
     </a>
     <div class="swiss-bar-right">
       <nav class="swiss-nav" aria-label="章節導覽">
@@ -132,7 +41,7 @@
     </div>
   </div>
 </header>
-<div id="chapterMenu" class="prime-popover" role="menu" aria-label="章節目錄" popover="manual" data-prime-popover data-popover-layout="list">
+<div id="chapterMenu" class="prime-popover" role="navigation" aria-label="章節目錄" popover="manual" data-prime-popover data-popover-layout="list">
   <a href="#sec-1" data-close-popover>一、為什麼 AI 剪片特別棘手</a>
   <a href="#sec-2" data-close-popover>二、引擎統一，風格解耦</a>
   <a href="#sec-3" data-close-popover>三、十部作品與節奏基準</a>
@@ -190,22 +99,28 @@
   </section>
 
   <section id="sec-2" class="swiss-band">
-    <aside class="swiss-aside">
-      <h2 class="swiss-band-title">二、系統架構：引擎統一，風格解耦</h2>
-      <p class="swiss-aside-caption">PEP 723 單檔腳本 ＋ 單一來源 EDL ＋ Marker 驅動音畫解耦。</p>
-    </aside>
+    <div class="swiss-rail">
+      <aside class="swiss-aside">
+        <h2 class="swiss-band-title">二、系統架構：引擎統一，風格解耦</h2>
+        <p class="swiss-aside-caption">PEP 723 單檔腳本 ＋ 單一來源 EDL ＋ Marker 驅動音畫解耦。</p>
+      </aside>
+    </div>
     <div class="swiss-body">
       <p>整套工具鏈全部採用 PEP 723 inline metadata（<code># /// script</code>）搭配 <code>uv run</code> 執行，零全域環境污染。設計上最核心的原則是<strong>「引擎統一，風格解耦」</strong>：無論是史詩紀錄片、瘋狂迷因、X 社群貼文牆、紅線陰謀軟木板，還是台股年度資料動畫，底層跑的都是同一支 <code>render.py</code> 與同一支 <code>mix_audio.py</code>，風格只存在於 EDL（Edit Decision List）JSON 與可插拔的 Overlay 模組。</p>
-
+    </div>
+    <div class="swiss-body swiss-wide">
       <figure class="swiss-figure">
         <div class="swiss-fig-top">
           <span><strong>FIG. 01</strong> / UNIFIED ENGINE &amp; DECOUPLED STYLES</span>
           <span>1344 × 756</span>
         </div>
-        <img src="assets/fig1-pipeline-architecture.jpg" width="1344" height="756" alt="Montage Skill 架構圖：研究素材與音樂工程匯入單一來源 EDL，驅動統一算圖混音引擎與自動化 QA 閘門" loading="lazy" data-light-plate>
+        <div class="swiss-figure-scroll" data-keyboard-scroll role="region" aria-label="圖 1，可左右捲動">
+          <img src="assets/fig1-pipeline-architecture.jpg" width="1344" height="756" alt="Montage Skill 架構圖：研究素材與音樂工程匯入單一來源 EDL，驅動統一算圖混音引擎與自動化 QA 閘門" loading="lazy" data-light-plate>
+        </div>
         <figcaption>圖 1｜Montage Skill 四段式管線：以單一來源 EDL 同時驅動 16:9 與 9:16，視覺風格封裝於可插拔 Overlay 模組，出口設四重自動化 QA 閘門。</figcaption>
       </figure>
-
+    </div>
+    <div class="swiss-body">
       <div class="swiss-code">
         <div class="swiss-code-meta">
           <span>Montage Skill Kit (43 scripts / ~5,000 LOC)</span>
@@ -231,14 +146,17 @@
   </section>
 
   <section id="sec-3" class="swiss-band">
-    <aside class="swiss-aside">
-      <h2 class="swiss-band-title">三、十部成品演進：如何收斂出「Gemini 節奏基準」</h2>
-      <p class="swiss-aside-caption">從初期黑邊與平淡配樂退件，一路演化出兩支最受好評的標竿作品。</p>
-    </aside>
+    <div class="swiss-rail">
+      <aside class="swiss-aside">
+        <h2 class="swiss-band-title">三、十部成品演進：如何收斂出「Gemini 節奏基準」</h2>
+        <p class="swiss-aside-caption">從初期黑邊與平淡配樂退件，一路演化出兩支最受好評的標竿作品。</p>
+      </aside>
+    </div>
     <div class="swiss-body">
       <p>十部作品依製作順序演進，幾乎每一部都暴露了一個新盲點，並留下可重複使用的工具或規格：</p>
-
-      <div class="dossier-table-wrap" data-keyboard-scroll>
+    </div>
+    <div class="swiss-body swiss-wide">
+      <div class="dossier-table-wrap" data-keyboard-scroll role="region" aria-label="短片作品與製作方式">
         <table class="dossier-table">
           <thead>
             <tr>
@@ -323,18 +241,23 @@
           </tbody>
         </table>
       </div>
-
+    </div>
+    <div class="swiss-body">
       <p>回顧全部成品，最受好評的兩支是《Gemini 4 王者歸來》與《2026 台股暴漲暴跌之年》——我們後來甚至把最早的 5 部作品全部依照這套節奏重做了一輪。這套<strong>「Gemini 節奏基準」</strong>的核心，不是把畫面剪快，而是讓音樂完全服從敘事曲線：</p>
-
+    </div>
+    <div class="swiss-body swiss-wide">
       <figure class="swiss-figure">
         <div class="swiss-fig-top">
           <span><strong>FIG. 02</strong> / GEMINI PACING BENCHMARK</span>
           <span>1344 × 756</span>
         </div>
-        <img src="assets/fig2-gemini-pacing-arc.jpg" width="1344" height="756" alt="Gemini 節奏基準張力曲線圖：從前奏、Freeze 與 Tape Stop、Varispeed 下沉、3 秒谷底死寂、蓄力與靜音氣口、滿載 Drop 到片名硬停與 4 秒彩蛋" loading="lazy" data-light-plate>
+        <div class="swiss-figure-scroll" data-keyboard-scroll role="region" aria-label="圖 2，可左右捲動">
+          <img src="assets/fig2-gemini-pacing-arc.jpg" width="1344" height="756" alt="Gemini 節奏基準張力曲線圖：從前奏、Freeze 與 Tape Stop、Varispeed 下沉、3 秒谷底死寂、蓄力與靜音氣口、滿載 Drop 到片名硬停與 4 秒彩蛋" loading="lazy" data-light-plate>
+        </div>
         <figcaption>圖 2｜Gemini 節奏基準：每 2.4–3.4 秒一個節拍，搭配貫穿全幕的進度 HUD，把音樂彎折成七段張力曲線。</figcaption>
       </figure>
-
+    </div>
+    <div class="swiss-body">
       <ul>
         <li><strong>高密度節拍與進度 HUD</strong>：每 2.4–3.4 秒一個節拍（單字反應壓到 1.4–2.0 秒），每拍配一個彈跳進場、一個合成音效與 2 秒內可讀完的繁中短句；畫面角落用 <code>失望 #N</code>、<code>破千點 #N</code>、<code>連發 #N</code> 建立累積感。</li>
         <li><strong>讓音樂為劇情彎折</strong>：前奏平推 → 轉折處定格加 <code>tapestop()</code> → 低谷以 <code>varispeed(0.85 → 0.55)</code> 配低通濾波下沉變悶 → 谷底留約 3 秒死寂只放關鍵原音與心跳 → 蓄力尾端挖出 0.2–0.3 秒 <code>hole()</code> 靜音氣口 → 爆點滿載 Drop → 結尾加速堆疊後在片名處硬停（hard stop）。</li>
@@ -353,16 +276,19 @@
       <h2 class="swiss-band-title">四、過往作品學到的七大避坑與程式碼護欄</h2>
       <p class="swiss-aside-caption">每一條都是真實作品被退件或抓包後，沉澱進工具鏈的硬教訓。</p>
     </aside>
-    <div class="swiss-body">
+    <div class="swiss-body swiss-wide">
       <figure class="swiss-figure">
         <div class="swiss-fig-top">
           <span><strong>FIG. 03</strong> / CODE-LEVEL QA GUARDRAILS</span>
           <span>1344 × 756</span>
         </div>
-        <img src="assets/fig3-qa-guardrails.jpg" width="1344" height="756" alt="四大 AI 媒體製作盲區與程式碼級自動護欄對照圖：尾音截斷對應 voicefit、邊緣殘影對應 edges、授權紅線對應 license.json、時間倒置對應 check_order" loading="lazy" data-light-plate>
+        <div class="swiss-figure-scroll" data-keyboard-scroll role="region" aria-label="圖 3，可左右捲動">
+          <img src="assets/fig3-qa-guardrails.jpg" width="1344" height="756" alt="四大 AI 媒體製作盲區與程式碼級自動護欄對照圖：尾音截斷對應 voicefit、邊緣殘影對應 edges、授權紅線對應 license.json、時間倒置對應 check_order" loading="lazy" data-light-plate>
+        </div>
         <figcaption>圖 3｜把人的審美與法務紅線編譯進程式碼：四大最常踩雷的 AI 盲區與對應自動檢查工具。</figcaption>
       </figure>
-
+    </div>
+    <div class="swiss-body">
       <h3 class="pit-heading"><span class="pit-code">坑 1</span><span>Whisper <code>segment.end</code> 截斷人聲尾音（xQc v1）</span></h3>
       <p>在快語速實況主素材上，Whisper 輸出的 <code>segment.end</code> 系統性地比實際發音結束早 <strong>0.10–0.25 秒</strong>，加上 <code>mix_audio.py</code> 結尾 30 ms fade-out，整支片聽起來「每句都沒講完」。我們在 <code>voicefit.py</code> 補上 <code>extend_tail()</code>：先過 <strong>250–3800 Hz 帶通濾波</strong>，計算每 10 ms 人聲頻段 RMS，以 90 百分位減 18 dB 為門檻，往後找到連續 ≥ 70 ms 的真實低谷再加 60 ms 緩衝（絕不超過下一個字起點）；算圖前若最後 80 ms 能量仍在人聲 RMS 12 dB 內直接報錯。</p>
 

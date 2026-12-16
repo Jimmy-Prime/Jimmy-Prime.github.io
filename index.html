@@ -10,7 +10,7 @@
 <script>
 (function(){var r=document.documentElement,c;try{c=localStorage.getItem('prime-color-scheme');if(!c){var o=localStorage.getItem('theme');if(o==='light'||o==='dark'){c=o;localStorage.setItem('prime-color-scheme',c);localStorage.removeItem('theme');}}}catch(e){}if(c!=='light'&&c!=='dark')c='auto';r.dataset.colorSchemeChoice=c;r.dataset.colorScheme=c!=='auto'?c:matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';})();
 </script>
-<link rel="stylesheet" href="./assets/prime/prime.css?v=20261214">
+<link rel="stylesheet" href="./assets/prime/prime.css?v=20261216">
 <link rel="icon" href="./assets/prime/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./assets/prime/apple-touch-icon.png" sizes="180x180">
 <style>
@@ -149,6 +149,7 @@
     text-wrap: pretty;
     color: var(--ink-muted);
   }
+  .idx-desc code { font: 500 .9em var(--font-mono); }
   .idx-spec {
     display: flex;
     flex-direction: column;
@@ -303,7 +304,7 @@
           <span class="idx-kind">系統架構</span>
         </span>
         <span class="idx-main">
-          <span class="idx-title"><span class="swiss-phrase">MuseVis 系統架構：</span>零依賴 macOS 音訊擷取、14 頻帶 DSP 與 RP2040 燈條協定</span>
+          <span class="idx-title"><span class="swiss-phrase">MuseVis 系統架構：</span><span class="swiss-phrase">零依賴 macOS 音訊擷取、</span><span class="swiss-phrase">14 頻帶 DSP</span> 與 <span class="swiss-phrase">RP2040 燈條協定</span></span>
           <span class="idx-desc">約 3,800 行零第三方依賴 C++17／ObjC++17：macOS Core Audio Process Tap 側錄、無配置 Catmull-Rom 重取樣、14 頻帶 Biquad 與 AGC、60 FPS USB 協定與可單元測試的 Pico&nbsp;H 韌體。</span>
         </span>
         <span class="idx-spec">

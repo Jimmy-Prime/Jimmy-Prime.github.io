@@ -10,8 +10,8 @@
 <script>
 (function(){var r=document.documentElement,c;try{c=localStorage.getItem('prime-color-scheme');if(!c){var o=localStorage.getItem('theme');if(o==='light'||o==='dark'){c=o;localStorage.setItem('prime-color-scheme',c);localStorage.removeItem('theme');}}}catch(e){}if(c!=='light'&&c!=='dark')c='auto';r.dataset.colorSchemeChoice=c;r.dataset.colorScheme=c!=='auto'?c:matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';})();
 </script>
-<link rel="stylesheet" href="../assets/prime/prime.css?v=20261214">
-<link rel="stylesheet" href="style.css?v=20261216b">
+<link rel="stylesheet" href="../assets/prime/prime.css?v=20261216">
+<link rel="stylesheet" href="style.css?v=20261216c">
 <link rel="icon" href="../assets/prime/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../assets/prime/apple-touch-icon.png" sizes="180x180">
 </head>
@@ -44,7 +44,10 @@
 
 <main id="mainContent" class="town-main">
   <section id="townScreen" aria-label="雙貓城 3D 互動地圖">
-    <h1 class="town-loading">雙貓城 · Twin Cat Town</h1>
+    <div class="swiss-shell town-loading">
+      <h1>雙貓城 · Twin Cat Town</h1>
+      <p role="status">正在載入 3D 地圖…</p>
+    </div>
   </section>
 </main>
 
@@ -69,7 +72,7 @@
 
 <footer class="swiss-footer town-footer">
   <div class="swiss-footer-inner">
-    <span>JIMMY-PRIME // TWIN CAT TOWN</span>
+    <span><span class="town-footer-prefix">JIMMY-PRIME // </span>TWIN CAT TOWN</span>
     <span class="town-footer-meta">THREE.JS (MIT) · POLY HAVEN (CC0) · 26 LANDMARKS</span>
     <a href="../">← 回到全部作品</a>
   </div>
@@ -77,10 +80,7 @@
 
 <script src="../assets/prime/prime.js?v=20261214" defer></script>
 <script type="module">
-  import { mountTown } from './scripts/view.js';
   const root = document.getElementById('townScreen');
-  if (root) mountTown(root);
-
   const dialog = document.getElementById('townInfoDialog');
   const openBtn = document.getElementById('openTownInfo');
   const closeBtn = document.getElementById('closeTownInfo');
@@ -91,6 +91,13 @@
       if (e.target === dialog) dialog.close();
     });
   }
+
+  // Keep the technical notes and site navigation available if modules are blocked.
+  import('./scripts/view.js?v=20261216c').then(({ mountTown }) => mountTown(root), () => {
+    root.querySelector('[role="status"]').textContent = location.protocol === 'file:'
+      ? '瀏覽器無法直接從檔案載入 3D 地圖。請透過 GitHub Pages 或本機網頁伺服器開啟。'
+      : '地圖載入失敗，請重新整理頁面。仍可開啟上方的技術說明。';
+  });
 </script>
 </body>
 </html>

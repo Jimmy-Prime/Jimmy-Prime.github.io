@@ -10,137 +10,13 @@
 <script>
 (function(){var r=document.documentElement,c;try{c=localStorage.getItem('prime-color-scheme');if(!c){var o=localStorage.getItem('theme');if(o==='light'||o==='dark'){c=o;localStorage.setItem('prime-color-scheme',c);localStorage.removeItem('theme');}}}catch(e){}if(c!=='light'&&c!=='dark')c='auto';r.dataset.colorSchemeChoice=c;r.dataset.colorScheme=c!=='auto'?c:matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';})();
 </script>
-<link rel="stylesheet" href="../assets/prime/prime.css?v=20261214">
+<link rel="stylesheet" href="../assets/prime/prime.css?v=20261216">
+<link rel="stylesheet" href="../assets/prime/reading.css?v=20261216">
 <link rel="icon" href="../assets/prime/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../assets/prime/apple-touch-icon.png" sizes="180x180">
 <style>
-  .lead-deck {
-    margin: 0;
-    font-size: 18px;
-    line-height: 1.8;
-    color: var(--ink);
-  }
-  .lead-deck strong { color: var(--signal); font-weight: 600; }
-  .pit-heading {
-    display: flex;
-    align-items: baseline;
-    gap: 10px;
-  }
-  .pit-code {
-    font-family: var(--font-mono);
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--signal);
-    flex: none;
-  }
-  .matrix-list {
-    display: grid;
-    margin-top: 20px;
-    border-top: 2px solid var(--rule-heavy);
-  }
-  .matrix-row {
-    display: grid;
-    grid-template-columns: 44px minmax(0, 1fr);
-    gap: 16px;
-    padding: 18px 0;
-    border-bottom: 1px solid var(--rule);
-  }
-  .matrix-idx {
-    font-family: var(--font-mono);
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--signal);
-  }
-  .dossier-table-wrap {
-    margin: 24px 0 28px;
-    overflow-x: auto;
-    border-top: 2px solid var(--rule-heavy);
-    border-bottom: 2px solid var(--rule-heavy);
-    background: var(--plate);
-  }
-  .dossier-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 13px;
-    line-height: 1.58;
-    color: var(--ink-body);
-    table-layout: fixed;
-    min-width: 620px;
-  }
-  .dossier-table th {
-    padding: 10px 10px;
-    text-align: left;
-    font-family: var(--font-mono);
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--ink-soft);
-    border-bottom: 1px solid var(--rule-heavy);
-    white-space: nowrap;
-  }
-  .dossier-table td {
-    padding: 10px 10px;
-    vertical-align: top;
-    border-bottom: 1px solid var(--rule);
-    overflow-wrap: anywhere;
-  }
-  .dossier-table tbody tr:last-child td { border-bottom: 0; }
-  .dossier-table .col-dim {
-    width: 96px;
-    font-weight: 600;
-    color: var(--ink);
-  }
-  .swiss-svg-frame {
-    width: 100%;
-    overflow-x: auto;
-    background: var(--ground);
-    border: 1px solid var(--rule);
-    padding: 12px;
-  }
-  .swiss-svg-frame svg {
-    display: block;
-    width: 100%;
-    min-width: 580px;
-    height: auto;
-  }
-  .kpi-strip {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 1px;
-    margin: 26px 0 30px;
-    background: var(--rule);
-    border: 1px solid var(--rule);
-    border-top: 2px solid var(--rule-heavy);
-  }
-  .kpi-cell {
-    background: var(--plate);
-    padding: 14px 16px;
-    display: grid;
-    gap: 4px;
-  }
-  .kpi-val {
-    font-family: var(--font-mono);
-    font-size: 22px;
-    line-height: 1.2;
-    font-weight: 600;
-    color: var(--ink);
-    font-variant-numeric: tabular-nums;
-  }
-  .kpi-val.is-signal { color: var(--signal); }
-  .kpi-lbl {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--ink-muted);
-  }
-  @media (max-width: 960px) {
-    .band-lead .swiss-body { order: -1; }
-  }
-  @media (max-width: 640px) {
-    .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
+  .dossier-table { table-layout: fixed; min-width: 880px; }
+  .dossier-table th:first-child { width: 164px; }
 </style>
 </head>
 <body>
@@ -150,7 +26,7 @@
   <div class="swiss-bar-inner">
     <a class="swiss-brand" href="../" aria-label="Jimmy-Prime 首頁">
       <span class="swiss-square" aria-hidden="true"></span>
-      <span>Jimmy-Prime<span class="swiss-path"> / Archive</span></span>
+      <span>Jimmy-Prime<span class="swiss-path"> / Agent Gateway</span></span>
     </a>
     <div class="swiss-bar-right">
       <nav class="swiss-nav" aria-label="章節導覽">
@@ -169,7 +45,7 @@
     </div>
   </div>
 </header>
-<div id="chapterMenu" class="prime-popover" role="menu" aria-label="章節目錄" popover="manual" data-prime-popover data-popover-layout="list">
+<div id="chapterMenu" class="prime-popover" role="navigation" aria-label="章節目錄" popover="manual" data-prime-popover data-popover-layout="list">
   <a href="#sec-1" data-close-popover>一、共享頻道為何比 API Bot 危險</a>
   <a href="#sec-2" data-close-popover>二、Fail-Closed 路由與增量游標</a>
   <a href="#sec-3" data-close-popover>三、Nonce 邊界與程序組隔離</a>
@@ -235,19 +111,22 @@
   </section>
 
   <section id="sec-2" class="swiss-band">
-    <aside class="swiss-aside">
-      <h2 class="swiss-band-title">二、資料流與狀態機：Fail-Closed 准入、協作路由與增量游標</h2>
-      <p class="swiss-aside-caption">沒有任何 Discord 端控制指令；資料庫只存 ID，不存聊天正文。</p>
-    </aside>
+    <div class="swiss-rail">
+      <aside class="swiss-aside">
+        <h2 class="swiss-band-title">二、資料流與狀態機：Fail-Closed 准入、協作路由與增量游標</h2>
+        <p class="swiss-aside-caption">沒有任何 Discord 端控制指令；資料庫只存 ID，不存聊天正文。</p>
+      </aside>
+    </div>
     <div class="swiss-body">
       <p>每一則進到 gateway 的事件，都必須依序通過七道明確的確定性關卡。只要任何一道不符合規則，立刻靜默結束或回報受控錯誤，絕不降級到主頻道裸跑。</p>
-
+    </div>
+    <div class="swiss-body swiss-wide">
       <figure class="swiss-figure">
         <div class="swiss-fig-top">
           <span><strong>FIG. 01</strong> / REQUEST PIPELINE &amp; STATE MACHINE</span>
           <span>SVG SCHEMATIC</span>
         </div>
-        <div class="swiss-svg-frame">
+        <div class="swiss-figure-scroll" data-keyboard-scroll role="region" aria-label="圖 1，可左右捲動">
           <svg viewBox="0 0 880 350" role="img" aria-label="Agent Gateway 完整請求管線：從 Fail-Closed 准入、多 Bot 討論串路由、每串佇列與 SQLite 游標，到 Nonce 封裝與三後端沙盒執行">
             <defs>
               <marker id="ag-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
@@ -342,7 +221,8 @@
         </div>
         <figcaption>圖 1｜Agent Gateway 請求生命週期與狀態機：控制平面完全留在本機，每個討論串透過 ID-only 游標與原生 session 綁定。</figcaption>
       </figure>
-
+    </div>
+    <div class="swiss-body">
       <h3>四個特別花心思處理的邊界機制</h3>
       <ul>
         <li><strong>Fail-Closed 准入與零聊天室指令</strong>：只接受指定伺服器與頻道（或其討論串）內、帶有字面 <code>&lt;@bot&gt;</code> 標記的人類訊息。單純按「回覆」帶出的 ping 不算，所有 bot 發出的訊息一律在第一時間丟棄；私訊（DM）只收系統擁有者。更重要的是，<strong>Discord 端沒有任何 <code>/model</code> 或 <code>/new</code> 管理指令</strong>——所有輸入都只是一般對話，切換後端與重啟服務只能透過本機 <code>agent-gateway</code> CLI 進行。</li>
@@ -397,14 +277,17 @@ attachment: attachments/134908-0-spec.png (image/png, 48210 bytes)
   </section>
 
   <section id="sec-4" class="swiss-band">
-    <aside class="swiss-aside">
-      <h2 class="swiss-band-title">四、同一套介面，三套不對稱的沙盒隔離實作</h2>
-      <p class="swiss-aside-caption">每家 CLI 的安全語意都不同；四個只有真機實測才抓得到的暗坑。</p>
-    </aside>
+    <div class="swiss-rail">
+      <aside class="swiss-aside">
+        <h2 class="swiss-band-title">四、同一套介面，三套不對稱的沙盒隔離實作</h2>
+        <p class="swiss-aside-caption">每家 CLI 的安全語意都不同；四個只有真機實測才抓得到的暗坑。</p>
+      </aside>
+    </div>
     <div class="swiss-body">
       <p>這是整個專案工程密度最高、也最容易踩雷的地方。三套主力 CLI（<code>claude</code>、<code>codex</code>、<code>agy</code>）各有不同的設定載入順序、沙盒實作與 headless 拒權行為。我們不能用同一組 flag 硬套，而是把每套 CLI 的隔離邊界逐項實測驗證，對齊成同一套 <code>TurnResult</code> 抽象介面：</p>
-
-      <div class="dossier-table-wrap">
+    </div>
+    <div class="swiss-body swiss-wide">
+      <div class="dossier-table-wrap" data-keyboard-scroll role="region" aria-label="三種後端隔離方式比較">
         <table class="dossier-table">
           <thead>
             <tr>
@@ -448,13 +331,14 @@ attachment: attachments/134908-0-spec.png (image/png, 48210 bytes)
           </tbody>
         </table>
       </div>
-
+    </div>
+    <div class="swiss-body swiss-wide">
       <figure class="swiss-figure">
         <div class="swiss-fig-top">
           <span><strong>FIG. 02</strong> / ASYMMETRIC 3-BACKEND ISOLATION ARCHITECTURE</span>
           <span>SVG SCHEMATIC</span>
         </div>
-        <div class="swiss-svg-frame">
+        <div class="swiss-figure-scroll" data-keyboard-scroll role="region" aria-label="圖 2，可左右捲動">
           <svg viewBox="0 0 880 342" role="img" aria-label="三後端不對稱隔離架構：上層共用環境白名單、隨機 Nonce 與程序組回收，下層針對 Claude、Codex、Agy 各自特化防線">
             <g font-family="var(--font-body)">
               <!-- Shared Common Guard Layer -->
@@ -512,7 +396,8 @@ attachment: attachments/134908-0-spec.png (image/png, 48210 bytes)
         </div>
         <figcaption>圖 2｜共通防線與三家 CLI 特化隔離：每個引擎都在最小權限下獨立運作，並輸出一致的 TurnResult 結構。</figcaption>
       </figure>
-
+    </div>
+    <div class="swiss-body">
       <h3>四個只有實測才抓得到的實戰坑</h3>
 
       <h3 class="pit-heading"><span class="pit-code">坑 1</span><span><code>codex exec resume</code> 不吃縮寫旗標，容易悄悄退回個人高權限設定</span></h3>

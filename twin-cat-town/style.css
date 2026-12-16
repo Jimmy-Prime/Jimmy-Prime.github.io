@@ -5,10 +5,11 @@ body {
   margin: 0;
 }
 
-body.town-page {
+html[data-archetype] body.town-page {
   display: flex;
   flex-direction: column;
   height: 100dvh;
+  min-height: 0;
   overflow: hidden;
 }
 
@@ -20,6 +21,9 @@ body.town-page {
 }
 
 #townScreen {
+  --town-left: var(--gutter-left);
+  --town-right: var(--gutter-right);
+  --town-inset: 20px;
   position: relative;
   flex: 1 1 auto;
   width: 100%;
@@ -46,13 +50,13 @@ body.town-page {
   touch-action: none;
   cursor: grab;
 }
-.town-loading {
-  margin: 0;
-  padding: 24px;
-  font-size: 20px;
+.town-loading h1 {
+  margin: 0 0 12px;
+  font-size: var(--title-size);
   font-weight: 600;
   color: var(--town-ink);
 }
+.town-loading p { margin: 0; max-width: 36em; color: var(--town-brass-bright); }
 .town-map:active { cursor: grabbing; }
 
 #townScreen button {
@@ -91,7 +95,7 @@ body.town-page {
   left: 0;
   top: 0;
   padding: 0 12px;
-  min-height: 30px;
+  min-height: 44px;
   line-height: 30px;
   white-space: nowrap;
   background: var(--town-vault);
@@ -128,6 +132,7 @@ body.town-page {
   transform: translateX(-50%);
 }
 .town-tip {
+  min-height: 30px;
   color: var(--town-brass-bright);
   font-weight: 600;
   pointer-events: none;
@@ -135,7 +140,7 @@ body.town-page {
 
 .town-hud {
   position: absolute;
-  inset: auto 24px 20px 24px;
+  inset: auto var(--town-right) var(--town-inset) var(--town-left);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -156,7 +161,7 @@ body.town-page {
 #townScreen .town-titlebar {
   display: flex;
   align-items: center;
-  height: 54px;
+  height: 52px;
   padding: 4px 4px 4px 14px;
 }
 .town-brand {
@@ -182,7 +187,7 @@ body.town-page {
 #townScreen .town-book {
   gap: 8px;
   padding: 0 12px;
-  height: 46px;
+  height: 44px;
   font-weight: 500;
   font-size: 14px;
   white-space: nowrap;
@@ -201,7 +206,7 @@ body.town-page {
   width: 44px;
   color: var(--town-ink);
 }
-.town-tools [aria-pressed='true'] {
+#townScreen .town-tools [aria-pressed='true'] {
   color: var(--town-brass-bright);
   background: var(--town-brass-soft);
 }
@@ -214,7 +219,10 @@ body.town-page {
   transform: translateX(-50%);
   margin: 0;
   pointer-events: none;
-  white-space: nowrap;
+  width: max-content;
+  max-width: calc(100% - var(--town-left) - var(--town-right));
+  text-align: center;
+  text-wrap: balance;
   color: var(--town-ink);
   text-shadow: 0 1px 4px rgba(0, 0, 0, .92), 0 0 10px rgba(0, 0, 0, .78);
   font-family: var(--font-body);
@@ -227,9 +235,9 @@ body.town-page {
 
 .town-panel {
   position: absolute;
-  left: 24px;
+  left: var(--town-left);
   bottom: 84px;
-  width: min(360px, calc(100% - 48px));
+  width: min(360px, calc(100% - var(--town-left) - var(--town-right)));
   max-height: calc(100% - 168px);
   display: flex;
   flex-direction: column;
@@ -276,7 +284,7 @@ body.town-page {
 }
 .town-list h3 span {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 11.5px;
   font-weight: 500;
   letter-spacing: .08em;
   padding: 1px 5px;
@@ -323,7 +331,7 @@ body.town-page {
 #townScreen .town-link {
   display: inline-flex;
   align-items: center;
-  min-height: 40px;
+  min-height: 44px;
   margin: 0 0 8px;
   padding: 6px 12px;
   border: 1px solid rgba(212, 179, 111, .45);
@@ -347,8 +355,8 @@ body.town-page {
 
 .town-clock {
   position: absolute;
-  top: 20px;
-  right: 24px;
+  top: var(--town-inset);
+  right: var(--town-right);
   height: 46px;
   display: flex;
   align-items: center;
@@ -372,8 +380,8 @@ body.town-page {
 
 #townScreen .town-sun {
   position: absolute;
-  top: 20px;
-  left: 24px;
+  top: var(--town-inset);
+  left: var(--town-left);
   height: 46px;
   padding: 4px 16px;
   gap: 9px;
@@ -391,15 +399,17 @@ body.town-page {
 .town-footer {
   margin-top: 0;
   flex: none;
-  padding: 0;
-  border-top: 1px solid var(--rule);
+  padding-block: 0;
   background: var(--ground);
 }
 .town-footer .swiss-footer-inner {
-  padding-top: 8px;
-  padding-bottom: max(8px, env(safe-area-inset-bottom));
+  padding-top: 4px;
+  padding-bottom: max(4px, env(safe-area-inset-bottom));
   font-size: 11.5px;
+  flex-wrap: nowrap;
 }
+.town-footer .swiss-footer-inner > :first-child { flex-basis: auto; }
+.town-footer a { white-space: nowrap; }
 
 /* Technical Colophon Dialog (Swiss Technical Dossier styling) */
 dialog.town-dialog {
@@ -414,11 +424,16 @@ dialog.town-dialog {
   box-shadow: var(--menu-shadow);
   overflow: hidden;
 }
+dialog.town-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
 dialog.town-dialog::backdrop {
   background: var(--backdrop);
 }
 .town-dialog-head {
   display: flex;
+  flex: none;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
@@ -434,6 +449,8 @@ dialog.town-dialog::backdrop {
   color: var(--ink);
 }
 .town-dialog-close {
+  flex: none;
+  white-space: nowrap;
   min-width: 44px;
   min-height: 44px;
   padding: 0 12px;
@@ -449,7 +466,8 @@ dialog.town-dialog::backdrop {
 .town-dialog-body {
   padding: 20px 22px 24px;
   overflow-y: auto;
-  max-height: calc(100dvh - 140px);
+  min-height: 0;
+  overscroll-behavior: contain;
   display: grid;
   gap: 18px;
 }
@@ -459,7 +477,7 @@ dialog.town-dialog::backdrop {
   line-height: 1.75;
   color: var(--ink-body);
 }
-.town-dialog-credits {
+.town-dialog-body .town-dialog-credits {
   font-family: var(--font-mono);
   font-size: 12px;
   line-height: 1.65;
@@ -492,37 +510,62 @@ dialog.town-dialog::backdrop {
 @media (max-width: 1050px) {
   #townScreen .town-guide { bottom: 84px; font-size: 12px; }
 }
+@media (max-width: 830px) {
+  .town-footer .town-footer-meta { display: none; }
+}
 @media (max-width: 700px) {
-  .town-clock { top: 12px; right: 12px; height: 44px; padding-left: 10px; }
-  .town-clock button { width: 40px; }
-  #townScreen .town-sun { top: 12px; left: 12px; height: 44px; padding: 0 12px; font-size: 13.5px; }
+  #townScreen { --town-inset: 12px; }
+  .town-clock { height: 44px; padding: 0 2px 0 10px; }
+  .town-rate { width: 46px; }
+  #townScreen .town-sun { height: 44px; padding: 0 10px; font-size: 13.5px; }
+  .town-dialog-head { padding: 10px 14px; gap: 10px; }
+  .town-dialog-head h2 { font-size: 16px; }
+  .town-dialog-close { padding: 0 8px; }
+  .town-dialog-body { padding: 16px; }
 }
 @media (max-width: 650px) {
-  .town-hud { inset: auto 12px 14px 12px; gap: 8px; }
+  .town-hud { gap: 8px; }
   #townScreen .town-titlebar { height: 48px; padding: 2px 4px 2px 10px; }
   .town-brand { gap: 6px; padding-right: 10px; margin-right: 2px; }
   #townScreen .town-crest { width: 24px; height: 30px; }
   #townScreen .town-brand h1 { font-size: 15px; line-height: 22px; }
-  #townScreen .town-book { height: 44px; padding: 0 8px; }
+  #townScreen .town-book { width: 44px; padding: 0; }
   #townScreen .town-book span { display: none; }
-  #townScreen .town-tools button { width: 38px; }
+  .town-tools { padding: 2px; }
   #townScreen .town-tools :is([data-tool="q"], [data-tool="e"]) { display: none; }
   #townScreen .town-pin { font-size: 12px; padding: 0 8px; gap: 4px; }
   .town-panel {
-    left: 12px;
-    width: calc(100% - 24px);
+    width: calc(100% - var(--town-left) - var(--town-right));
     bottom: 70px;
     max-height: calc(100% - 138px);
   }
-  .town-story { max-height: 44%; }
-  .town-footer .town-footer-meta { display: none; }
+  .town-story { max-height: min(48%, calc(100% - 138px)); }
 }
 @media (max-height: 530px) {
-  .town-panel { left: 12px; bottom: 8px; max-height: calc(100% - 76px); width: min(320px, 48%); }
+  #townScreen { --town-inset: 8px; }
+  .town-panel { bottom: 8px; max-height: calc(100% - 16px); padding: 6px 12px 10px; }
+  dialog.town-dialog { max-height: calc(100dvh - 24px); }
   .town-guide { display: none; }
   #townScreen:has(.town-panel:not([hidden])) :is(.town-sun, .town-titlebar) { display: none; }
-  #townScreen:has(.town-panel:not([hidden])) .town-tools { max-width: 45vw; }
 }
-@media (max-width: 380px) {
+@media (max-height: 530px) and (min-width: 560px) {
+  .town-panel { width: min(360px, calc(100% - var(--town-left) - var(--town-right) - 296px)); }
+}
+@media (max-height: 530px) and (max-width: 559px) {
+  #townScreen:has(.town-panel:not([hidden])) :is(.town-clock, .town-tools) { display: none; }
+}
+@media (max-width: 389px) {
+  #townScreen {
+    --town-left: max(12px, env(safe-area-inset-left));
+    --town-right: max(12px, env(safe-area-inset-right));
+  }
+  #townScreen .town-sun { width: 44px; }
   .town-sun span { display: none; }
+}
+@media (max-width: 374px) {
+  .town-crest, .town-footer-prefix { display: none; }
+  .town-hud { gap: 4px; }
+  .town-brand { padding-right: 4px; }
+  #townScreen .town-titlebar { padding-inline: 6px 2px; }
+  .town-tools { gap: 0; }
 }

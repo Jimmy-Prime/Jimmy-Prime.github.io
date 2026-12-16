@@ -1,6 +1,6 @@
 /* ==========================================================================
-   local-llm · Swiss Technical Dossier v2.0 (Instrument + Spec Sheet)
-   Uses core tokens from ../assets/prime/prime.css?v=20261213 exclusively.
+   local-llm · Swiss Technical Dossier (Instrument + Spec Sheet)
+   Uses core tokens from ../../assets/prime/prime.css.
    ========================================================================== */
 
 :root {
@@ -20,14 +20,7 @@
 
 /* ---------- Hero / Cover ---------- */
 .llm-hero {
-  padding: 48px 0 36px;
-}
-
-.llm-hero h1 {
-  font-size: clamp(28px, 3.6vw, 42px);
-  line-height: 1.22;
-  letter-spacing: -0.022em;
-  margin: 0;
+  padding-top: var(--page-top);
 }
 
 .llm-lead {
@@ -56,10 +49,13 @@
   padding: 40px 0 0;
 }
 
-.llm-sec > .wrap {
-  padding-top: 24px;
+.llm-sec + .llm-sec > .wrap::before {
+  content: '';
+  display: block;
   border-top: 2px solid var(--rule-heavy);
+  margin-bottom: 24px;
 }
+.llm-sec :is(code, .source-groups, .bullet-list) { overflow-wrap: anywhere; }
 
 .sec-head {
   display: flex;
@@ -107,7 +103,11 @@
   text-underline-offset: 4px;
   background: transparent;
   border: 0;
-  padding: 0;
+  /* Extend the tap area into the cell padding without moving the first line. */
+  min-height: 44px;
+  margin: -11px 0;
+  padding: 11px 0;
+  text-align: left;
   font: inherit;
   cursor: pointer;
 }
@@ -495,7 +495,7 @@ table.spec-table td.p {
 }
 
 .seg-group button {
-  min-height: 36px;
+  min-height: 44px;
   padding: 6px 14px;
   font-family: var(--font-mono);
   font-size: 12px;
@@ -700,7 +700,7 @@ details.swiss-fold > summary .fold-meta {
   bottom: 0;
   display: flex;
   align-items: center;
-  padding: 0 8px;
+  min-width: 1px;
   cursor: pointer;
   overflow: hidden;
 }
@@ -718,6 +718,7 @@ details.swiss-fold > summary .fold-meta {
 }
 
 .mmap-seg .in {
+  margin-inline: 8px;
   font-family: var(--font-mono);
   font-size: 12px;
   font-weight: 600;
@@ -760,6 +761,7 @@ details.swiss-fold > summary .fold-meta {
 }
 
 .mmap-ruler {
+  container-type: inline-size;
   position: relative;
   height: 18px;
   margin-top: 6px;
@@ -778,6 +780,9 @@ details.swiss-fold > summary .fold-meta {
 
 .mmap-ruler span:first-child { transform: none; }
 .mmap-ruler span:last-child  { transform: translateX(-100%); }
+@container (max-width: 288px) {
+  .mmap-ruler span:nth-child(even) { display: none; }
+}
 
 .mmap-legend {
   list-style: none;
@@ -899,6 +904,7 @@ details.swiss-fold > summary .fold-meta {
 }
 
 .ctrl-group {
+  min-width: 0;
   border: 0;
   margin: 0;
   padding: 0;
@@ -940,7 +946,7 @@ details.swiss-fold > summary .fold-meta {
   align-items: flex-start;
   gap: 8px;
   padding: 8px 12px;
-  min-height: 36px;
+  min-height: 44px;
   border: 1px solid var(--rule);
   border-radius: var(--radius-xs);
   background: var(--ground);
@@ -971,6 +977,8 @@ details.swiss-fold > summary .fold-meta {
 
 .range-slider {
   width: 100%;
+  min-height: 44px;
+  margin: 0;
   accent-color: var(--signal);
   cursor: pointer;
 }
@@ -1217,7 +1225,7 @@ details.swiss-fold > summary .fold-meta {
   font-family: var(--font-mono);
   font-size: 12px;
   color: var(--ink-muted);
-  min-height: 36px;
+  min-height: 44px;
   display: inline-flex;
   align-items: center;
 }
@@ -1353,7 +1361,7 @@ details.swiss-fold > summary .fold-meta {
 }
 
 .reset-btn {
-  min-height: 32px;
+  min-height: 44px;
   padding: 4px 10px;
   font-family: var(--font-mono);
   font-size: 12px;
@@ -1730,14 +1738,12 @@ details.swiss-fold > summary .fold-meta {
   .rejected-grid,
   .quant-rules,
   .source-groups {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
 @media (max-width: 760px) {
-  .llm-hero {
-    padding: 28px 0 24px;
-  }
+  .llm-sec { padding-top: 30px; }
   .premise-strip,
   .stack-strip,
   .rig-tabs,

@@ -7,11 +7,9 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-  height: calc(100svh - 50px);
-  min-height: 0;
-  padding-top: 22px;
+  min-height: calc(100svh - 51px);
+  padding-top: 28px;
   padding-bottom: 16px;
-  overflow: auto;
   overflow-anchor: none;
   touch-action: manipulation;
 }
@@ -19,8 +17,7 @@
 
 .mast h1 {
   margin: 0;
-  font-size: clamp(28px, 3.2vw, 40px);
-  line-height: 1.2;
+  line-height: 1.22;
   letter-spacing: -0.022em;
   text-wrap: balance;
 }
@@ -116,11 +113,10 @@
 .seg .seg-btn { border-right: 1px solid var(--rule); }
 
 .bench {
-  flex: 1;
-  min-height: 420px;
+  flex: 1 0 auto;
   display: grid;
   grid-template-columns: minmax(0, 1.5fr) minmax(280px, 0.68fr);
-  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-rows: minmax(min-content, 1fr) auto;
   grid-template-areas:
     "map rail"
     "time time";
@@ -140,10 +136,12 @@
 }
 .stage {
   position: relative;
-  min-height: 420px;
+  min-height: 480px;
   overflow: hidden;
 }
 #mapSvg {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
@@ -202,10 +200,10 @@
 .train-pill .pill-bg { fill: var(--plate); stroke-width: 1; }
 .train-pill .pill-text {
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: 11px;
   font-weight: 600;
 }
-.train-pill .pill-leader { stroke-width: 0.9; stroke-opacity: 0.45; }
+.train-pill .pill-leader { stroke-width: 0.9; stroke-opacity: 0.4; pointer-events: none; }
 .train-pill.is-selected .pill-leader { stroke-width: 1.5; stroke-opacity: 0.9; }
 .train-pill.dir-s .pill-bg,
 .train-pill.dir-s .pill-leader { stroke: var(--signal); }
@@ -342,6 +340,7 @@
 .near-list { display: flex; flex-direction: column; max-height: 9.5rem; margin-top: 8px; overflow: auto; }
 .near-row {
   width: 100%;
+  min-height: 44px;
   border: 0;
   background: transparent;
   text-align: left;
@@ -353,7 +352,9 @@
 
 .list-panel {
   flex: 1;
-  min-height: 0;
+  /* The scrollable train list must not set the height of the map. */
+  contain: size;
+  min-height: 140px;
   display: flex;
   flex-direction: column;
 }
@@ -502,7 +503,7 @@
   display: flex;
   justify-content: space-between;
   gap: 4px;
-  margin-top: -6px;
+  margin-top: 5px;
   color: var(--ink-soft);
   font: 500 11px/16px var(--font-mono);
   font-variant-numeric: tabular-nums;
@@ -516,7 +517,6 @@
   margin-top: 8px;
 }
 .transport-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.thsr .swiss-btn { min-height: 44px; }
 #loopToggleBtn[aria-pressed="true"] {
   border-color: var(--signal);
   background: var(--plate);
@@ -559,26 +559,37 @@
   .mast { grid-template-columns: minmax(0, 1fr); gap: 12px; }
 }
 @media (max-width: 860px) {
-  .thsr { height: auto; overflow: visible; padding-bottom: 28px; }
+  .thsr { padding-bottom: 28px; }
   .ledger { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .ledger > div:nth-child(3) { border-right: 0; }
   .ledger > div:nth-child(n + 4) { border-top: 1px solid var(--rule); }
-  .ledger > div:nth-child(4) { grid-column: 1 / 3; }
+  .ledger > div:last-child { grid-column: 2 / -1; }
   .bench {
     min-height: 0;
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto;
     grid-template-areas:
       "map"
       "time"
       "rail";
   }
-  .stage { height: 68svh; min-height: 420px; }
+  .stage { height: 68svh; }
   .list-panel { min-height: 320px; }
   .key-hint { display: none; }
 }
 @media (max-width: 560px) {
-  .ledger b { font-size: 22px; line-height: 28px; }
+  .days .seg-btn { padding-inline: 4px; white-space: nowrap; }
   .stops { grid-template-columns: 1fr; }
   .train-route { font-size: 12.5px; }
+}
+@media (max-width: 360px) {
+  .ledger > div { padding-inline: 8px; }
+  .transport .swiss-btn { padding-inline: 9px; }
+  .map-tools .seg-btn, .cats .seg-btn { padding-inline: 7px; }
+}
+@media (max-width: 345px) {
+  .days { display: flex; flex-wrap: wrap; }
+  .days .seg-btn { flex: 1 0 25%; }
+  .days .seg-btn:nth-child(-n+4) { border-bottom: 1px solid var(--rule); }
+  .days .seg-btn:nth-child(4) { border-right: 0; }
 }

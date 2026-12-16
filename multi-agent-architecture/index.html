@@ -10,51 +10,10 @@
 <script>
 (function(){var r=document.documentElement,c;try{c=localStorage.getItem('prime-color-scheme');if(!c){var o=localStorage.getItem('theme');if(o==='light'||o==='dark'){c=o;localStorage.setItem('prime-color-scheme',c);localStorage.removeItem('theme');}}}catch(e){}if(c!=='light'&&c!=='dark')c='auto';r.dataset.colorSchemeChoice=c;r.dataset.colorScheme=c!=='auto'?c:matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';})();
 </script>
-<link rel="stylesheet" href="../assets/prime/prime.css?v=20261214">
+<link rel="stylesheet" href="../assets/prime/prime.css?v=20261216">
+<link rel="stylesheet" href="../assets/prime/reading.css?v=20261216">
 <link rel="icon" href="../assets/prime/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../assets/prime/apple-touch-icon.png" sizes="180x180">
-<style>
-  .lead-deck {
-    margin: 0;
-    font-size: 18px;
-    line-height: 1.8;
-    color: var(--ink);
-  }
-  .lead-deck strong { color: var(--signal); font-weight: 600; }
-  .pit-heading {
-    display: flex;
-    align-items: baseline;
-    gap: 10px;
-  }
-  .pit-code {
-    font-family: var(--font-mono);
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--signal);
-    flex: none;
-  }
-  .matrix-list {
-    display: grid;
-    margin-top: 20px;
-    border-top: 2px solid var(--rule-heavy);
-  }
-  .matrix-row {
-    display: grid;
-    grid-template-columns: 44px minmax(0, 1fr);
-    gap: 16px;
-    padding: 18px 0;
-    border-bottom: 1px solid var(--rule);
-  }
-  .matrix-idx {
-    font-family: var(--font-mono);
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--signal);
-  }
-  @media (max-width: 960px) {
-    .band-lead .swiss-body { order: -1; }
-  }
-</style>
 </head>
 <body>
 <a class="skip-link" href="#mainContent">跳至主要內容</a>
@@ -63,7 +22,7 @@
   <div class="swiss-bar-inner">
     <a class="swiss-brand" href="../" aria-label="Jimmy-Prime 首頁">
       <span class="swiss-square" aria-hidden="true"></span>
-      <span>Jimmy-Prime<span class="swiss-path"> / Archive</span></span>
+      <span>Jimmy-Prime<span class="swiss-path"> / Multi-Agent</span></span>
     </a>
     <div class="swiss-bar-right">
       <nav class="swiss-nav" aria-label="章節導覽">
@@ -82,7 +41,7 @@
     </div>
   </div>
 </header>
-<div id="chapterMenu" class="prime-popover" role="menu" aria-label="章節目錄" popover="manual" data-prime-popover data-popover-layout="list">
+<div id="chapterMenu" class="prime-popover" role="navigation" aria-label="章節目錄" popover="manual" data-prime-popover data-popover-layout="list">
   <a href="#sec-1" data-close-popover>一、單一視窗為何失靈</a>
   <a href="#sec-2" data-close-popover>二、總機與三層記憶</a>
   <a href="#sec-3" data-close-popover>三、跨 CLI 分層派工</a>
@@ -140,10 +99,12 @@
   </section>
 
   <section id="sec-2" class="swiss-band">
-    <aside class="swiss-aside">
-      <h2 class="swiss-band-title">二、第一層：總機模式與三層記憶（只讀最小集合）</h2>
-      <p class="swiss-aside-caption">不放程式碼、不抄 README，以三層結構嚴格界定「不該讀什麼」。</p>
-    </aside>
+    <div class="swiss-rail">
+      <aside class="swiss-aside">
+        <h2 class="swiss-band-title">二、第一層：總機模式與三層記憶（只讀最小集合）</h2>
+        <p class="swiss-aside-caption">不放程式碼、不抄 README，以三層結構嚴格界定「不該讀什麼」。</p>
+      </aside>
+    </div>
     <div class="swiss-body">
       <p>為了解決多專案的 Context 爆炸，我建立了一個獨立的「總機」目錄。裡面<strong>不放任何程式碼或業務資料</strong>，只負責路由與跨專案記憶，並嚴格分成三層（加上封存區）：</p>
 
@@ -158,16 +119,20 @@
 ├── reference/       # 第 2 層：按需參考（細節與歷史教訓，進場絕不預讀）
 └── archive/         # 冷儲存（除非明確提起，不讀也不主動提案）</code></pre>
       </div>
-
+    </div>
+    <div class="swiss-body swiss-wide">
       <figure class="swiss-figure">
         <div class="swiss-fig-top">
           <span><strong>FIG. 01</strong> / THREE-LAYER HUB</span>
           <span>1344 × 756</span>
         </div>
-        <img src="assets/fig1-three-layer-hub.jpg" width="1344" height="756" alt="三層記憶總機架構：傳統單一龐大設定與總機按需載入模式比較" loading="lazy" data-light-plate>
+        <div class="swiss-figure-scroll" data-keyboard-scroll role="region" aria-label="圖 1，可左右捲動">
+          <img src="assets/fig1-three-layer-hub.jpg" width="1344" height="756" alt="三層記憶總機架構：傳統單一龐大設定與總機按需載入模式比較" loading="lazy" data-light-plate>
+        </div>
         <figcaption>圖 1｜將單一龐大設定重構為三層記憶總機：進場只讀最小集合，隔離跨專案污染。</figcaption>
       </figure>
-
+    </div>
+    <div class="swiss-body">
       <p>這套設計有三個反直覺但非常關鍵的紀律：</p>
       <ul>
         <li><strong>薄入口卡絕不抄 README</strong>：<code>handoff/</code> 裡每張卡只寫四件事——路徑、跨專案介面、硬紅線、任務分流指標。所有實作細節留回各 repo 自己的文件，避免雙邊維護失同步。</li>
@@ -183,10 +148,12 @@
   </section>
 
   <section id="sec-3" class="swiss-band">
-    <aside class="swiss-aside">
-      <h2 class="swiss-band-title">三、第二層：跨 CLI 分層派工，不綁死單一供應商</h2>
-      <p class="swiss-aside-caption">單一事實來源 AGENTS.md ＋ 風險分流 ＋ 三條防遞迴硬限制。</p>
-    </aside>
+    <div class="swiss-rail">
+      <aside class="swiss-aside">
+        <h2 class="swiss-band-title">三、第二層：跨 CLI 分層派工，不綁死單一供應商</h2>
+        <p class="swiss-aside-caption">單一事實來源 AGENTS.md ＋ 風險分流 ＋ 三條防遞迴硬限制。</p>
+      </aside>
+    </div>
     <div class="swiss-body">
       <p>實務上，沒有單一家模型在「推理深度、速度、成本、工具生態」四件事上永遠第一。我把跨專案共用的派工規則寫成一份單一事實來源的 <code>AGENTS.md</code>，透過 symlink 讓本機安裝的多套 CLI（涵蓋不同模型家族與免費開源模型）全部讀同一份規範。</p>
       <p>派工不是亂丟任務，而是依照<strong>風險與模糊度</strong>分流：</p>
@@ -194,16 +161,20 @@
         <li><strong>適合派出去的工作</strong>：需求明確的小改動、補寫或執行測試、重現特定 bug、批次機械式修改、以及「跨家族第二意見」（例如主力模型寫完，派給另一家模型審查）。</li>
         <li><strong>必須留在主控的工作</strong>：需求仍模糊的探索、架構權衡、以及任何不可逆操作（刪除、push、部署、改排程）。</li>
       </ul>
-
+    </div>
+    <div class="swiss-body swiss-wide">
       <figure class="swiss-figure">
         <div class="swiss-fig-top">
           <span><strong>FIG. 02</strong> / DISPATCH BOUNDARY</span>
           <span>1344 × 756</span>
         </div>
-        <img src="assets/fig2-dispatch-dos-donts.jpg" width="1344" height="756" alt="跨 CLI 分層派工決策圖：適合派給外部 Agent 與必須留在主控處理的任務對照" loading="lazy" data-light-plate>
+        <div class="swiss-figure-scroll" data-keyboard-scroll role="region" aria-label="圖 2，可左右捲動">
+          <img src="assets/fig2-dispatch-dos-donts.jpg" width="1344" height="756" alt="跨 CLI 分層派工決策圖：適合派給外部 Agent 與必須留在主控處理的任務對照" loading="lazy" data-light-plate>
+        </div>
         <figcaption>圖 2｜跨 CLI 分層派工 Do's &amp; Don'ts：依任務模糊度與風險切分邊界，外部產出一律由主控驗收。</figcaption>
       </figure>
-
+    </div>
+    <div class="swiss-body">
       <p>為了避免多 agent 互派失控，我在規則裡鎖了三條硬限制：</p>
       <ol>
         <li><strong>Prompt 自足</strong>：被派工的 agent 看不到主對話，指令必須自帶目標、檔案路徑、限制條件與回報格式。</li>
@@ -215,10 +186,12 @@
   </section>
 
   <section id="sec-4" class="swiss-band">
-    <aside class="swiss-aside">
-      <h2 class="swiss-band-title">四、第三層：多模型獨立會診（Agent Council）與 OS 級 Sandbox 隔離</h2>
-      <p class="swiss-aside-caption">從唯讀討論演進到 exec 實測查證：三個實戰安全坑與雙層防禦收斂。</p>
-    </aside>
+    <div class="swiss-rail">
+      <aside class="swiss-aside">
+        <h2 class="swiss-band-title">四、第三層：多模型獨立會診（Agent Council）與 OS 級 Sandbox 隔離</h2>
+        <p class="swiss-aside-caption">從唯讀討論演進到 exec 實測查證：三個實戰安全坑與雙層防禦收斂。</p>
+      </aside>
+    </div>
     <div class="swiss-body">
       <p>碰到架構抉擇、難解 bug 或重要規格審查時，我不想只聽單一模型的意見，也不想手動開四個視窗複製貼上，於是寫了一支多模型會診腳本（<code>agent-council</code>）：由主控當主持人，把同一份中立的 <code>prompt.md</code> 同時平行派給多個不同家族的模型，各自獨立思考、互相看不到答案，最後由主持人交叉查證並裁決。</p>
       <p>這套工具從「純唯讀討論」演進到「可執行程式查證（<code>exec</code> 模式）」的過程中，踩過三個很值得公開分享的安全坑：</p>
@@ -234,16 +207,20 @@
 
       <h3>最後收斂出的雙層防禦架構</h3>
       <p>為了解決「要讓模型真的跑測試查證，又不能讓它碰原始專案與秘密」，我改成<strong>工作區複製＋雙層隔離</strong>：</p>
-
+    </div>
+    <div class="swiss-body swiss-wide">
       <figure class="swiss-figure">
         <div class="swiss-fig-top">
           <span><strong>FIG. 03</strong> / COUNCIL SANDBOX ISOLATION</span>
           <span>1344 × 756</span>
         </div>
-        <img src="assets/fig3-council-sandbox.jpg" width="1344" height="756" alt="多模型獨立會診 Agent Council 與 OS 級 Sandbox 隔離架構圖" loading="lazy" data-light-plate>
+        <div class="swiss-figure-scroll" data-keyboard-scroll role="region" aria-label="圖 3，可左右捲動">
+          <img src="assets/fig3-council-sandbox.jpg" width="1344" height="756" alt="多模型獨立會診 Agent Council 與 OS 級 Sandbox 隔離架構圖" loading="lazy" data-light-plate>
+        </div>
         <figcaption>圖 3｜Agent Council 執行模式隔離架構：APFS 秒建無 .env 副本，搭配 OS Sandbox 與 Tool Gate 雙層防線。</figcaption>
       </figure>
-
+    </div>
+    <div class="swiss-body">
       <ol>
         <li><strong>APFS Copy-on-Write 副本（<code>clonefile</code>）</strong>：每次開會診，腳本直接透過 macOS <code>libc.clonefile()</code> 為每位成員建立專案根目錄的 APFS clone。上萬個檔案約 0.2 秒建完、不額外佔空間（寫入時才複製），建完立刻把副本裡的 <code>.env</code> 全數刪除。每個模型都能在自己的副本裡大膽改檔、跑 Python、跑 <code>pytest</code>，完全不污染原始目錄，也互不干擾。</li>
         <li><strong>依 CLI 特性選擇 OS Sandbox 或 <code>PreToolUse</code> Tool Gate</strong>：

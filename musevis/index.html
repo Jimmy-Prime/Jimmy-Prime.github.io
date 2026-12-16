@@ -10,135 +10,19 @@
 <script>
 (function(){var r=document.documentElement,c;try{c=localStorage.getItem('prime-color-scheme');if(!c){var o=localStorage.getItem('theme');if(o==='light'||o==='dark'){c=o;localStorage.setItem('prime-color-scheme',c);localStorage.removeItem('theme');}}}catch(e){}if(c!=='light'&&c!=='dark')c='auto';r.dataset.colorSchemeChoice=c;r.dataset.colorScheme=c!=='auto'?c:matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';})();
 </script>
-<link rel="stylesheet" href="../assets/prime/prime.css?v=20261214">
+<link rel="stylesheet" href="../assets/prime/prime.css?v=20261216">
+<link rel="stylesheet" href="../assets/prime/reading.css?v=20261216">
 <link rel="icon" href="../assets/prime/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../assets/prime/apple-touch-icon.png" sizes="180x180">
 <style>
-  .lead-deck {
-    margin: 0;
-    font-size: 18px;
-    line-height: 1.8;
-    color: var(--ink);
-  }
-  .lead-deck strong { color: var(--signal); font-weight: 600; }
-  .kpi-strip {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 1px;
-    margin: 26px 0 30px;
-    background: var(--rule);
-    border: 1px solid var(--rule);
-    border-top: 2px solid var(--rule-heavy);
-  }
-  .kpi-cell {
-    background: var(--plate);
-    padding: 14px 16px;
-    display: grid;
-    gap: 4px;
-  }
-  .kpi-val {
-    font-family: var(--font-mono);
-    font-size: 22px;
-    line-height: 1.2;
-    font-weight: 600;
-    color: var(--ink);
-    font-variant-numeric: tabular-nums;
-  }
-  .kpi-val.is-signal { color: var(--signal); }
-  .kpi-lbl {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--ink-muted);
-  }
   .companion-strip {
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
     margin: 20px 0 6px;
   }
-  .dossier-table-wrap {
-    margin: 24px 0 28px;
-    overflow-x: auto;
-    border-top: 2px solid var(--rule-heavy);
-    border-bottom: 2px solid var(--rule-heavy);
-    background: var(--plate);
-  }
-  .dossier-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 13.5px;
-    line-height: 1.58;
-    color: var(--ink-body);
-    min-width: 520px;
-  }
-  .dossier-table th {
-    padding: 10px 10px;
-    text-align: left;
-    font-family: var(--font-mono);
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--ink-soft);
-    border-bottom: 1px solid var(--rule-heavy);
-    white-space: nowrap;
-  }
-  .dossier-table td {
-    padding: 10px 10px;
-    vertical-align: top;
-    border-bottom: 1px solid var(--rule);
-  }
-  .dossier-table tbody tr:last-child td { border-bottom: 0; }
-  .dossier-table .col-off {
-    font-family: var(--font-mono);
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--signal);
-    white-space: nowrap;
-  }
-  .dossier-table .col-field {
-    font-weight: 600;
-    color: var(--ink);
-    white-space: nowrap;
-  }
-  .swiss-svg-frame {
-    width: 100%;
-    overflow-x: auto;
-    background: var(--ground);
-    border: 1px solid var(--rule);
-    padding: 12px;
-  }
-  .swiss-svg-frame svg {
-    display: block;
-    width: 100%;
-    min-width: 580px;
-    height: auto;
-  }
-  .matrix-list {
-    display: grid;
-    margin-top: 20px;
-    border-top: 2px solid var(--rule-heavy);
-  }
-  .matrix-row {
-    display: grid;
-    grid-template-columns: 44px minmax(0, 1fr);
-    gap: 16px;
-    padding: 18px 0;
-    border-bottom: 1px solid var(--rule);
-  }
-  .matrix-idx {
-    font-family: var(--font-mono);
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--signal);
-  }
-  @media (max-width: 960px) {
-    .band-lead .swiss-body { order: -1; }
-  }
-  @media (max-width: 640px) {
-    .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (max-width: 420px) {
+    .companion-strip .swiss-btn { width: 100%; }
   }
 </style>
 </head>
@@ -169,7 +53,7 @@
     </div>
   </div>
 </header>
-<div id="chapterMenu" class="prime-popover" role="menu" aria-label="章節目錄" popover="manual" data-prime-popover data-popover-layout="list">
+<div id="chapterMenu" class="prime-popover" role="navigation" aria-label="章節目錄" popover="manual" data-prime-popover data-popover-layout="list">
   <a href="#sec-1" data-close-popover>一、純 macOS ＋ Pico H 雙節點架構</a>
   <a href="#sec-2" data-close-popover>二、Core Audio 側錄與零配置重取樣</a>
   <a href="#sec-3" data-close-popover>三、14 頻帶 Biquad、AGC 與靜音歸零</a>
@@ -186,7 +70,7 @@
 
 <main id="mainContent" class="swiss-shell">
   <header class="swiss-cover">
-    <h1><span class="swiss-phrase">MuseVis 系統架構：</span><span class="swiss-subtitle">零依賴 macOS 音訊擷取、14 頻帶 DSP 與 RP2040 燈條協定</span></h1>
+    <h1><span class="swiss-phrase">MuseVis 系統架構：</span><span class="swiss-subtitle">零依賴 macOS 音訊擷取、<span class="swiss-phrase">14 頻帶 DSP</span> 與 <span class="swiss-phrase">RP2040 燈條協定</span></span></h1>
     <div class="swiss-spec-table" aria-label="系統規格">
       <div class="swiss-spec-row"><span class="swiss-spec-key">Category</span><span class="swiss-spec-val is-signal">系統程式 · DSP · 嵌入式韌體</span></div>
       <div class="swiss-spec-row"><span class="swiss-spec-key">Stack</span><span class="swiss-spec-val">C++17 · ObjC++17 · Core Audio · RP2040 PIO</span></div>
@@ -223,20 +107,23 @@
   </section>
 
   <section id="sec-1" class="swiss-band">
-    <aside class="swiss-aside">
-      <h2 class="swiss-band-title">一、為什麼砍掉虛擬音效卡與 Linux，收斂成純 macOS ＋ USB Pico H？</h2>
-      <p class="swiss-aside-caption">不裝 BlackHole、不動系統音量鍵、不留虛擬裝置。</p>
-    </aside>
+    <div class="swiss-rail">
+      <aside class="swiss-aside">
+        <h2 class="swiss-band-title">一、為什麼砍掉虛擬音效卡與 Linux，收斂成純 macOS ＋ USB Pico H？</h2>
+        <p class="swiss-aside-caption">不裝 BlackHole、不動系統音量鍵、不留虛擬裝置。</p>
+      </aside>
+    </div>
     <div class="swiss-body">
       <p>桌面音樂視覺化最讓人放棄維護的，往往不是演算法，而是<strong>系統音訊管線的脆性</strong>。早期的版本跑在 Linux／Raspberry Pi 與 libpulse 上，在 Mac 上若想抓系統聲音，傳統做法是安裝 BlackHole 這類虛擬音效卡再建 Multi-Output Device——代價是系統音量鍵直接失效、換耳機或外接 DAC 動不動就沒聲音。</p>
       <p>macOS 14.2 導入原生 <strong>Core Audio Process Tap</strong> 後，我果斷把所有 Raspberry Pi／Linux／libpulse 歷史包袱清光，將系統重構成最單純的兩端管線：Mac 端只讀側錄正在播放的聲音並完成所有 DSP 與影格組裝，Raspberry Pi Pico H 透過單條 USB 接收完整 RGB 畫面並由 RP2040 PIO 精準輸出 800 kbit/s WS2812B 時序。</p>
-
+    </div>
+    <div class="swiss-body swiss-wide">
       <figure class="swiss-figure">
         <div class="swiss-fig-top">
           <span><strong>FIG. 01</strong> / END-TO-END REAL-TIME AUDIO-TO-LED PIPELINE</span>
           <span>SVG SCHEMATIC</span>
         </div>
-        <div class="swiss-svg-frame">
+        <div class="swiss-figure-scroll" data-keyboard-scroll role="region" aria-label="圖 1，可左右捲動">
           <svg viewBox="0 0 880 314" role="img" aria-label="MuseVis 端到端資料流：從 Core Audio Process Tap 側錄、無配置 Catmull-Rom 重取樣、1024-frame 批次與 14 頻帶 DSP，經 SharedState 快照分流至 30 FPS TUI 與 60 FPS USB CDC 驅動 Pico H 280 顆燈珠">
             <defs>
               <marker id="mv-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
@@ -330,19 +217,22 @@
   </section>
 
   <section id="sec-3" class="swiss-band">
-    <aside class="swiss-aside">
-      <h2 class="swiss-band-title">三、14 頻帶 Biquad 濾波器組、AGC 與靜音歸零</h2>
-      <p class="swiss-aside-caption">以對數分佈的 14 組帶通濾波器取代 FFT，兼顧低頻解析度與低延遲。</p>
-    </aside>
+    <div class="swiss-rail">
+      <aside class="swiss-aside">
+        <h2 class="swiss-band-title">三、14 頻帶 Biquad 濾波器組、AGC 與靜音歸零</h2>
+        <p class="swiss-aside-caption">以對數分佈的 14 組帶通濾波器取代 FFT，兼顧低頻解析度與低延遲。</p>
+      </aside>
+    </div>
     <div class="swiss-body">
       <p>許多頻譜專案直接拿 1,024 點 FFT 分組，但線性頻率刻度在 44.1 kHz 下每個 bin 寬達 43 Hz——低音區 40 Hz、63 Hz、100 Hz 幾乎擠在同一兩個 bin 裡，視覺上只有第一根柱子在狂跳。MuseVis 改採 <strong>14 組對數間隔的二階 Biquad 帶通濾波器（40 Hz – 16 kHz）</strong>，逐取樣直接計算，讓低頻鼓點、人聲中頻與鈸的高頻泛音各自落在獨立的壓克力柱上，並為每組頻帶獨立校準 Q 值與等響度補償增益：</p>
-
+    </div>
+    <div class="swiss-body swiss-wide">
       <figure class="swiss-figure">
         <div class="swiss-fig-top">
           <span><strong>FIG. 02</strong> / 14-BAND BIQUAD LAYOUT (CENTER HZ · Q · GAIN)</span>
           <span>40 HZ — 16 KHZ</span>
         </div>
-        <div class="swiss-svg-frame">
+        <div class="swiss-figure-scroll" data-keyboard-scroll role="region" aria-label="圖 2，可左右捲動">
           <svg viewBox="0 0 880 264" role="img" aria-label="14 頻帶 Biquad 參數圖譜：從 40 Hz 增益 1.70 倍、中頻 630 與 1k Hz 0.92 倍，到 16 kHz 1.25 倍的等響度補償分佈">
             <g font-family="var(--font-mono)">
               <!-- Horizontal reference lines (Baseline y=196, 1.0x at y=116, 1.7x at y=46) -->
@@ -444,20 +334,24 @@
         </div>
         <figcaption>圖 2｜<code>kTeensyBandLayout</code> 14 頻帶參數分佈：低頻與極高頻適度拉升增益、隨頻率收窄 Q 值，讓音樂能量在 14 欄壓克力板上呈現平衡動態。</figcaption>
       </figure>
-
+    </div>
+    <div class="swiss-body">
       <p>在 <code>FilterBankProcessor.cpp</code> 裡，每個取樣先混成單聲道、通過 14 組 Biquad，再以 <strong>4 ms attack / 180 ms release</strong> 的非對稱指數包絡平滑，讓鼓點衝得夠快、落得自然。接著由自動增益控制（AGC）依據當前活躍頻帶的均值動態調整正規化基準（attack <code>0.90</code>、release <code>0.995</code>）；搭配 <code>kSensitivity = 32×</code> 門檻設計，讓歌曲尾聲的小聲淡出依然看得見，同時確保 <code>-80 dBFS</code> 白噪音維持全暗。若連續 20 幀低於靜音門檻，會觸發 <strong>Quiet Reset</strong> 徹底清空濾波器內部狀態與 AGC 基準，音樂一停燈條乾脆全滅。</p>
     </div>
   </section>
 
   <section id="sec-4" class="swiss-band">
-    <aside class="swiss-aside">
-      <h2 class="swiss-band-title">四、<code>MVL1</code> USB 協定、IOKit 自動探索與可測試韌體</h2>
-      <p class="swiss-aside-caption">主機與 Pico 共用單一標頭檔；不用實機就能把韌體狀態機跑完單元測試。</p>
-    </aside>
+    <div class="swiss-rail">
+      <aside class="swiss-aside">
+        <h2 class="swiss-band-title">四、<code>MVL1</code> USB 協定、IOKit 自動探索與可測試韌體</h2>
+        <p class="swiss-aside-caption">主機與 Pico 共用單一標頭檔；不用實機就能把韌體狀態機跑完單元測試。</p>
+      </aside>
+    </div>
     <div class="swiss-body">
       <p>主機端與 Pico H 韌體共用同一份 header-only 的 <code>include/musevis/LedProtocol.h</code>，確保編碼與解碼永遠不會出現版本分岔。280 顆燈珠一幀封包剛好 <strong>856 bytes</strong>，在 60 FPS 下頻寬僅約 <strong>51.4 KB/s</strong>，USB CDC 游刃有餘：</p>
-
-      <div class="dossier-table-wrap">
+    </div>
+    <div class="swiss-body swiss-wide">
+      <div class="dossier-table-wrap" data-keyboard-scroll role="region" aria-label="MVL1 封包格式">
         <table class="dossier-table">
           <thead>
             <tr>
@@ -476,7 +370,8 @@
           </tbody>
         </table>
       </div>
-
+    </div>
+    <div class="swiss-body">
       <h3>三個特別耐操的軟硬體邊界設計</h3>
       <ul>
         <li><strong>IOKit 自動探索 ＋ 獨占非阻塞寫入</strong>：<code>MacSerialDiscovery</code> 直接呼叫 macOS IOKit 掃描 USB VID <code>0x2E8A</code>（Raspberry Pi）的 <code>/dev/cu.usbmodem*</code>；只有偵測到唯一一台 Pico H 時才自動連線，避免誤寫其他序列裝置。開啟後立刻加上 <code>TIOCEXCL</code> 與 <code>flock</code> 防止雙開互撞，所有寫入都經過 <code>select()</code> 逾時保護，實體拔線或換埠重插時自動重連，絕不卡死音訊執行緒。</li>

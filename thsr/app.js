@@ -16,17 +16,10 @@
   var STATION_LABEL_LAYOUT = [
     { dx: 16, dy: -18, anchor: "start", leader: true },
     { dx: -4, dy: -22, anchor: "end", leader: true },
-    { dx: 16, dy: 18, anchor: "start", leader: true },
-    { dx: -14, dy: 16, anchor: "end", leader: true },
-    { dx: 14, dy: 4, anchor: "start", leader: false },
-    { dx: 14, dy: 4, anchor: "start", leader: false },
-    { dx: 14, dy: 4, anchor: "start", leader: false },
-    { dx: 14, dy: 4, anchor: "start", leader: false },
-    { dx: 14, dy: 4, anchor: "start", leader: false },
-    { dx: 14, dy: 4, anchor: "start", leader: false },
-    { dx: 14, dy: 4, anchor: "start", leader: false },
-    { dx: 14, dy: 5, anchor: "start", leader: false }
+    { dx: 18, dy: 24, anchor: "start", leader: true },
+    { dx: -18, dy: -8, anchor: "end", leader: true }
   ];
+  var STANDARD_LABEL = { dx: 29, dy: 6, anchor: "start", leader: false };
 
   var state = {
     dayKey: todayKey(),
@@ -46,8 +39,9 @@
   var trackPathEl = null;
   var stationLengths = [];
   var stationPoints = [];
-  var svgWidth = 760;
-  var svgHeight = 640;
+  var PILL_W = 48;
+  var PILL_H = 19;
+  var labelTop, labelBottom, southX, northX;
   var rafId = null;
   var lastFrameTs = null;
   var lastListRenderMin = -1;
@@ -96,13 +90,14 @@
   }
 
   function renderTicks() {
-    var slots = 8;
+    var ticks = document.getElementById("timeTicks");
+    var slots = Math.max(2, Math.min(8, Math.floor(ticks.clientWidth / 40)));
     var html = "";
     for (var i = 0; i < slots; i++) {
       var minute = START_MIN + (END_MIN - START_MIN) * (i / (slots - 1));
       html += "<span>" + formatMin(minute) + "</span>";
     }
-    document.getElementById("timeTicks").innerHTML = html;
+    ticks.innerHTML = html;
   }
 
   function computeDensitySeries(trains) {
@@ -170,21 +165,21 @@
 
   function buildMap() {
     var container = document.getElementById("mapStage");
-    var rect = container.getBoundingClientRect();
-    svgWidth = Math.max(320, rect.width || 760);
-    svgHeight = Math.max(420, rect.height || 640);
+    var svgWidth = container.clientWidth || 760;
+    var svgHeight = container.clientHeight || 640;
+    var tools = container.querySelector(".map-tools");
+    labelTop = tools.offsetTop + tools.offsetHeight + 8;
+    labelBottom = container.querySelector(".map-legend").offsetTop - 8;
     var svg = d3.select("#mapSvg").attr("viewBox", "0 0 " + svgWidth + " " + svgHeight);
     svg.selectAll("*").remove();
 
-    var bounds = {
-      type: "Feature",
-      geometry: {
-        type: "MultiPoint",
-        coordinates: [[119.72, 25.38], [122.15, 25.38], [119.72, 21.85], [122.15, 21.85]]
-      }
-    };
-    var padX = Math.max(28, svgWidth * 0.06);
-    var projection = d3.geoMercator().fitExtent([[padX, 64], [svgWidth - padX, svgHeight - 52]], bounds);
+    // Keep Taiwan's north/south extent, reserving a column on each side
+    // of the track. The station names extend farther to the right.
+    var lon = d3.extent(STATIONS, function (station) { return station.lng; });
+    var bounds = { type: "MultiPoint", coordinates: [[lon[0], 25.38], [lon[1], 21.85]] };
+    var projection = d3.geoMercator().fitExtent([
+      [PILL_W + 26, labelTop + 6], [svgWidth - PILL_W - 54, labelBottom - 4]
+    ], bounds);
     var pathGen = d3.geoPath().projection(projection);
 
     var features = (TAIWAN_TOPO.features || []).filter(function (feature) {
@@ -202,6 +197,9 @@
       var xy = projection([station.lng, station.lat]);
       return { id: station.id, name: station.name, x: xy[0], y: xy[1] };
     });
+    var extent = d3.extent(stationPoints, function (point) { return point.x; });
+    southX = Math.max(6, extent[0] - PILL_W - 48);
+    northX = Math.min(svgWidth - PILL_W - 6, extent[1] + 72);
 
     var lineGen = d3.line().x(function (d) { return d.x; }).y(function (d) { return d.y; }).curve(d3.curveCatmullRom.alpha(0.5));
     var trackD = lineGen(stationPoints);
@@ -210,7 +208,10 @@
     trackPathEl = trackLayer.append("path").attr("id", "thsrTrackPath").attr("class", "track-core").attr("d", trackD).node();
     computeStationArcLengths();
 
+    // Station names stay legible above the train leader lines.
+    svg.append("g").attr("id", "layerTrainLabels");
     var stationLayer = svg.append("g").attr("id", "layerStations");
+    var lastLabelY = 0;
     stationLayer.selectAll("g")
       .data(stationPoints)
       .join("g")
@@ -226,24 +227,26 @@
       })
       .each(function (d, i) {
         var g = d3.select(this);
-        var lay = STATION_LABEL_LAYOUT[i];
+        var lay = STATION_LABEL_LAYOUT[i] || STANDARD_LABEL;
+        var labelY = d.y + lay.dy;
+        if (!lay.leader) labelY = Math.max(labelY, lastLabelY + 17);
+        if (lay.anchor === "start") lastLabelY = labelY;
         var terminal = i === 0 || i === 1 || i === 6 || i === 11;
         if (lay.leader) {
           g.append("line").attr("class", "station-leader")
             .attr("x1", d.x).attr("y1", d.y)
-            .attr("x2", d.x + lay.dx - 3).attr("y2", d.y + lay.dy - 3);
+            .attr("x2", d.x + lay.dx + (lay.anchor === "end" ? 3 : -3)).attr("y2", labelY - 3);
         }
         g.append("circle").attr("class", "station-dot")
           .attr("cx", d.x).attr("cy", d.y).attr("r", terminal ? 4.5 : 3.6);
         g.append("text")
           .attr("class", terminal ? "station-label is-terminal" : "station-label")
-          .attr("x", d.x + lay.dx).attr("y", d.y + lay.dy)
+          .attr("x", d.x + lay.dx).attr("y", labelY)
           .attr("text-anchor", lay.anchor)
           .text(d.name);
       });
 
     svg.append("g").attr("id", "layerTrains");
-    svg.append("g").attr("id", "layerTrainLabels");
     svg.on("click", function () {
       if (state.selectedTrainNo || state.selectedStationIdx !== null) {
         state.selectedTrainNo = null;
@@ -295,20 +298,19 @@
     return { x: p.x, y: p.y, wx: wx, wy: wy };
   }
 
-  function resolveLabelCollisions(items, minGap) {
-    if (items.length <= 1) return;
+  function resolveLabelCollisions(items) {
+    // Stack in track order, then push any excess back up from the legend.
+    var minGap = PILL_H + 3;
     items.sort(function (a, b) { return a.ly - b.ly; });
-    for (var pass = 0; pass < 4; pass++) {
-      for (var i = 1; i < items.length; i++) {
-        var overlap = (items[i - 1].ly + minGap) - items[i].ly;
-        if (overlap > 0) {
-          items[i - 1].ly -= overlap * 0.45;
-          items[i].ly += overlap * 0.55;
-        }
-      }
+    var nextY = labelTop + PILL_H / 2;
+    for (var i = 0; i < items.length; i++) {
+      items[i].ly = Math.max(nextY, items[i].ly);
+      nextY = items[i].ly + minGap;
     }
-    for (var j = 0; j < items.length; j++) {
-      items[j].ly = Math.max(16, Math.min(svgHeight - 16, items[j].ly));
+    nextY = labelBottom - PILL_H / 2;
+    for (var j = items.length - 1; j >= 0; j--) {
+      items[j].ly = Math.min(nextY, items[j].ly);
+      nextY = items[j].ly - minGap;
     }
   }
 
@@ -378,10 +380,8 @@
     if (state.showLabels) {
       var south = plotted.filter(function (d) { return d.train.dir === "S"; });
       var north = plotted.filter(function (d) { return d.train.dir === "N"; });
-      resolveLabelCollisions(south, 18);
-      resolveLabelCollisions(north, 18);
-      var pillW = 46;
-      var pillH = 16;
+      resolveLabelCollisions(south);
+      resolveLabelCollisions(north);
       labelsLayer.selectAll("g.train-pill")
         .data(south.concat(north), function (d) { return d.train.no; })
         .join(function (enter) {
@@ -401,16 +401,16 @@
         .each(function (d) {
           var g = d3.select(this);
           var isS = d.train.dir === "S";
-          var pillX = isS ? (d.x - 16 - pillW) : (d.x + 66);
-          var pillY = d.ly - pillH / 2;
+          var pillX = isS ? southX : northX;
+          var pillY = d.ly - PILL_H / 2;
           g.select(".pill-leader")
             .attr("x1", d.x).attr("y1", d.y)
-            .attr("x2", isS ? pillX + pillW : pillX).attr("y2", d.ly);
+            .attr("x2", isS ? pillX + PILL_W : pillX).attr("y2", d.ly);
           g.select(".pill-bg")
             .attr("x", pillX).attr("y", pillY)
-            .attr("width", pillW).attr("height", pillH).attr("rx", 2);
+            .attr("width", PILL_W).attr("height", PILL_H).attr("rx", 2);
           g.select(".pill-text")
-            .attr("x", pillX + pillW / 2).attr("y", pillY + 11.5)
+            .attr("x", pillX + PILL_W / 2).attr("y", d.ly + 4)
             .attr("text-anchor", "middle")
             .text((isS ? "▼" : "▲") + d.train.no);
         });
@@ -790,14 +790,12 @@
         renderFrame();
       }
     });
-    var resizeTimer = null;
-    window.addEventListener("resize", function () {
-      clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(function () {
-        buildMap();
-        renderFrame();
-      }, 120);
+    window.addEventListener("resize", renderTicks);
+    var mapObserver = new ResizeObserver(function () {
+      buildMap();
+      renderFrame();
     });
+    mapObserver.observe(document.getElementById("mapStage"));
   }
 
   function init() {
@@ -807,8 +805,6 @@
     state.currentMin = START_MIN;
     bindEvents();
     renderSparkline();
-    buildMap();
-    renderFrame();
     updatePlayButton();
     rafId = requestAnimationFrame(tick);
   }

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prime Brand Design Guidelines (Swiss Technical Dossier v2.0) checker for Jimmy-Prime.github.io."""
+"""Check Jimmy-Prime.github.io against the Swiss Technical Dossier guidelines."""
 from __future__ import annotations
 
 import argparse
@@ -155,7 +155,16 @@ class PageParser(HTMLParser):
         self.styles: list[tuple[int, str]] = []
         self.imgs: list[dict[str, str]] = []
         self.has_skip = False
-        self.has_main_id = False
+        self.ids: set[str] = set()
+        self.duplicate_ids: set[str] = set()
+        self.has_path = False
+        self.has_chapters = False
+        self.chapter_button = False
+        self.nav_links: list[str] = []
+        self.chapter_links: list[str] = []
+        self._menu: list[str] | None = None
+        self._menu_tag = ""
+        self._menu_depth = 0
         self.has_footer = False
         self.footer_has_link = False
         self._in_style = False
@@ -172,6 +181,22 @@ class PageParser(HTMLParser):
         self._event_idx += 1
         attrs = {k.lower(): (v or "") for k, v in attrs_list}
         t = tag.lower()
+        cls = attrs.get("class", "").split()
+        if attrs.get("id"):
+            if attrs["id"] in self.ids:
+                self.duplicate_ids.add(attrs["id"])
+            self.ids.add(attrs["id"])
+        if "swiss-path" in cls:
+            self.has_path = True
+        if "swiss-bar" in cls and "has-chapters" in cls:
+            self.has_chapters = True
+        if t == "button" and attrs.get("popovertarget") == "chapterMenu":
+            self.chapter_button = True
+        if "swiss-nav" in cls or attrs.get("id") == "chapterMenu":
+            self._menu = self.nav_links if "swiss-nav" in cls else self.chapter_links
+            self._menu_tag = t
+        if t == self._menu_tag:
+            self._menu_depth += 1
         if t == "html":
             self.archetype = attrs.get("data-archetype")
         elif t == "h1":
@@ -190,21 +215,24 @@ class PageParser(HTMLParser):
         elif t == "img":
             self.imgs.append(attrs)
         elif t == "a":
-            cls = attrs.get("class", "").split()
+            if self._menu is not None:
+                self._menu.append(attrs.get("href", ""))
             if ("skip-link" in cls or "skip" in cls) and attrs.get("href") == "#mainContent":
                 self.has_skip = True
             if self._in_footer and attrs.get("href"):
                 self.footer_has_link = True
         elif t == "footer":
-            cls = attrs.get("class", "").split()
             if "swiss-footer" in cls or "prime-footer" in cls:
                 self.has_footer = True
                 self._in_footer = True
-        if attrs.get("id") == "mainContent":
-            self.has_main_id = True
 
     def handle_endtag(self, tag: str) -> None:
         t = tag.lower()
+        if t == self._menu_tag:
+            self._menu_depth -= 1
+            if self._menu_depth == 0:
+                self._menu = None
+                self._menu_tag = ""
         if t == "style" and self._in_style:
             self._in_style = False
             self.styles.append((self._style_pos, "".join(self._style_buf)))
@@ -383,9 +411,11 @@ def check_page(html_path: Path, site_root: Path, errors: list[str], warnings: li
             clean_href = href.split("?", 1)[0]
             if clean_href and not clean_href.startswith(("http://", "https://", "data:")):
                 resolved = (html_path.parent / clean_href).resolve()
-                if resolved == (prime_dir / "prime.css"):
+                if not resolved.is_file():
+                    errors.append(f"[{rel}] B06: stylesheet not found: {href}")
+                elif resolved == (prime_dir / "prime.css"):
                     seen_assets["css"] = True
-                elif resolved.exists():
+                else:
                     linked_css_files.append(resolved)
         elif "icon" in rel_attr and "apple-touch-icon" not in rel_attr:
             clean_href = href.split("?", 1)[0]
@@ -451,7 +481,7 @@ def check_page(html_path: Path, site_root: Path, errors: list[str], warnings: li
     if sticky_total > 1:
         errors.append(f"[{rel}] B12: found {sticky_total} page-level sticky topbars (max 1)")
 
-    if not parser.has_skip or not parser.has_main_id:
+    if not parser.has_skip or "mainContent" not in parser.ids:
         errors.append(f"[{rel}] B13: missing skip-link -> #mainContent pair")
 
     for img in parser.imgs:
@@ -460,12 +490,26 @@ def check_page(html_path: Path, site_root: Path, errors: list[str], warnings: li
         if not (img.get("width") and img.get("height")):
             errors.append(f"[{rel}] B14: <img> missing width/height: {img.get('src', '')}")
 
+    if parser.duplicate_ids:
+        examples = ", ".join(sorted(parser.duplicate_ids)[:5])
+        errors.append(f"[{rel}] B15: duplicate IDs: {examples}")
+    if not parser.has_path:
+        errors.append(f"[{rel}] B15: missing responsive .swiss-path")
+    if parser.has_chapters or parser.chapter_button or "chapterMenu" in parser.ids:
+        if not (parser.has_chapters and parser.chapter_button and parser.chapter_links):
+            errors.append(f"[{rel}] B15: incomplete mobile chapter navigation")
+        elif parser.nav_links != parser.chapter_links:
+            errors.append(f"[{rel}] B15: desktop and mobile navigation links differ in order or target")
+    for href in parser.nav_links:
+        if href.startswith("#") and href[1:] not in parser.ids:
+            errors.append(f"[{rel}] B15: navigation target not found: {href}")
+
     if not parser.has_footer or not parser.footer_has_link:
         warnings.append(f"[{rel}] B16: missing .swiss-footer/.prime-footer or link inside footer")
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Validate Jimmy-Prime.github.io against Swiss Technical Dossier v2.0.")
+    ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--site-root", default=".", help="Path to published site root")
     ap.add_argument("--strict", action="store_true", help="Treat warnings as errors")
     ap.add_argument("--json", action="store_true", help="Output JSON summary")

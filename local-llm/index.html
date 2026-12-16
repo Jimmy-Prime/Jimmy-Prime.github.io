@@ -10,8 +10,8 @@
 <script>
 (function(){var r=document.documentElement,c;try{c=localStorage.getItem('prime-color-scheme');if(!c){var o=localStorage.getItem('theme');if(o==='light'||o==='dark'){c=o;localStorage.setItem('prime-color-scheme',c);localStorage.removeItem('theme');}}}catch(e){}if(c!=='light'&&c!=='dark')c='auto';r.dataset.colorSchemeChoice=c;r.dataset.colorScheme=c!=='auto'?c:matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';})();
 </script>
-<link rel="stylesheet" href="../assets/prime/prime.css?v=20261213">
-<link rel="stylesheet" href="assets/style.css?v=20261214">
+<link rel="stylesheet" href="../assets/prime/prime.css?v=20261216">
+<link rel="stylesheet" href="assets/style.css?v=20261216">
 <link rel="icon" href="../assets/prime/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../assets/prime/apple-touch-icon.png" sizes="180x180">
 </head>
@@ -22,7 +22,7 @@
   <div class="swiss-bar-inner">
     <a class="swiss-brand" href="../" aria-label="Jimmy-Prime 首頁">
       <span class="swiss-square" aria-hidden="true"></span>
-      <span>Jimmy-Prime / Local LLM</span>
+      <span>Jimmy-Prime<span class="swiss-path"> / Local LLM</span></span>
     </a>
     <div class="swiss-bar-right">
       <nav class="swiss-nav" aria-label="章節" data-keyboard-scroll>
@@ -743,13 +743,14 @@ export CLAUDE_CODE_AUTO_MODE_SERVER=0</pre>
 
 <footer class="swiss-footer">
   <div class="swiss-footer-inner">
-    <span><a href="../">← 回到 Jimmy-Prime 全部作品</a></span>
-    <span>Updated 2026-12-14 · Swiss Technical Dossier</span>
+    <span>JIMMY-PRIME // LOCAL LLM</span>
+    <span>UPDATED <time datetime="2026-12-14">2026-12-14</time></span>
+    <a href="../">← 回到全部作品</a>
   </div>
 </footer>
 
-<script defer src="../assets/prime/prime.js?v=20261213"></script>
+<script defer src="../assets/prime/prime.js?v=20261214"></script>
 <script src="assets/data.js?v=20261214"></script>
-<script src="assets/app.js?v=20261214"></script>
+<script src="assets/app.js?v=20261216"></script>
 </body>
 </html>

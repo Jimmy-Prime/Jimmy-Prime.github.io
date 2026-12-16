@@ -1,7 +1,7 @@
-# Jimmy-Prime 公開站設計規範（Swiss Technical Dossier v2.1）
+# Jimmy-Prime 公開站設計規範（Swiss Technical Dossier v2.2）
 
 > 適用範圍：`Jimmy-Prime.github.io` 全部公開頁面。
-> 版本：`v2.1`（2026-12-14，檔案封面、行動導覽與長標題排版）。
+> `v2.2`（2026-12-16）統一技術文章、寬圖表與互動工具的版面。
 
 ---
 
@@ -42,12 +42,13 @@
 | 原型 | 對應頁面 | 專屬版面結構 | 正文行高與欄寬 |
 | --- | --- | --- | --- |
 | **`index`**（檔案總目） | `index.html` | 左側站名與索引摘要、右側 JP 字標 檔案夾圖。下方三欄：日期與分類、標題與摘要、格式與 `OPEN ↗`。`≤800px` 改單欄。 | 摘要 `15 / 1.75`，`max-width: 74ch` |
-| **`reading`**（深度閱讀／調查報告） | `montage-pipeline/`、`multi-agent-architecture/`、`huang-senate-hearing/` | 封面雙欄規格表；長標題可在同一 `h1` 內用 `.swiss-subtitle` 分主副標。**非對稱章節帶**（左 sticky 章節標題 `280px` ＋ 右主文欄 `680px`）；寬圖表與雙欄逐字稿於該區塊展開至 `1180px` | 正文 `16 / 1.84`、`letter-spacing: 0.01em`、閱讀欄 `680px` |
-| **`schematic`**（硬體施工圖） | `musevis-wiring/`（含 `wiring.html`） | 封面規格與安全鐵則三欄 ＋ **全寬白底圖版展框**（`FIG.` 標頭＋SVG 施工圖）＋ 雙欄編號施工步驟表與故障排除表 | 正文 `16 / 1.84`，表格與標號 `tabular-nums` |
-| **`instrument`**（瀏覽器工具） | `melvor-idle-2/`、`local-llm/` | **全寬 `1180px` 儀器工作台**（不設左 280px 欄）：分段式切換軌＋一體化 KPI 帳本帶＋白底條圖與高密度數據表 | 全頁 `14.5 / 1.68`、`tabular-nums` |
+| **`reading`**（深度閱讀／調查報告） | `musevis/`、`wristscape/`、`agent-gateway/`、`montage-pipeline/`、`multi-agent-architecture/`、`huang-senate-hearing/` | 封面雙欄規格表，長標題可在同一 `h1` 內用 `.swiss-subtitle` 分主副標。左欄章節標題寬 `280px`，右欄正文最寬 `680px`。寬圖表與雙欄逐字稿可占滿版心。 | 正文 `16 / 1.84`、`letter-spacing: 0.01em` |
+| **`schematic`**（硬體施工圖） | `musevis-wiring/`（`wiring.html` 保留舊網址轉址） | 封面規格與安全說明、3D 組裝模型、全寬 SVG 施工圖與故障排除表。 | 正文 `16 / 1.84`，表格與標號 `tabular-nums` |
+| **`instrument`**（瀏覽器工具） | `melvor-idle-2/`、`local-llm/`、`thsr/`、`twin-cat-town/` | 篩選列、數據表和地圖沿版心對齊。雙貓城保留滿版 3D 場景與黃銅色操作區，頂列、說明視窗及頁尾沿用全站樣式。 | 數據用 `tabular-nums`，操作目標至少 `44px` |
 
 - 首頁每一筆對應一張 `.idx-leaf`（最新在最前，SVG 最後畫）。增減作品時一併核對圖層、`:has()` 對應、筆數與更新日期。
-- 頂列路徑後半段用 `.swiss-path`，手機收起。導覽項目多時使用 `.has-chapters`，`≤960px` 切換到 `#chapterMenu`；兩套連結須一致。
+- 頂列路徑後半段用 `.swiss-path`，手機收起。導覽項目多時使用 `.has-chapters`，`≤960px` 切換到 `#chapterMenu`。桌機與手機的連結目標和順序須一致，動態報表只顯示目前可見的章節。
+- 五篇技術文章在 `prime.css` 之後載入 `reading.css`。圖表另起一列用 `.swiss-body.swiss-wide`，上方固定章節標題用 `.swiss-rail` 限制在該段正文內。窄螢幕只讓圖表容器橫向捲動，標題和圖說保持在畫面內。容器加上 `data-keyboard-scroll` 與可辨識的名稱，實際溢出時由 `prime.js` 開啟鍵盤操作。
 
 ---
 
@@ -57,7 +58,8 @@
 Jimmy-Prime.github.io/
 ├── brand/DESIGN-GUIDELINES.md
 ├── assets/prime/
-│   ├── prime.css                     # Swiss Technical Dossier v2.1
+│   ├── prime.css                     # Swiss Technical Dossier v2.2
+│   ├── reading.css                   # 技術文章的欄位、圖版、比較表和指標
 │   ├── prime.js                      # Classic IIFE (defer)：三態外觀、popover、鍵盤焦點
 │   ├── fonts/ibm-plex-{sans,mono}-*.woff2
 │   ├── favicon.svg                   # JP 字標
