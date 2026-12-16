@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jimmy-Prime</title>
-<meta name="description" content="Jimmy-Prime 的系統架構筆記、公開研究整理與純前端互動工具。">
+<meta name="description" content="Jimmy-Prime 的系統筆記、資料整理與純前端互動工具。">
 <link rel="preload" href="./assets/prime/fonts/ibm-plex-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="./assets/prime/fonts/ibm-plex-mono-500-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script>
@@ -242,8 +242,8 @@
   <header class="swiss-cover idx-cover">
     <h1>Jimmy-Prime</h1>
     <p class="idx-intro">
-      <strong>系統架構筆記、公開研究整理與純前端互動工具。</strong>
-      <span>每一份條目皆以長期可讀、<span class="swiss-phrase">可查證</span>與瀏覽器本機運作為前提。</span>
+      <strong>平常寫的系統筆記、資料整理和純前端小工具。</strong>
+      <span>都做成單純好讀、能在瀏覽器本機直接打開的靜態頁。</span>
     </p>
     <div class="idx-info">
       <strong>11 Entries</strong>
@@ -304,8 +304,8 @@
           <span class="idx-kind">系統架構</span>
         </span>
         <span class="idx-main">
-          <span class="idx-title"><span class="swiss-phrase">MuseVis 系統架構：</span><span class="swiss-phrase">零依賴 macOS 音訊擷取、</span><span class="swiss-phrase">14 頻帶 DSP</span> 與 <span class="swiss-phrase">RP2040 燈條協定</span></span>
-          <span class="idx-desc">約 3,800 行零第三方依賴 C++17／ObjC++17：macOS Core Audio Process Tap 側錄、無配置 Catmull-Rom 重取樣、14 頻帶 Biquad 與 AGC、60 FPS USB 協定與可單元測試的 Pico&nbsp;H 韌體。</span>
+          <span class="idx-title"><span class="swiss-phrase">MuseVis 系統架構：</span><span class="swiss-phrase">macOS 音訊擷取、</span><span class="swiss-phrase">14 頻帶 DSP</span> 與 <span class="swiss-phrase">Pico&nbsp;H 燈條協定</span></span>
+          <span class="idx-desc">不裝第三方套件的 C++17／ObjC++17 頻譜系統：用 macOS Core Audio Process Tap 抓系統聲音、無配置 Catmull-Rom 重取樣、14 頻帶 Biquad 與 AGC，透過 60 FPS USB 協定驅動 Pico&nbsp;H 燈條。</span>
         </span>
         <span class="idx-spec">
           <span class="idx-tag">READING · 2 FIGS</span>
@@ -320,8 +320,8 @@
           <span class="idx-kind">原生作品</span>
         </span>
         <span class="idx-main">
-          <span class="idx-title"><span class="swiss-phrase">Wristscape 腕景：</span>零後端 iOS&nbsp;26 與 watchOS&nbsp;26 雙平台 Widget 系統設計</span>
-          <span class="idx-desc">12,166 行純原生 Swift 6、零第三方套件與 108 個單元測試：整合 13 個模組與 14 種鎖定螢幕／錶面小工具，透過 Tuist 六目標共享核心與 Keychain 零落盤通道實現雙機自治。</span>
+          <span class="idx-title"><span class="swiss-phrase">Wristscape 腕景：</span>不靠後端的 iOS&nbsp;26 與 watchOS&nbsp;26 小工具設計</span>
+          <span class="idx-desc">用 Swift 6 和 Tuist 寫的個人小工具 App：13 個日常模組、14 種鎖定螢幕與錶面 Widget，不架後端也不拉第三方套件，雙機各自抓資料並透過 WatchConnectivity 同步。</span>
         </span>
         <span class="idx-spec">
           <span class="idx-tag">SHOWCASE · 14 WIDGETS</span>
@@ -352,8 +352,8 @@
           <span class="idx-kind">架構筆記</span>
         </span>
         <span class="idx-main">
-          <span class="idx-title"><span class="swiss-phrase">把 3 個 AI&nbsp;CLI</span> 接進共享頻道：多後端 Agent&nbsp;Gateway 的權限隔離與狀態機設計</span>
-          <span class="idx-desc">約 2,000 行 Python 與 81 個單元測試：將 <code>claude</code>、<code>codex</code> 與 <code>agy</code> 統一接入共享討論串，以 Fail-Closed 准入、Per-Turn Nonce、三家不對稱沙盒與 ID-Only 增量游標守住安全與熱切換。</span>
+          <span class="idx-title"><span class="swiss-phrase">把 3 個 AI&nbsp;CLI</span> 接進共享頻道：Agent&nbsp;Gateway 的隔離與狀態機設計</span>
+          <span class="idx-desc">把 <code>claude</code>、<code>codex</code> 和 <code>agy</code> 三套 headless CLI 統一接進多人 Discord 討論串：Fail-Closed 准入、每輪隨機 Nonce、三家各自特化的沙盒，加上只存 ID 的增量游標與免重啟切換後端。</span>
         </span>
         <span class="idx-spec">
           <span class="idx-tag">READING · 2 FIGS</span>
@@ -384,8 +384,8 @@
           <span class="idx-kind">媒體管線</span>
         </span>
         <span class="idx-main">
-          <span class="idx-title">用 5,000 行 Python 讓 AI&nbsp;Agent 剪出 <span class="swiss-phrase">10 部短片：</span>Montage&nbsp;Skill 的架構演進與踩坑實錄</span>
-          <span class="idx-desc">43 支單檔 Python 腳本與 10 部涵蓋 9 種風格的短片實戰：以統一渲染引擎、Marker 驅動音樂工程與程式碼級 QA 護欄，克服 AI 沒有耳朵與縮圖盲區的結構性難題。</span>
+          <span class="idx-title"><span class="swiss-phrase">讓 AI&nbsp;Agent 剪短片：</span>Montage&nbsp;Skill 的管線設計與踩坑紀錄</span>
+          <span class="idx-desc">邊剪 10 部不同風格短片邊整理出來的 Python 工具組：共用算圖混音底層、用 Marker 對齊音畫、全合成音效，以及補 AI 聽不到聲音和漏看邊緣的檢查腳本。</span>
         </span>
         <span class="idx-spec">
           <span class="idx-tag">READING · 3 FIGS</span>
@@ -400,8 +400,8 @@
           <span class="idx-kind">架構筆記</span>
         </span>
         <span class="idx-main">
-          <span class="idx-title"><span class="swiss-phrase">當我同時養了</span> 4 個 AI&nbsp;CLI：單人多模型 Agent 總機與會診架構實戰</span>
-          <span class="idx-desc">維護十多個個人專案時演進出的三層架構：三層記憶總機（只讀最小集合）、跨 CLI 分層派工，以及帶 APFS clone 與 OS 級 Sandbox／Tool Gate 的多模型獨立會診（Agent Council）。</span>
+          <span class="idx-title"><span class="swiss-phrase">同時用 4 個 AI&nbsp;CLI：</span>總機記憶、跨 CLI 派工與多模型會診</span>
+          <span class="idx-desc">本機同時維護十幾個專案時整理出的三層做法：只讀最小集合的總機記憶目錄、跨 CLI 派工規則，以及用 APFS clone 和 OS Sandbox／Tool Gate 隔離的多模型會診腳本。</span>
         </span>
         <span class="idx-spec">
           <span class="idx-tag">READING · 3 FIGS</span>

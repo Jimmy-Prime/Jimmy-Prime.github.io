@@ -56,7 +56,9 @@
 
 ```text
 Jimmy-Prime.github.io/
-├── brand/DESIGN-GUIDELINES.md
+├── brand/
+│   ├── DESIGN-GUIDELINES.md
+│   └── WRITING-STYLE.md              # 技術文章與首頁摘要的寫作風格規範
 ├── assets/prime/
 │   ├── prime.css                     # Swiss Technical Dossier v2.2
 │   ├── reading.css                   # 技術文章的欄位、圖版、比較表和指標
@@ -64,9 +66,10 @@ Jimmy-Prime.github.io/
 │   ├── fonts/ibm-plex-{sans,mono}-*.woff2
 │   ├── favicon.svg                   # JP 字標
 │   └── apple-touch-icon.png
-└── tools/check-brand.py              # push 前必跑，驗證全部工程紅線與對比度
+└── tools/check-brand.py              # push 前必跑，檢查靜態規格與色彩對比
 ```
 
-- 每次發版或改完頁面後執行：
+- 每次發版或改完頁面後，從網站根目錄完成下列檢查。
   1. `uv run --no-project tools/check-brand.py`（必須 `0 error`）
-  2. `impeccable detect` + 桌機／手機淺深色截圖目視檢核
+  2. 執行 `impeccable detect`，目視檢查桌機與手機的深淺色截圖。
+  3. 用瀏覽器實測鍵盤焦點、觸控目標至少 44 px、減少動態、三態外觀及跨分頁同步。另確認相對路徑、離線字型和首屏顯示。靜態檢查無法驗證這些實際互動。

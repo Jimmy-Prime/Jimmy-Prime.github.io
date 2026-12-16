@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>用 5,000 行 Python 讓 AI Agent 剪出 10 部短片：Montage Skill 的架構演進與踩坑實錄 · Jimmy-Prime</title>
-<meta name="description" content="43 支單檔 Python 腳本、10 部涵蓋 9 種風格的短片實戰：如何以統一渲染引擎、Marker 驅動音樂工程與程式碼級 QA 護欄，克服 AI Agent 沒有耳朵與縮圖盲區的結構性難題。">
+<title>讓 AI Agent 剪短片：Montage Skill 的管線設計與踩坑紀錄 · Jimmy-Prime</title>
+<meta name="description" content="邊剪 10 部不同風格短片邊長出來的 Python 剪輯工具組：單一來源 EDL、Marker 對齊音畫、全合成音效，以及補 AI 聽不到聲音和漏看邊緣的各種檢查腳本。">
 <link rel="preload" href="../assets/prime/fonts/ibm-plex-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/prime/fonts/ibm-plex-mono-500-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script>
@@ -26,11 +26,11 @@
     </a>
     <div class="swiss-bar-right">
       <nav class="swiss-nav" aria-label="章節導覽">
-        <a href="#sec-1">一、瓶頸</a>
+        <a href="#sec-1">一、難點</a>
         <a href="#sec-2">二、架構</a>
         <a href="#sec-3">三、演進</a>
         <a href="#sec-4">四、踩坑</a>
-        <a href="#sec-5">五、原則</a>
+        <a href="#sec-5">五、現況</a>
         <a href="../">全部作品</a>
       </nav>
       <button class="swiss-bar-btn swiss-chapter-btn" type="button" popovertarget="chapterMenu" aria-label="章節目錄">章節</button>
@@ -42,11 +42,11 @@
   </div>
 </header>
 <div id="chapterMenu" class="prime-popover" role="navigation" aria-label="章節目錄" popover="manual" data-prime-popover data-popover-layout="list">
-  <a href="#sec-1" data-close-popover>一、為什麼 AI 剪片特別棘手</a>
-  <a href="#sec-2" data-close-popover>二、引擎統一，風格解耦</a>
-  <a href="#sec-3" data-close-popover>三、十部作品與節奏基準</a>
-  <a href="#sec-4" data-close-popover>四、七大實戰避坑與護欄</a>
-  <a href="#sec-5" data-close-popover>五、AI 媒體管線三原則</a>
+  <a href="#sec-1" data-close-popover>一、AI 剪片跟寫程式不一樣的地方</a>
+  <a href="#sec-2" data-close-popover>二、工具架構：底層共用，風格拆開</a>
+  <a href="#sec-3" data-close-popover>三、十部作品與節奏整理</a>
+  <a href="#sec-4" data-close-popover>四、做這十部片踩到的七個坑</a>
+  <a href="#sec-5" data-close-popover>五、目前用下來的感想與限制</a>
   <a href="../" data-close-popover>← 回到全部作品</a>
 </div>
 <div id="schemeMenu" class="prime-popover" role="group" aria-label="外觀" popover="manual" data-prime-popover>
@@ -57,7 +57,7 @@
 
 <main id="mainContent" class="swiss-shell">
   <header class="swiss-cover">
-    <h1>用 5,000 行 Python <span class="swiss-phrase">讓 AI&nbsp;Agent</span> <span class="swiss-phrase">剪出 10 部短片：</span><span class="swiss-subtitle">Montage Skill 的架構演進與踩坑實錄</span></h1>
+    <h1><span class="swiss-phrase">讓 AI&nbsp;Agent 剪短片：</span><span class="swiss-subtitle">Montage Skill 的管線設計與踩坑紀錄</span></h1>
     <div class="swiss-spec-table" aria-label="文章規格">
       <div class="swiss-spec-row"><span class="swiss-spec-key">Category</span><span class="swiss-spec-val is-signal">AI 媒體管線與實戰復盤</span></div>
       <div class="swiss-spec-row"><span class="swiss-spec-key">Published</span><span class="swiss-spec-val"><time datetime="2026-12-13">2026-12-13</time></span></div>
@@ -70,43 +70,43 @@
     <aside class="swiss-aside">
       <div class="swiss-aside-label">Abstract &amp; Contents</div>
       <ul class="swiss-aside-toc">
-        <li><a href="#sec-1"><span>為什麼 AI 剪片特別棘手</span><span>一</span></a></li>
-        <li><a href="#sec-2"><span>引擎統一，風格解耦</span><span>二</span></a></li>
-        <li><a href="#sec-3"><span>十部作品與節奏基準</span><span>三</span></a></li>
-        <li><a href="#sec-4"><span>七大實戰避坑與護欄</span><span>四</span></a></li>
-        <li><a href="#sec-5"><span>AI 媒體管線三原則</span><span>五</span></a></li>
+        <li><a href="#sec-1"><span>AI 剪片不一樣的地方</span><span>一</span></a></li>
+        <li><a href="#sec-2"><span>底層共用，風格拆開</span><span>二</span></a></li>
+        <li><a href="#sec-3"><span>十部作品與節奏整理</span><span>三</span></a></li>
+        <li><a href="#sec-4"><span>踩到的七個坑與檢查</span><span>四</span></a></li>
+        <li><a href="#sec-5"><span>目前用下來的感想與限制</span><span>五</span></a></li>
       </ul>
     </aside>
     <div class="swiss-body">
-      <p class="lead-deck">讓 AI 寫程式或摘要文章已經很平常，但讓 AI Agent 從零研究主題、挑音樂、抓素材、對拍點、混音、上雙語字幕，最後輸出 16:9 與 9:16 雙格式成品——這件事遠比想像中棘手。過去半個多月，我透過一套約 <strong>5,000 行 Python（43 支單檔腳本）</strong> 的 <code>montage</code> skill 剪出 <strong>10 部涵蓋 9 種風格的短片</strong>，把每一次成品退件與踩坑都編譯成程式碼級的驗證與護欄。</p>
+      <p class="lead-deck">讓 AI 寫程式或整理文章已經滿順手了，但如果想讓它從查資料、挑配樂、抓素材、對拍點、混音、上雙語字幕一路做到輸出 16:9 和 9:16 兩版短片，中間會碰到很多跟寫程式完全不同的問題。過去半個多月邊做邊修，用這套 <code>montage</code> skill 剪了 <strong>10 部不同風格的短片</strong>，把每次退件抓出來的毛病寫進腳本檢查，這篇記錄整套工具怎麼長出來的。</p>
     </div>
   </section>
 
   <section id="sec-1" class="swiss-band">
     <aside class="swiss-aside">
-      <h2 class="swiss-band-title">一、為什麼讓 AI Agent 剪片比寫程式更棘手？</h2>
-      <p class="swiss-aside-caption">感官盲區、法務邊界與時間線真實性，構成三個無法靠 Prompt 解決的結構性難題。</p>
+      <h2 class="swiss-band-title">一、AI 剪片跟寫程式不一樣的地方</h2>
+      <p class="swiss-aside-caption">聽不到聲音、看縮圖容易漏邊緣，加上時間線和音樂授權很容易踩雷。</p>
     </aside>
     <div class="swiss-body">
-      <p>寫程式有編譯器與單元測試幫你即時抓錯，但剪輯一支結合音樂節拍、原音人聲、社群貼文與資料動畫的短片，AI Agent 會直接撞上三個無法靠「寫更長的 Prompt」解決的盲區：</p>
+      <p>寫程式有編譯器和測試可以馬上抓錯，但剪一支結合音樂節拍、原音人聲、社群貼文和資料動畫的短片，AI Agent 會遇到三個光靠改 Prompt 很難解決的盲點：</p>
       <ol>
-        <li><strong>AI 沒有耳朵</strong>：它聽不到快語速實況主的尾音被 Whisper 提早切掉 0.2 秒、聽不到配樂旋律平淡沒有張力、也聽不到人聲被背景音樂蓋過去。</li>
-        <li><strong>看縮圖會漏掉邊緣殘影</strong>：把整支片抽成幾十張小縮圖讓視覺模型檢查，它很容易放過畫面最底部露出 5 像素的新聞跑馬燈，或角落切了一半的台標。</li>
-        <li><strong>剪輯與授權的隱性紅線</strong>：觀眾會把蒙太奇讀成嚴格的時間線（把登頂前的畫面剪在登頂後立刻出戲）；免費音樂授權（NCS、CC BY、CC ND）更是處處是法務地雷。</li>
+        <li><strong>AI 沒有耳朵</strong>：它聽不出來快語速實況主的尾音被 Whisper 提早切掉 0.2 秒、聽不出來配樂旋律很平、也聽不出來人聲被背景音樂蓋過去。</li>
+        <li><strong>看縮圖會漏掉邊緣殘影</strong>：把整支片抽成幾十張小縮圖給視覺模型檢查，畫面最底下露出 5 像素的新聞跑馬燈或角落切一半的台標幾乎都會漏掉。</li>
+        <li><strong>時間順序和音樂授權很容易出包</strong>：觀眾會把蒙太奇當時間線看（把登頂前的畫面剪到登頂後馬上露餡）；免費音樂的授權條款（NCS、CC BY、CC ND）也有一堆細節雷區。</li>
       </ol>
-      <p>從 2026 年 11 月底到 12 月中，我邊拍邊改，總共做了 10 部作品（其中最早的 5 部還跨 Agent 平行重做至 v2／v3）。每次發現問題，我都把對應的規則寫進工具腳本，最後整套 <code>montage</code> skill 收斂成 <strong>43 支單檔腳本、共 4,996 行程式碼</strong>。</p>
+      <p>從 2026 年 11 月底到 12 月中，邊做邊改一共剪了 10 部片（最早的 5 部後來還跨 Agent 平行重做到 v2／v3）。每次發現問題就順手寫成工具腳本，最後整套 <code>montage</code> skill 長到 43 支單檔腳本、差不多 5,000 行 Python。</p>
     </div>
   </section>
 
   <section id="sec-2" class="swiss-band">
     <div class="swiss-rail">
       <aside class="swiss-aside">
-        <h2 class="swiss-band-title">二、系統架構：引擎統一，風格解耦</h2>
-        <p class="swiss-aside-caption">PEP 723 單檔腳本 ＋ 單一來源 EDL ＋ Marker 驅動音畫解耦。</p>
+        <h2 class="swiss-band-title">二、工具架構：底層共用，風格拆開</h2>
+        <p class="swiss-aside-caption">PEP 723 單檔腳本、單一來源 EDL，加上靠 Marker 對齊音畫。</p>
       </aside>
     </div>
     <div class="swiss-body">
-      <p>整套工具鏈全部採用 PEP 723 inline metadata（<code># /// script</code>）搭配 <code>uv run</code> 執行，零全域環境污染。設計上最核心的原則是<strong>「引擎統一，風格解耦」</strong>：無論是史詩紀錄片、瘋狂迷因、X 社群貼文牆、紅線陰謀軟木板，還是台股年度資料動畫，底層跑的都是同一支 <code>render.py</code> 與同一支 <code>mix_audio.py</code>，風格只存在於 EDL（Edit Decision List）JSON 與可插拔的 Overlay 模組。</p>
+      <p>整套腳本全用 PEP 723 inline metadata（<code># /// script</code>）配 <code>uv run</code> 跑，不用管全域 Python 環境。架構上盡量讓<strong>底層共用、風格拆開</strong>：不管是要做紀錄片、迷因、X 社群貼文牆、紅線陰謀軟木板，還是台股年度折線圖，底層跑的都是同一支 <code>render.py</code> 和 <code>mix_audio.py</code>，風格差異全部留在 EDL（Edit Decision List）JSON 和對應的 Overlay 模組裡。</p>
     </div>
     <div class="swiss-body swiss-wide">
       <figure class="swiss-figure">
@@ -117,7 +117,7 @@
         <div class="swiss-figure-scroll" data-keyboard-scroll role="region" aria-label="圖 1，可左右捲動">
           <img src="assets/fig1-pipeline-architecture.jpg" width="1344" height="756" alt="Montage Skill 架構圖：研究素材與音樂工程匯入單一來源 EDL，驅動統一算圖混音引擎與自動化 QA 閘門" loading="lazy" data-light-plate>
         </div>
-        <figcaption>圖 1｜Montage Skill 四段式管線：以單一來源 EDL 同時驅動 16:9 與 9:16，視覺風格封裝於可插拔 Overlay 模組，出口設四重自動化 QA 閘門。</figcaption>
+        <figcaption>圖 1｜Montage Skill 的四段管線：一份 EDL 同時產 16:9 和 9:16，視覺風格拆到 Overlay 模組，最後過四個自動檢查腳本。</figcaption>
       </figure>
     </div>
     <div class="swiss-body">
@@ -135,12 +135,12 @@
 └── 自動 QA    check_edl.py · check_order.py · frames.py · edges.py · mixcheck.py</code></pre>
       </div>
 
-      <p>這套架構裡有四個最省時間的工程設計：</p>
+      <p>用下來最省時間的是這四個設計：</p>
       <ul>
-        <li><strong>兩階段算圖＋內容雜湊快取（<code>render.py</code>）</strong>：第一階段由 FFmpeg 把每個鏡頭算出精準幀數的中繼檔（處理裁切、去黑邊、補幀慢動作、黑白／紅調與模糊），並以參數 hash 快取；第二階段由 Python Compositor 疊加動態特效與 Overlay 模組後直接 pipe 輸出。改動單一鏡頭時重算只需幾秒，並支援 <code>--preview</code>（半解析度）與 <code>--range A B</code> 局部驗證。</li>
-        <li><strong>Marker 驅動的音畫解耦（<code>musiclib.py</code> → <code>edit.json</code>）</strong>：配樂腳本在每個轉折點打上 <code>T.mark("drop1")</code> 輸出 <code>edit.json</code>，<code>make_edl.py</code> 依 marker 排分鏡而不寫死秒數。這讓我們能在畫面定稿後直接換掉整首配樂（用 <code>gridfit.py</code> + <code>stretch_to()</code> 對齊舊 marker），新舊成品比對 <code>PSNR = inf</code>（零像素變動）。</li>
-        <li><strong>全合成音效庫（<code>sfx.py</code>）</strong>：直接用 <code>numpy</code> 與 <code>scipy</code> 從零合成 30 多種音效（<code>boom</code>、<code>whoosh</code>、<code>ding</code>、<code>bonk</code>、<code>bleep</code>、<code>heartbeat</code>、<code>rocket</code>、<code>quindar_in/out</code> 等）。例如心跳聲刻意加入 110–420 Hz 敲擊泛音，確保 iPad 小喇叭也聽得見；零第三方取樣，徹底免除音效授權風險。</li>
-        <li><strong>程式碼級護欄</strong>：把授權限制、時間序檢查、尾音偵測、邊緣殘影檢查全部寫成腳本，不靠模型靠記憶自律。</li>
+        <li><strong>兩階段算圖加參數雜湊快取（<code>render.py</code>）</strong>：第一階段先用 FFmpeg 把每個鏡頭算出精準幀數的中繼檔（裁切、去黑邊、補幀慢動作、黑白／紅調、模糊），依參數 hash 快取起來；第二階段再由 Python Compositor 疊動態特效和 Overlay 模組直接 pipe 輸出。改單一鏡頭重算只要幾秒，也支援 <code>--preview</code>（半解析度）和 <code>--range A B</code> 局部檢查。</li>
+        <li><strong>靠 Marker 把音樂和畫面拆開（<code>musiclib.py</code> → <code>edit.json</code>）</strong>：配樂腳本在轉折點打上 <code>T.mark("drop1")</code> 輸出 <code>edit.json</code>，<code>make_edl.py</code> 照 marker 排分鏡而不寫死秒數。好處是畫面定稿後如果要換掉整首配樂（用 <code>gridfit.py</code> + <code>stretch_to()</code> 對齊舊 marker），畫面完全不用重剪，新舊影片像素比對是 <code>PSNR = inf</code>。</li>
+        <li><strong>自己合成的音效庫（<code>sfx.py</code>）</strong>：直接用 <code>numpy</code> 和 <code>scipy</code> 合成 30 多種音效（<code>boom</code>、<code>whoosh</code>、<code>ding</code>、<code>bonk</code>、<code>bleep</code>、<code>heartbeat</code>、<code>rocket</code>、<code>quindar_in/out</code> 等）。像心跳聲還刻意加了 110–420 Hz 敲擊泛音，不然在 iPad 小喇叭上根本聽不到。全自合成也省去查音效授權的麻煩。</li>
+        <li><strong>把檢查寫進腳本</strong>：授權限制、時間順序、尾音截斷、邊緣殘影都做成自動腳本，靠程式擋下來，不指望模型每次都記得。</li>
       </ul>
     </div>
   </section>
@@ -148,12 +148,12 @@
   <section id="sec-3" class="swiss-band">
     <div class="swiss-rail">
       <aside class="swiss-aside">
-        <h2 class="swiss-band-title">三、十部成品演進：如何收斂出「Gemini 節奏基準」</h2>
-        <p class="swiss-aside-caption">從初期黑邊與平淡配樂退件，一路演化出兩支最受好評的標竿作品。</p>
+        <h2 class="swiss-band-title">三、十部作品怎麼收斂出這套節奏</h2>
+        <p class="swiss-aside-caption">從前面幾部的黑邊和配樂太扁被退件，一路整理出比較順手的剪法。</p>
       </aside>
     </div>
     <div class="swiss-body">
-      <p>十部作品依製作順序演進，幾乎每一部都暴露了一個新盲點，並留下可重複使用的工具或規格：</p>
+      <p>這十部作品照製作順序排下來，幾乎每一部都碰到一個新狀況，順手補一支工具或一條規則：</p>
     </div>
     <div class="swiss-body swiss-wide">
       <div class="dossier-table-wrap" data-keyboard-scroll role="region" aria-label="短片作品與製作方式">
@@ -208,7 +208,7 @@
               <td class="col-work">Gemini 4 王者歸來</td>
               <td>X 社群貼文迷因 (<code>cards</code>)</td>
               <td class="col-fmt">雙格式 · v2 (2:23)</td>
-              <td><strong>節奏標竿</strong>。高流量真實貼文勝過跑分圖；確立「彎折音樂配劇情」黃金範本</td>
+              <td><strong>節奏基準</strong>。高流量真實貼文比跑分圖好看；整理出「彎折音樂配劇情」的做法</td>
             </tr>
             <tr>
               <td class="col-idx">07</td>
@@ -222,7 +222,7 @@
               <td class="col-work">2026 台股暴漲暴跌</td>
               <td>資料視覺化 (<code>chart</code>)</td>
               <td class="col-fmt">雙格式 · v1 (2:57)</td>
-              <td><strong>節奏標竿</strong>。開發 <code>chart.py</code> 跨幕連續折線圖與破千點 HUD；抓出休市日回退 bug</td>
+              <td><strong>節奏基準</strong>。開發 <code>chart.py</code> 跨幕連續折線圖與破千點 HUD；抓出休市日回退 bug</td>
             </tr>
             <tr>
               <td class="col-idx">09</td>
@@ -243,7 +243,7 @@
       </div>
     </div>
     <div class="swiss-body">
-      <p>回顧全部成品，最受好評的兩支是《Gemini 4 王者歸來》與《2026 台股暴漲暴跌之年》——我們後來甚至把最早的 5 部作品全部依照這套節奏重做了一輪。這套<strong>「Gemini 節奏基準」</strong>的核心，不是把畫面剪快，而是讓音樂完全服從敘事曲線：</p>
+      <p>十部裡面效果最滿意的是《Gemini 4 王者歸來》和《2026 台股暴漲暴跌》，後來甚至照這兩部的節奏回頭把最早 5 部重做了一輪。這套<strong>「Gemini 節奏基準」</strong>重點在於讓音樂跟著劇情起伏走，而不是單純把鏡頭切很快：</p>
     </div>
     <div class="swiss-body swiss-wide">
       <figure class="swiss-figure">
@@ -254,27 +254,27 @@
         <div class="swiss-figure-scroll" data-keyboard-scroll role="region" aria-label="圖 2，可左右捲動">
           <img src="assets/fig2-gemini-pacing-arc.jpg" width="1344" height="756" alt="Gemini 節奏基準張力曲線圖：從前奏、Freeze 與 Tape Stop、Varispeed 下沉、3 秒谷底死寂、蓄力與靜音氣口、滿載 Drop 到片名硬停與 4 秒彩蛋" loading="lazy" data-light-plate>
         </div>
-        <figcaption>圖 2｜Gemini 節奏基準：每 2.4–3.4 秒一個節拍，搭配貫穿全幕的進度 HUD，把音樂彎折成七段張力曲線。</figcaption>
+        <figcaption>圖 2｜Gemini 節奏基準：每 2.4–3.4 秒一個節拍，配角落的進度 HUD，把配樂彎成七段起伏。</figcaption>
       </figure>
     </div>
     <div class="swiss-body">
       <ul>
-        <li><strong>高密度節拍與進度 HUD</strong>：每 2.4–3.4 秒一個節拍（單字反應壓到 1.4–2.0 秒），每拍配一個彈跳進場、一個合成音效與 2 秒內可讀完的繁中短句；畫面角落用 <code>失望 #N</code>、<code>破千點 #N</code>、<code>連發 #N</code> 建立累積感。</li>
-        <li><strong>讓音樂為劇情彎折</strong>：前奏平推 → 轉折處定格加 <code>tapestop()</code> → 低谷以 <code>varispeed(0.85 → 0.55)</code> 配低通濾波下沉變悶 → 谷底留約 3 秒死寂只放關鍵原音與心跳 → 蓄力尾端挖出 0.2–0.3 秒 <code>hole()</code> 靜音氣口 → 爆點滿載 Drop → 結尾加速堆疊後在片名處硬停（hard stop）。</li>
-        <li><strong>紀錄片降速不換骨</strong>：嚴肅題材拉長鏡頭、減少花字，但保留同一副骨架——高潮前的克制、關鍵一刻前的靜音、爆點上的重擊。</li>
+        <li><strong>高密度節拍加角落進度 HUD</strong>：每 2.4–3.4 秒一個節拍（單字反應壓到 1.4–2.0 秒），每拍配一個彈跳進場、一個合成音效和 2 秒內讀得完的繁中短句；角落掛 <code>失望 #N</code>、<code>破千點 #N</code>、<code>連發 #N</code> 讓觀眾有累積感。</li>
+        <li><strong>讓音樂跟著劇情彎折</strong>：前奏平推 → 轉折點定格加 <code>tapestop()</code> → 低谷用 <code>varispeed(0.85 → 0.55)</code> 配低通濾波變悶 → 谷底留約 3 秒安靜只放關鍵原音和心跳 → 蓄力尾端挖 0.2–0.3 秒 <code>hole()</code> 氣口 → 爆點滿載 Drop → 結尾加速堆疊後在片名處硬停（hard stop）。</li>
+        <li><strong>紀錄片放慢但留同一副骨架</strong>：嚴肅題材把鏡頭拉長、少用花字，不過高潮前的克制、關鍵一刻前的靜音和爆點重擊這三段結構還是留著。</li>
       </ul>
 
       <div class="swiss-note">
-        <div class="swiss-note-tag">Key Finding</div>
-        <div><strong>抽象主題的解法：</strong>AI 模型發佈或產業風向沒有現成「動作畫面」。實戰證明，<strong>「高流量真實網友反應（X 貼文卡）」與「跨幕連續的資料折線圖」</strong>，只要配上精準的音樂動態落差，渲染力遠勝單純念跑分表格。</div>
+        <div class="swiss-note-tag">Note</div>
+        <div><strong>抽象主題怎麼找畫面：</strong>AI 模型發佈或市場波動沒有現成的動作鏡頭。實際做起來，挑高流量的真實網友貼文（X 貼文卡）加上跨幕連續的資料折線圖，配上音樂動態落差，比照唸跑分表好看很多。</div>
       </div>
     </div>
   </section>
 
   <section id="sec-4" class="swiss-band">
     <aside class="swiss-aside">
-      <h2 class="swiss-band-title">四、過往作品學到的七大避坑與程式碼護欄</h2>
-      <p class="swiss-aside-caption">每一條都是真實作品被退件或抓包後，沉澱進工具鏈的硬教訓。</p>
+      <h2 class="swiss-band-title">四、做這十部片踩到的七個坑</h2>
+      <p class="swiss-aside-caption">幾乎每一條都是成品退件或實測抓包之後才補上的檢查。</p>
     </aside>
     <div class="swiss-body swiss-wide">
       <figure class="swiss-figure">
@@ -285,15 +285,15 @@
         <div class="swiss-figure-scroll" data-keyboard-scroll role="region" aria-label="圖 3，可左右捲動">
           <img src="assets/fig3-qa-guardrails.jpg" width="1344" height="756" alt="四大 AI 媒體製作盲區與程式碼級自動護欄對照圖：尾音截斷對應 voicefit、邊緣殘影對應 edges、授權紅線對應 license.json、時間倒置對應 check_order" loading="lazy" data-light-plate>
         </div>
-        <figcaption>圖 3｜把人的審美與法務紅線編譯進程式碼：四大最常踩雷的 AI 盲區與對應自動檢查工具。</figcaption>
+        <figcaption>圖 3｜四個最常踩到的盲區與對應的自動檢查腳本：尾音、邊緣殘影、音樂授權、時間順序。</figcaption>
       </figure>
     </div>
     <div class="swiss-body">
-      <h3 class="pit-heading"><span class="pit-code">坑 1</span><span>Whisper <code>segment.end</code> 截斷人聲尾音（xQc v1）</span></h3>
-      <p>在快語速實況主素材上，Whisper 輸出的 <code>segment.end</code> 系統性地比實際發音結束早 <strong>0.10–0.25 秒</strong>，加上 <code>mix_audio.py</code> 結尾 30 ms fade-out，整支片聽起來「每句都沒講完」。我們在 <code>voicefit.py</code> 補上 <code>extend_tail()</code>：先過 <strong>250–3800 Hz 帶通濾波</strong>，計算每 10 ms 人聲頻段 RMS，以 90 百分位減 18 dB 為門檻，往後找到連續 ≥ 70 ms 的真實低谷再加 60 ms 緩衝（絕不超過下一個字起點）；算圖前若最後 80 ms 能量仍在人聲 RMS 12 dB 內直接報錯。</p>
+      <h3 class="pit-heading"><span class="pit-code">坑 1</span><span>Whisper <code>segment.end</code> 會切掉人聲尾音（xQc v1）</span></h3>
+      <p>處理語速很快的實況主素材時，Whisper 給的 <code>segment.end</code> 幾乎固定比實際講完早 <strong>0.10–0.25 秒</strong>，加上 <code>mix_audio.py</code> 結尾 30 ms fade-out，聽起來就像每句話都被硬掐斷。後來在 <code>voicefit.py</code> 加了 <code>extend_tail()</code>：先過 <strong>250–3800 Hz 帶通濾波</strong>，算每 10 ms 人聲頻段 RMS，用 90 百分位減 18 dB 當門檻，往後找到連續 ≥ 70 ms 的低谷再多留 60 ms 緩衝（不超過下個字起點）；算圖前如果最後 80 ms 能量還在人聲 RMS 12 dB 內直接報錯。</p>
 
-      <h3 class="pit-heading"><span class="pit-code">坑 2</span><span>高動態配樂的混音壓低與 True Peak 破音</span></h3>
-      <p>人聲進場時不是單純把配樂拉小聲，而是同步套用 <strong>1100–1400 Hz 低通濾波</strong>把中頻讓給語音，並依風格分三套 ducking 預設（致敬長演講 -15 dB 慢回、迷因密吐槽 -13 dB 快回；緊貼 drop 前的台詞單獨設 <code>release: 0.2</code>）。另外，高動態電子樂單純 peak-normalize 後響度常只到 -15.9 LUFS，硬拉配一般 limiter 又會讓 AAC 轉檔後的 True Peak 爆表。最終在 <code>mix_master.sh</code> 改用 <strong>192 kHz 升頻 oversampled limiter</strong>，穩定鎖在 -13～-16 LUFS、≤ -1 dBTP：</p>
+      <h3 class="pit-heading"><span class="pit-code">坑 2</span><span>高動態配樂的壓低混音與 True Peak 爆表</span></h3>
+      <p>有人聲進來時不是只把配樂轉小聲，還會順便掛 <strong>1100–1400 Hz 低通濾波</strong>把中頻讓給語音，並照風格分三組 ducking 預設（演講長段 -15 dB 慢回、迷因密吐槽 -13 dB 快回；緊貼 drop 前的台詞另外設 <code>release: 0.2</code>）。另外高動態電子樂只做 peak-normalize 響度常只有 -15.9 LUFS，硬拉配一般 limiter 轉 AAC 後 True Peak 又會爆表。最後在 <code>mix_master.sh</code> 改用 <strong>192 kHz 升頻 oversampled limiter</strong>，穩在 -13～-16 LUFS、≤ -1 dBTP：</p>
 
       <div class="swiss-code">
         <div class="swiss-code-meta">
@@ -305,46 +305,33 @@
   -c:a pcm_s24le mix.wav</code></pre>
       </div>
 
-      <p>既然 Agent 無法試聽，混音完成後必跑 <code>mixcheck.py</code> 對<strong>最終混音</strong>反跑 Whisper 確認每句原音清晰無幻覺，並在交付報告誠實標註「需人耳確認的接點與 drop 時間」。</p>
+      <p>既然 Agent 聽不到，混音完會固定跑一次 <code>mixcheck.py</code>，對<strong>最終混音檔</strong>反跑 Whisper 確認每句原音都還辨識得清楚，交付時另外把需要人耳確認的接點和 drop 時間列出來。</p>
 
-      <h3 class="pit-heading"><span class="pit-code">坑 3</span><span>NCS 不能變速，CC ND 連配影片都違法</span></h3>
-      <p>早期在《Gemini v1》與《Reckless v1》對 NCS 曲目做了 tape stop、varispeed 與 scratch，重讀條款才發現 <strong>NCS 只允許剪接長度與音量，禁止變速改作</strong>；而 <strong>CC BY-ND</strong> 依 CC 法律條文，連「音樂與影像時間同步」都算改作，完全不能公開使用。現在下載腳本會強制在音檔旁寫入 <code>&lt;name&gt;.license.json</code>；<code>musiclib.py</code> 載入後若偵測到 <code>allows_changes: false</code>，呼叫 <code>varispeed</code>／<code>tapestop</code>／<code>sweep_lowpass</code> 直接 <code>SystemExit</code> 拒絕執行。要彎折音樂一律改用 CC BY 4.0（如 TeknoAXE 工整 16-bar 結構）並於片尾依法明列修改項目，搭配 <code>gridfit.py</code> 精準擬合整數 BPM（比 librosa beat tracker 中位數準 0.6% 以上）。</p>
+      <h3 class="pit-heading"><span class="pit-code">坑 3</span><span>NCS 不能變速，CC ND 連配影片都不行</span></h3>
+      <p>早期在《Gemini v1》和《Reckless v1》對 NCS 曲子做了 tape stop、varispeed 和 scratch，重看條款才發現 <strong>NCS 只允許剪長度和調音量，不能變速改作</strong>；<strong>CC BY-ND</strong> 更嚴，連音樂搭影像同步都算改作，不能公開拿來配片。現在下載腳本會在音檔旁寫好 <code>&lt;name&gt;.license.json</code>，<code>musiclib.py</code> 讀到 <code>allows_changes: false</code> 時，只要呼叫 <code>varispeed</code>／<code>tapestop</code>／<code>sweep_lowpass</code> 就直接 <code>SystemExit</code> 擋掉。要彎折音樂一律找 CC BY 4.0（像 TeknoAXE 工整的 16-bar 結構）並在片尾標明修改，再配 <code>gridfit.py</code> 擬合整數 BPM（比 librosa beat tracker 中位數準 0.6% 以上）。</p>
 
-      <h3 class="pit-heading"><span class="pit-code">坑 4</span><span>縮圖看不見的邊緣殘影與 9:16 四個陷阱</span></h3>
-      <p>新聞畫面塞滿底部跑馬燈、台標、Netflix 計時器與燒入字幕，一般抽格縮圖根本看不清最邊緣露出的 5 像素殘影（Jensen v1：「被切掉的字露出上面一點點」）。我們寫了 26 行的 <code>edges.py</code>，專門擷取每個鏡頭中點的<strong>頂部 12% 與底部 22%</strong> 拼成高對比紅底長條圖，邊緣漏字無所遁形。9:16 直式短影音則要額外守住四點：文字避開 Shorts 右側按鈕與底部說明（鎖在 <code>x=60–920</code>、<code>y&lt;1620</code>）、人工檢視每句中文斷行避免拆詞或上引號 <code>「</code> 吊在行尾（<code>zh9</code> 欄位）、EDL 必帶 <code>"format": "9x16"</code>、以及避開 PingFang TC 缺字（如韓元符號 <code>₩</code> 改寫「兆韓元」）。</p>
+      <h3 class="pit-heading"><span class="pit-code">坑 4</span><span>縮圖看不見的邊緣殘影與 9:16 的四個小雷</span></h3>
+      <p>新聞畫面塞滿底部跑馬燈、台標、Netflix 計時器和燒入字幕，一般抽格縮圖根本看不到邊緣露出的 5 像素殘影（《黃仁勳 v1》就遇過底下字沒裁乾淨露出一點點）。後來寫了 26 行的 <code>edges.py</code>，專門切每個鏡頭中點的<strong>頂部 12% 和底部 22%</strong> 拼成紅底長條圖，邊緣有沒有漏字一眼就看得到。9:16 直式短片還另外踩了四個雷：文字要避開 Shorts 右側按鈕和底部說明（鎖在 <code>x=60–920</code>、<code>y&lt;1620</code>）、每句中文要人工看斷行免得拆詞或把 <code>「</code> 掛在行尾（<code>zh9</code> 欄位）、EDL 要記得帶 <code>"format": "9x16"</code>，還有避開 PingFang TC 缺字（例如韓元符號 <code>₩</code> 改寫「兆韓元」）。</p>
 
-      <h3 class="pit-heading"><span class="pit-code">坑 5</span><span>時間軸倒置與貼文誠信紅線</span></h3>
-      <p>觀眾會把蒙太奇讀成嚴格時間軸：《Honnold v1》把登頂前 20 分鐘的群眾剪在登頂後立刻露餡；《Cryptosafe》通訊社標「宣判」卻配了更早的「引渡」資料畫面。現在所有真實鏡頭必帶 <code>when</code> 欄位、X 貼文自動從 API 讀取 <code>created_timestamp</code>，統一交由 <code>check_order.py</code> 掃描倒置（刻意倒敘標 <code>epilogue: true</code>，多線敘事用 <code>thread: true</code> 重置時鐘）。社群貼文則強制過門檻（追蹤 ≥ 50k 或瀏覽 ≥ 200k）、經 <code>fxtwitter</code> API 原文驗證（<code>fetch_posts.py</code> 檢查每一段高亮字必逐字存在於原文）、保留原作者但書（壓暗不刪除）、自製畫面標註「示意畫面」、未證實傳聞蓋紅章，且開工前先查證前提（例如糾正已遭撤銷的 11,196 年舊判決）。</p>
+      <h3 class="pit-heading"><span class="pit-code">坑 5</span><span>時間順序倒置與貼文查證</span></h3>
+      <p>觀眾看蒙太奇會預設畫面按時間走：《Honnold v1》把登頂前 20 分鐘的群眾剪在登頂後馬上露餡；《Cryptosafe》通訊社標「宣判」但畫面其實是更早的「引渡」資料畫面。現在所有真實鏡頭都要填 <code>when</code>，X 貼文直接從 API 讀 <code>created_timestamp</code>，統一給 <code>check_order.py</code> 檢查有沒有倒置（刻意倒敘標 <code>epilogue: true</code>，雙線敘事用 <code>thread: true</code> 重置時鐘）。社群貼文也訂了門檻（追蹤 ≥ 50k 或瀏覽 ≥ 200k），透過 <code>fxtwitter</code> API 對原文（<code>fetch_posts.py</code> 檢查高亮字必須逐字出現在原文）、保留原作者但書（壓暗不刪）、自製畫面標「示意畫面」、未證實傳聞蓋紅章，開工前也會先查證前提（像修正已經被撤銷的 11,196 年舊判決）。</p>
 
-      <h3 class="pit-heading"><span class="pit-code">坑 6</span><span>資料視覺化的休市日與日期汙染（2026 台股）</span></h3>
-      <p>Yahoo Finance 抓回的行情序列必須與交易所官方數字核對到小數點；動畫折線圖切點若落在週末或國定假日，未做「往前找最近交易日」的 fallback 會讓折線直接飆到年底、HUD 計數器瞬間跳到終值。此外，帶日期字卡背後的新聞 B-roll 即使壓暗，仍可能隱約露出「另一天」的指數跑馬燈，必須模糊或裁掉字幕區。</p>
+      <h3 class="pit-heading"><span class="pit-code">坑 6</span><span>休市日與背景新聞日期打架（2026 台股）</span></h3>
+      <p>Yahoo Finance 抓回來的行情要跟交易所官方數字對到小數點；動畫折線圖的切點如果落在週末或國定假日，沒做「往前找最近交易日」的 fallback，折線會直接拉到年底、HUD 數字也瞬間跳去終值。另外日期字卡背後的新聞 B-roll 就算壓暗，有時候還是隱約看得到另一天的指數跑馬燈，要記得模糊或裁掉字幕區。</p>
 
-      <h3 class="pit-heading"><span class="pit-code">坑 7</span><span>多 Agent 平行重做 5 部片的併發防撞</span></h3>
-      <p>同時派 5 個 Agent 重做舊片時，立刻遇到兩個併發問題：不同 Agent 挑中同一首免費配樂，以及共用檔名下 <code>pkill -f render.py</code> 誤殺另一部正在算的成品。解法是用 POSIX 原子操作 <code>mkdir claims.lock</code> 保護共享的 <code>music_claims.txt</code> 先搶先贏；每個重做版本強制隔離目錄與命名空間（<code>scripts_&lt;ver&gt;/</code>、<code>work/render_&lt;edl&gt;_&lt;fmt&gt;/</code>、<code>SFX_DIR=work/sfx_&lt;ver&gt;</code>），停止程序一律指定精確 PID。</p>
+      <h3 class="pit-heading"><span class="pit-code">坑 7</span><span>多個 Agent 平行重做 5 部片互相撞到</span></h3>
+      <p>同時派 5 個 Agent 重做舊片時，馬上撞上兩個併發問題：不同 Agent 挑到同一首免費配樂，還有大家檔名都叫 <code>render.py</code>，有人跑 <code>pkill -f render.py</code> 直接把別部正在算的殺掉。解法是用 POSIX 原子的 <code>mkdir claims.lock</code> 鎖住共用的 <code>music_claims.txt</code> 先搶先贏；每個重做版本各自隔離目錄和命名空間（<code>scripts_&lt;ver&gt;/</code>、<code>work/render_&lt;edl&gt;_&lt;fmt&gt;/</code>、<code>SFX_DIR=work/sfx_&lt;ver&gt;</code>），停程序一律指定精確 PID。</p>
     </div>
   </section>
 
   <section id="sec-5" class="swiss-band">
     <aside class="swiss-aside">
-      <h2 class="swiss-band-title">五、結語：打造 AI 媒體自動化管線的三條原則</h2>
-      <p class="swiss-aside-caption">從 5,000 行腳本與 10 部作品收斂出的可遷移工程準則。</p>
+      <h2 class="swiss-band-title">五、目前用下來的感想與還沒解決的事</h2>
+      <p class="swiss-aside-caption">哪些部分真的幫上忙，哪些還是得靠自己看跟聽。</p>
     </aside>
     <div class="swiss-body">
-      <p>回頭看這套系統能穩定交付 10 部不同風格的短片，靠的不是某個神奇的長 Prompt，而是三個樸素的軟體工程原則：</p>
-      <div class="matrix-list">
-        <div class="matrix-row">
-          <div class="matrix-idx">01</div>
-          <div><strong>把審美偏好與法務紅線「編譯」進驗證腳本</strong>：從 <code>license.json</code> 強制攔截、<code>edges.py</code> 邊緣顯微鏡，到 <code>check_order.py</code> 與 <code>voicefit.py</code>，每一次人眼或人耳抓到的問題，最終都應該變成下一次算圖前自動跑過的程式碼檢查。</div>
-        </div>
-        <div class="matrix-row">
-          <div class="matrix-idx">02</div>
-          <div><strong>誠實面對感官盲區，把聽覺與細節轉譯成客觀訊號</strong>：AI 聽不見尾音被切斷，但看得見「最後 80 ms RMS 還在 -12 dB 內」；聽不見配樂太平淡，但看得見 <code>dynamics.py</code> 畫出的 10 dB 能量落差與 <code>mixcheck.py</code> 的反聽寫結果。把主觀感受轉成可驗證指標，Agent 才能自我修正。</div>
-        </div>
-        <div class="matrix-row">
-          <div class="matrix-idx">03</div>
-          <div><strong>非破壞性迭代與關注點分離</strong>：當音樂節拍（<code>edit.json</code>）、分鏡（<code>edl.json</code>）、視覺風格（overlay modules）與鏡頭快取彼此解耦，改風格、換合法配樂、從 16:9 延伸出 9:16 Shorts，都能在幾分鐘內確定性重建，而不必推倒重來。</div>
-        </div>
-      </div>
+      <p>回頭看這十部片能越剪越順，最有幫助的其實是兩件事：一個是把每次退件抓到的問題都轉成客觀檢查（像 <code>license.json</code> 擋變速、<code>edges.py</code> 照邊緣、<code>voicefit.py</code> 驗最後 80 ms RMS、<code>mixcheck.py</code> 反聽寫），把 AI 聽不到、看不清的東西換成它讀得懂的數字和報錯；另一個是把配樂 marker、EDL、Overlay 和鏡頭快取拆開，改單顆鏡頭、換配樂或從 16:9 轉做 9:16 都只要幾分鐘就能重算。</p>
+      <p>不過這套管線還是沒辦法完全無人值守：AI 終究沒有耳朵，配樂聽起來有沒有張力、drop 點對起來順不順、雙語字幕的節奏會不會太趕，最後還是要自己戴上耳機從頭看一次。這些腳本能做到的是把明顯的硬傷先攔掉，省下反覆人工抓低級錯誤的時間。</p>
     </div>
   </section>
 </main>

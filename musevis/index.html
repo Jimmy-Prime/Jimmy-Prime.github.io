@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MuseVis 系統架構：零依賴 macOS 音訊擷取、14 頻帶 DSP 與 RP2040 燈條協定 · Jimmy-Prime</title>
-<meta name="description" content="零第三方依賴 C++17 / Objective-C++17 即時音訊頻譜系統：macOS Core Audio Process Tap 側錄、無配置 Catmull-Rom 重取樣、14 頻帶 Biquad 與 AGC、60 FPS MVL1 USB 協定與 RP2040 PIO 韌體。">
+<title>MuseVis：用 macOS Core Audio 與 Pico H 驅動 14 欄 LED 頻譜 · Jimmy-Prime</title>
+<meta name="description" content="不裝第三方套件的 C++17 / ObjC++17 音訊頻譜系統：用 macOS Core Audio Process Tap 抓系統聲音、無配置 Catmull-Rom 重取樣、14 頻帶 Biquad 與 AGC，透過 60 FPS USB 協定驅動 Pico H 上的 280 顆 WS2812B。">
 <link rel="preload" href="../assets/prime/fonts/ibm-plex-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/prime/fonts/ibm-plex-mono-500-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script>
@@ -54,11 +54,11 @@
   </div>
 </header>
 <div id="chapterMenu" class="prime-popover" role="navigation" aria-label="章節目錄" popover="manual" data-prime-popover data-popover-layout="list">
-  <a href="#sec-1" data-close-popover>一、純 macOS ＋ Pico H 雙節點架構</a>
-  <a href="#sec-2" data-close-popover>二、Core Audio 側錄與零配置重取樣</a>
+  <a href="#sec-1" data-close-popover>一、改寫成純 macOS ＋ Pico H 架構</a>
+  <a href="#sec-2" data-close-popover>二、Core Audio 抓聲音與無配置重取樣</a>
   <a href="#sec-3" data-close-popover>三、14 頻帶 Biquad、AGC 與靜音歸零</a>
-  <a href="#sec-4" data-close-popover>四、MVL1 協定與可測試 Pico H 韌體</a>
-  <a href="#sec-5" data-close-popover>五、TUI 雙輸出與 20/20 無硬體測試</a>
+  <a href="#sec-4" data-close-popover>四、MVL1 協定與可測試的 Pico 韌體</a>
+  <a href="#sec-5" data-close-popover>五、TUI 預覽與無硬體整合測試</a>
   <a href="../musevis-wiring/" data-close-popover>→ 查看 3D 組裝與接線圖解</a>
   <a href="../" data-close-popover>← 回到全部作品</a>
 </div>
@@ -70,7 +70,7 @@
 
 <main id="mainContent" class="swiss-shell">
   <header class="swiss-cover">
-    <h1><span class="swiss-phrase">MuseVis 系統架構：</span><span class="swiss-subtitle">零依賴 macOS 音訊擷取、<span class="swiss-phrase">14 頻帶 DSP</span> 與 <span class="swiss-phrase">RP2040 燈條協定</span></span></h1>
+    <h1><span class="swiss-phrase">MuseVis 系統架構：</span><span class="swiss-subtitle">macOS 音訊擷取、<span class="swiss-phrase">14 頻帶 DSP</span> 與 <span class="swiss-phrase">Pico&nbsp;H 燈條協定</span></span></h1>
     <div class="swiss-spec-table" aria-label="系統規格">
       <div class="swiss-spec-row"><span class="swiss-spec-key">Category</span><span class="swiss-spec-val is-signal">系統程式 · DSP · 嵌入式韌體</span></div>
       <div class="swiss-spec-row"><span class="swiss-spec-key">Stack</span><span class="swiss-spec-val">C++17 · ObjC++17 · Core Audio · RP2040 PIO</span></div>
@@ -84,15 +84,15 @@
     <aside class="swiss-aside">
       <div class="swiss-aside-label">Abstract &amp; Contents</div>
       <ul class="swiss-aside-toc">
-        <li><a href="#sec-1"><span>雙節點與端到端資料流</span><span>一</span></a></li>
-        <li><a href="#sec-2"><span>無配置音訊擷取與防休眠</span><span>二</span></a></li>
+        <li><a href="#sec-1"><span>純 macOS ＋ Pico H 架構</span><span>一</span></a></li>
+        <li><a href="#sec-2"><span>音訊擷取、重取樣與防休眠</span><span>二</span></a></li>
         <li><a href="#sec-3"><span>14 頻帶 Biquad 與 AGC</span><span>三</span></a></li>
         <li><a href="#sec-4"><span>MVL1 協定與 Pico 韌體</span><span>四</span></a></li>
-        <li><a href="#sec-5"><span>TUI 與 20/20 測試策略</span><span>五</span></a></li>
+        <li><a href="#sec-5"><span>TUI 預覽與無硬體測試</span><span>五</span></a></li>
       </ul>
     </aside>
     <div class="swiss-body">
-      <p class="lead-deck">在〈<a href="../musevis-wiring/">MuseVis 組裝與接線</a>〉裡，我把 14 欄 × 20 顆 WS2812B 壓克力疊板與 5 V 供電接線畫成了 3D 施工圖；這篇則拆解它背後的軟體與韌體系統——如何只用 <strong>Xcode Command Line Tools 與零第三方套件</strong>，從 macOS 原生 <strong>Core Audio Process Tap</strong> 即時側錄系統音訊，經過 14 頻帶 Biquad DSP 與 60 FPS USB CDC 封包，驅動 <strong>Raspberry Pi Pico H</strong> 的 PIO 狀態機點亮整面音訊光牆。</p>
+      <p class="lead-deck">在〈<a href="../musevis-wiring/">MuseVis 組裝與接線</a>〉裡畫了 14 欄 × 20 顆 WS2812B 壓克力疊板和 5 V 供電接線的 3D 圖，這篇整理背後的軟體和韌體怎麼寫。整個專案只用 <strong>Xcode Command Line Tools、不裝第三方套件</strong>，從 macOS 原生的 <strong>Core Audio Process Tap</strong> 抓系統聲音，經過 14 頻帶 Biquad DSP，再以 60 FPS 透過 USB CDC 把畫面送給 <strong>Raspberry Pi Pico H</strong>，由 RP2040 PIO 驅動 280 顆燈珠。</p>
       <div class="companion-strip">
         <a class="swiss-btn swiss-btn-solid" href="../musevis-wiring/">開啟 3D 組裝與接線圖解 ↗</a>
         <a class="swiss-btn" href="https://github.com/Jimmy-Prime/MuseVis" rel="noopener">查看 GitHub 原始碼 ↗</a>
@@ -109,13 +109,13 @@
   <section id="sec-1" class="swiss-band">
     <div class="swiss-rail">
       <aside class="swiss-aside">
-        <h2 class="swiss-band-title">一、為什麼砍掉虛擬音效卡與 Linux，收斂成純 macOS ＋ USB Pico H？</h2>
-        <p class="swiss-aside-caption">不裝 BlackHole、不動系統音量鍵、不留虛擬裝置。</p>
+        <h2 class="swiss-band-title">一、為什麼砍掉 Linux 和虛擬音效卡，只留 macOS ＋ Pico H</h2>
+        <p class="swiss-aside-caption">不裝 BlackHole，音量鍵照常運作，換耳機或 DAC 也不會沒聲音。</p>
       </aside>
     </div>
     <div class="swiss-body">
-      <p>桌面音樂視覺化最讓人放棄維護的，往往不是演算法，而是<strong>系統音訊管線的脆性</strong>。早期的版本跑在 Linux／Raspberry Pi 與 libpulse 上，在 Mac 上若想抓系統聲音，傳統做法是安裝 BlackHole 這類虛擬音效卡再建 Multi-Output Device——代價是系統音量鍵直接失效、換耳機或外接 DAC 動不動就沒聲音。</p>
-      <p>macOS 14.2 導入原生 <strong>Core Audio Process Tap</strong> 後，我果斷把所有 Raspberry Pi／Linux／libpulse 歷史包袱清光，將系統重構成最單純的兩端管線：Mac 端只讀側錄正在播放的聲音並完成所有 DSP 與影格組裝，Raspberry Pi Pico H 透過單條 USB 接收完整 RGB 畫面並由 RP2040 PIO 精準輸出 800 kbit/s WS2812B 時序。</p>
+      <p>以前這套程式是跑在 Linux／Raspberry Pi 上用 libpulse 抓音訊。換到 Mac 之後，常見的做法是裝 BlackHole 這類虛擬音效卡再建 Multi-Output Device，但這樣系統音量鍵會直接失效，換耳機或外接 DAC 也常會突然沒聲音，用起來很煩。</p>
+      <p>後來 macOS 14.2 加了原生的 <strong>Core Audio Process Tap</strong>，乾脆把原本 Raspberry Pi、Linux 和 libpulse 的程式碼全部砍掉，改成單純的兩邊：Mac 只讀側錄正在播放的聲音，做完所有 DSP 和畫面計算，再用一條 USB 把整幀 RGB 資料送給 Raspberry Pi Pico H，Pico 單純靠 RP2040 PIO 輸出 800 kbit/s 的 WS2812B 訊號就好。</p>
     </div>
     <div class="swiss-body swiss-wide">
       <figure class="swiss-figure">
@@ -196,22 +196,22 @@
             </g>
           </svg>
         </div>
-        <figcaption>圖 1｜MuseVis 端到端資料流：音訊 IOProc 與 60 FPS 渲染透過 <code>SharedState</code> 輕量值快照徹底解耦。</figcaption>
+        <figcaption>圖 1｜MuseVis 整體資料流：音訊 IOProc 和 60 FPS 渲染之間透過 <code>SharedState</code> 輕量值快照分開，互不卡住。</figcaption>
       </figure>
     </div>
   </section>
 
   <section id="sec-2" class="swiss-band">
     <aside class="swiss-aside">
-      <h2 class="swiss-band-title">二、即時音訊側錄、零配置重取樣與抗 App Nap</h2>
-      <p class="swiss-aside-caption">在 Core Audio 即時回呼內嚴格零 malloc，並用 GCD 嚴格計時器守住 60 FPS。</p>
+      <h2 class="swiss-band-title">二、系統音訊擷取、無配置重取樣與防 App Nap</h2>
+      <p class="swiss-aside-caption">Core Audio 即時回呼裡不做 malloc，另外用 GCD 嚴格計時器維持 60 FPS。</p>
     </aside>
     <div class="swiss-body">
       <ul>
-        <li><strong>唯讀側錄與資源零遺留（<code>AudioCapture.mm</code>）</strong>：透過 <code>CATapUnmuted</code> 建立系統音訊 Process Tap 與 private aggregate device，聲音照常流向使用者的喇叭、耳機或 USB DAC，不改預設裝置也不干擾音量鍵。若以 <code>--output UID</code> 鎖定特定輸出裝置，拔掉裝置時會原地等待重連、不私自回退到別的輸出；程式收到 <code>SIGINT</code>／<code>SIGTERM</code> 結束時依序停用 IOProc 並銷毀私有裝置，系統設定裡不會留下一堆幽靈音效卡。</li>
-        <li><strong>零記憶體配置的 4 點 Catmull-Rom 重取樣（<code>AudioResampler.h</code>）</strong>：Core Audio 的即時音訊執行緒絕不可配置 heap 記憶體。<code>StereoResampler</code> 在棧上使用固定 512-frame 緩衝區與 4 點滑動歷史視窗，把任意輸入取樣率（48 kHz、96 kHz 等）、單聲道／多聲道與 interleaved／planar 排列統一轉換成 44.1 kHz interleaved stereo（若本來就是 44.1 kHz stereo 則走零複製 fast path），再由 <code>ChunkAssembler</code> 切成 1,024-frame 批次送入濾波器組。</li>
-        <li><strong>對抗 macOS App Nap 的精準 60 Hz 節拍（<code>MacActivity</code> ＋ <code>StrictTicker</code>）</strong>：沒有 GUI 視窗的背景 CLI 很容易被 macOS 節電排程拉長 timer leeway，造成燈條忽然停頓接著補幀爆發。<code>MacActivity</code> 以 RAII 宣告 <code>NSActivityUserInitiated | NSActivityLatencyCritical</code> 並提升至 <code>QOS_CLASS_USER_INTERACTIVE</code>，再由 GCD <code>DISPATCH_TIMER_STRICT</code>（<code>0 ns</code> leeway）驅動 <code>RenderEngine</code>，確保每 16.67 ms 穩定送出一幀。</li>
-        <li><strong>免錄音權限的內建測試訊號源</strong>：只要加上 <code>--test-sweep</code>（依序掃描 14 頻帶中心頻率的 -12 dBFS 正弦波）或 <code>--test-file PATH</code>（透過 AudioToolbox <code>ExtAudioFile</code> 原生解碼 WAV／FLAC／MP3／M4A／AIFF），無需向系統申請「螢幕與系統音訊錄製」權限即可完整驅動 DSP、TUI 與實體燈條。</li>
+        <li><strong>唯讀側錄與結束清理（<code>AudioCapture.mm</code>）</strong>：用 <code>CATapUnmuted</code> 建立系統音訊 Process Tap 和 private aggregate device，聲音照常送到喇叭、耳機或 USB DAC，不改預設裝置也不動音量鍵。如果用 <code>--output UID</code> 鎖定特定輸出裝置，拔線時會原地等它重連，不會自己跳去別的輸出；程式收到 <code>SIGINT</code>／<code>SIGTERM</code> 結束時會依序停掉 IOProc 並刪掉私有裝置，不會在系統設定留下一堆幽靈音效卡。</li>
+        <li><strong>不配置 heap 的 4 點 Catmull-Rom 重取樣（<code>AudioResampler.h</code>）</strong>：Core Audio 的即時音訊執行緒不能做 heap 記憶體配置。<code>StereoResampler</code> 直接在 stack 上放固定 512-frame 緩衝區和 4 點滑動歷史視窗，把各種取樣率（48 kHz、96 kHz 等）、單聲道／多聲道和 interleaved／planar 排列統一轉成 44.1 kHz interleaved stereo（本來就是的話直接走零複製 fast path），再交給 <code>ChunkAssembler</code> 切成 1,024-frame 一批送進濾波器。</li>
+        <li><strong>擋掉 macOS App Nap 維持 60 Hz（<code>MacActivity</code> ＋ <code>StrictTicker</code>）</strong>：沒有 GUI 視窗的背景 CLI 很容易被 macOS 省電機制拉長 timer leeway，燈條會突然停一下再一次補好幾幀。<code>MacActivity</code> 用 RAII 宣告 <code>NSActivityUserInitiated | NSActivityLatencyCritical</code> 並拉高到 <code>QOS_CLASS_USER_INTERACTIVE</code>，再由 GCD <code>DISPATCH_TIMER_STRICT</code>（<code>0 ns</code> leeway）驅動 <code>RenderEngine</code>，讓每 16.67 ms 穩定送出一幀。</li>
+        <li><strong>不用錄音權限的內建測試訊號源</strong>：加上 <code>--test-sweep</code>（依序掃 14 個頻帶中心頻率的 -12 dBFS 正弦波）或 <code>--test-file PATH</code>（用 AudioToolbox <code>ExtAudioFile</code> 原生解 WAV／FLAC／MP3／M4A／AIFF），不用開「螢幕與系統音訊錄製」權限就能跑完整條 DSP、TUI 和實體燈條。</li>
       </ul>
     </div>
   </section>
@@ -219,12 +219,12 @@
   <section id="sec-3" class="swiss-band">
     <div class="swiss-rail">
       <aside class="swiss-aside">
-        <h2 class="swiss-band-title">三、14 頻帶 Biquad 濾波器組、AGC 與靜音歸零</h2>
-        <p class="swiss-aside-caption">以對數分佈的 14 組帶通濾波器取代 FFT，兼顧低頻解析度與低延遲。</p>
+        <h2 class="swiss-band-title">三、14 頻帶 Biquad、AGC 與靜音歸零</h2>
+        <p class="swiss-aside-caption">用對數分佈的 14 組帶通濾波器取代 FFT，低音柱不會全擠在一起。</p>
       </aside>
     </div>
     <div class="swiss-body">
-      <p>許多頻譜專案直接拿 1,024 點 FFT 分組，但線性頻率刻度在 44.1 kHz 下每個 bin 寬達 43 Hz——低音區 40 Hz、63 Hz、100 Hz 幾乎擠在同一兩個 bin 裡，視覺上只有第一根柱子在狂跳。MuseVis 改採 <strong>14 組對數間隔的二階 Biquad 帶通濾波器（40 Hz – 16 kHz）</strong>，逐取樣直接計算，讓低頻鼓點、人聲中頻與鈸的高頻泛音各自落在獨立的壓克力柱上，並為每組頻帶獨立校準 Q 值與等響度補償增益：</p>
+      <p>很多頻譜專案直接拿 1,024 點 FFT 分組，但 44.1 kHz 下線性刻度的每個 bin 寬達 43 Hz，低音區的 40 Hz、63 Hz、100 Hz 幾乎全擠在頭一兩個 bin 裡，看起來只剩第一根柱子在跳。MuseVis 改用 <strong>14 組對數間隔的二階 Biquad 帶通濾波器（40 Hz – 16 kHz）</strong>逐取樣計算，把低頻鼓點、人聲中頻和高頻鈸聲分開落到對應的壓克力柱，並幫每組頻帶個別調過 Q 值和補償增益：</p>
     </div>
     <div class="swiss-body swiss-wide">
       <figure class="swiss-figure">
@@ -332,23 +332,23 @@
             </g>
           </svg>
         </div>
-        <figcaption>圖 2｜<code>kTeensyBandLayout</code> 14 頻帶參數分佈：低頻與極高頻適度拉升增益、隨頻率收窄 Q 值，讓音樂能量在 14 欄壓克力板上呈現平衡動態。</figcaption>
+        <figcaption>圖 2｜<code>kTeensyBandLayout</code> 14 頻帶參數：低頻和極高頻拉高一點增益、高頻收窄 Q 值，讓 14 欄壓克力板的跳動比較平均。</figcaption>
       </figure>
     </div>
     <div class="swiss-body">
-      <p>在 <code>FilterBankProcessor.cpp</code> 裡，每個取樣先混成單聲道、通過 14 組 Biquad，再以 <strong>4 ms attack / 180 ms release</strong> 的非對稱指數包絡平滑，讓鼓點衝得夠快、落得自然。接著由自動增益控制（AGC）依據當前活躍頻帶的均值動態調整正規化基準（attack <code>0.90</code>、release <code>0.995</code>）；搭配 <code>kSensitivity = 32×</code> 門檻設計，讓歌曲尾聲的小聲淡出依然看得見，同時確保 <code>-80 dBFS</code> 白噪音維持全暗。若連續 20 幀低於靜音門檻，會觸發 <strong>Quiet Reset</strong> 徹底清空濾波器內部狀態與 AGC 基準，音樂一停燈條乾脆全滅。</p>
+      <p>在 <code>FilterBankProcessor.cpp</code> 裡，每個取樣先混成單聲道、過 14 組 Biquad，再用 <strong>4 ms attack / 180 ms release</strong> 的非對稱包絡平滑，讓鼓點衝得夠快、掉下來比較自然。接著自動增益（AGC）會看目前有動靜的頻帶均值來調正規化基準（attack <code>0.90</code>、release <code>0.995</code>）；搭配 <code>kSensitivity = 32×</code>，歌曲尾聲淡出時還是看得到起伏，但 <code>-80 dBFS</code> 的底噪會保持全暗。只要連續 20 幀低於靜音門檻，就觸發 <strong>Quiet Reset</strong> 把濾波器狀態和 AGC 基準清掉，音樂一停燈條就乾脆全滅。</p>
     </div>
   </section>
 
   <section id="sec-4" class="swiss-band">
     <div class="swiss-rail">
       <aside class="swiss-aside">
-        <h2 class="swiss-band-title">四、<code>MVL1</code> USB 協定、IOKit 自動探索與可測試韌體</h2>
-        <p class="swiss-aside-caption">主機與 Pico 共用單一標頭檔；不用實機就能把韌體狀態機跑完單元測試。</p>
+        <h2 class="swiss-band-title">四、<code>MVL1</code> USB 協定與可單獨測試的 Pico 韌體</h2>
+        <p class="swiss-aside-caption">Mac 和 Pico 共用同一份 header，韌體狀態機在主機上就能跑單元測試。</p>
       </aside>
     </div>
     <div class="swiss-body">
-      <p>主機端與 Pico H 韌體共用同一份 header-only 的 <code>include/musevis/LedProtocol.h</code>，確保編碼與解碼永遠不會出現版本分岔。280 顆燈珠一幀封包剛好 <strong>856 bytes</strong>，在 60 FPS 下頻寬僅約 <strong>51.4 KB/s</strong>，USB CDC 游刃有餘：</p>
+      <p>主機端和 Pico H 韌體共用同一份 header-only 的 <code>include/musevis/LedProtocol.h</code>，避免兩邊編解碼改一改就對不起來。280 顆燈珠一幀封包剛好 <strong>856 bytes</strong>，60 FPS 算下來頻寬大概 <strong>51.4 KB/s</strong>，USB CDC 很輕鬆就吃得下：</p>
     </div>
     <div class="swiss-body swiss-wide">
       <div class="dossier-table-wrap" data-keyboard-scroll role="region" aria-label="MVL1 封包格式">
@@ -372,40 +372,31 @@
       </div>
     </div>
     <div class="swiss-body">
-      <h3>三個特別耐操的軟硬體邊界設計</h3>
+      <h3>三個比較花心思的邊界細節</h3>
       <ul>
-        <li><strong>IOKit 自動探索 ＋ 獨占非阻塞寫入</strong>：<code>MacSerialDiscovery</code> 直接呼叫 macOS IOKit 掃描 USB VID <code>0x2E8A</code>（Raspberry Pi）的 <code>/dev/cu.usbmodem*</code>；只有偵測到唯一一台 Pico H 時才自動連線，避免誤寫其他序列裝置。開啟後立刻加上 <code>TIOCEXCL</code> 與 <code>flock</code> 防止雙開互撞，所有寫入都經過 <code>select()</code> 逾時保護，實體拔線或換埠重插時自動重連，絕不卡死音訊執行緒。</li>
-        <li><strong>保色相亮度限幅（<code>capPixel()</code>）</strong>：WS2812B 280 顆全白滿載電流極高，除了主機端 <code>--brightness</code>，韌體端也鎖了一道編譯期硬上限（例如 <code>cap32</code>）。但若把 R／G／B 三通道各自 clamp 到上限，橘色 <code>(255, 88, 0)</code> 會被硬切變成黃色 <code>(32, 32, 0)</code>。<code>capPixel()</code> 改用三通道最大值做等比整數縮放，嚴守安全電流同時完整保住色相。</li>
-        <li><strong>零 SDK 依賴的韌體狀態機（<code>FrameController.h</code>）</strong>：Pico 的解包、100 ms 殘包逾時重置、500 ms 斷流自動熄燈、USB 斷線歸零與 60 Hz 節流全部寫成純 C++17 模板類別，完全不依賴 Pico SDK，並且全零初始化以落在 <code>.bss</code> 省下 Flash。結果是這份真實韌體邏輯可以直接被 macOS 主機編譯並納入 CTest，用虛擬微秒時鐘精準測過每一條逾時與斷線分支。</li>
+        <li><strong>IOKit 自動找裝置與非阻塞寫入</strong>：<code>MacSerialDiscovery</code> 直接用 macOS IOKit 找 USB VID <code>0x2E8A</code>（Raspberry Pi）的 <code>/dev/cu.usbmodem*</code>，而且只有在剛好偵測到一台 Pico H 時才自動連，避免誤寫別的序列裝置。打開之後馬上上 <code>TIOCEXCL</code> 和 <code>flock</code> 防止開兩份互撞；寫入全部經過 <code>select()</code> 逾時保護，拔線或換埠重插會自動重連，不會把音訊執行緒卡死。</li>
+        <li><strong>不跑色的亮度上限（<code>capPixel()</code>）</strong>：280 顆 WS2812B 全白滿載電流很高，除了主機端的 <code>--brightness</code>，韌體在編譯時也會鎖一道硬上限（例如 <code>cap32</code>）。不過如果單純把 R、G、B 三通道各自 clamp 到上限，橘色 <code>(255, 88, 0)</code> 會直接變成黃色 <code>(32, 32, 0)</code>。<code>capPixel()</code> 改照三個通道的最大值做等比整數縮放，壓住電流同時不會把顏色切歪。</li>
+        <li><strong>不依賴 Pico SDK 的韌體狀態機（<code>FrameController.h</code>）</strong>：Pico 的解包、100 ms 殘包逾時重置、500 ms 斷流熄燈、USB 斷線歸零和 60 Hz 節流全部寫成純 C++17 模板類別，不碰任何 Pico SDK API，也全零初始化讓它落在 <code>.bss</code> 省 Flash。好處是這份實際燒進 Pico 的程式碼可以直接在 macOS 上編譯進 CTest，用假微秒時鐘把逾時和斷線分支全部測過。</li>
       </ul>
     </div>
   </section>
 
   <section id="sec-5" class="swiss-band">
     <aside class="swiss-aside">
-      <h2 class="swiss-band-title">五、TUI 雙輸出與 20/20 無硬體整合測試</h2>
-      <p class="swiss-aside-caption">不必接上燈條，在終端機與 CI 裡就能驗證整條訊號鏈。</p>
+      <h2 class="swiss-band-title">五、TUI 預覽與不用接硬體的整合測試</h2>
+      <p class="swiss-aside-caption">改完 DSP 或協定不用每次都插電源和燈條，終端機和 CTest 就能先驗一遍。</p>
     </aside>
     <div class="swiss-body">
-      <p>硬體專案最怕每次改一行 DSP 參數就得插上電源與燈條肉眼驗收。MuseVis 從第一天就把「無硬體可驗證」做成一等公民：</p>
-      <div class="matrix-list">
-        <div class="matrix-row">
-          <div class="matrix-idx">01</div>
-          <div><strong>30 FPS 真彩終端機（<code>musevis-tui</code>）</strong>：直接讀取同一份 <code>SharedState</code>，在終端機繪製 14 欄 ANSI 24-bit 色彩頻譜與 Peak Hold 頂點指標，並於底部即時印出 <code>--stats</code>（chunks、延遲微秒數、幀序號與峰值頻帶），調校 DSP 聽感完全不必接硬體。</div>
-        </div>
-        <div class="matrix-row">
-          <div class="matrix-idx">02</div>
-          <div><strong>虛擬 Pico H 端到端整合測試（<code>--fake-pico</code>）</strong>：<code>scripts/led_test.py</code> 在 PTY 上模擬一台真實 Pico H，用內建 14 頻帶掃頻跑完 14 秒完整訊號鏈，逐幀解碼 <code>MVL1</code>、校驗 CRC-32，並反向驗證每一秒點亮的精確是對應那一欄的 serpentine 燈珠座標。</div>
-        </div>
-        <div class="matrix-row">
-          <div class="matrix-idx">03</div>
-          <div><strong>20 / 20 CTest 零警告基線</strong>：涵蓋重取樣精度、chunk 邊界、濾波器頻帶平衡、AGC 靜音門檻、<code>MVL1</code> 協定容錯、Pico <code>FrameController</code> 逾時熄燈、TUI 渲染與假硬體整合測試——讓 C++ 系統程式與嵌入式韌體擁有跟純軟體專案同等級的回歸防護。</div>
-        </div>
-      </div>
+      <p>做硬體專案最麻煩的是改一行參數就要插電、插燈條用眼睛看，所以開發時把「不接硬體也能測」先做好：</p>
+      <ul>
+        <li><strong>30 FPS 終端機預覽（<code>musevis-tui</code>）</strong>：直接讀同一份 <code>SharedState</code>，在終端機畫出 14 欄 ANSI 24-bit 色彩頻譜和 Peak Hold 頂點，底部可以印 <code>--stats</code>（chunks、延遲微秒數、幀序號和峰值頻帶），平常調 DSP 聽感不用接燈條。</li>
+        <li><strong>假 Pico H 整合測試（<code>--fake-pico</code>）</strong>：<code>scripts/led_test.py</code> 在 PTY 上模擬一台 Pico H，用內建的 14 頻帶掃頻跑完 14 秒流程，逐幀解 <code>MVL1</code>、驗 CRC-32，再反查每一秒亮的是不是對應那一欄的 serpentine 燈珠位置。</li>
+        <li><strong>20 個 CTest 測試</strong>：涵蓋重取樣精度、chunk 邊界、濾波器頻帶平衡、AGC 靜音門檻、<code>MVL1</code> 容錯、Pico <code>FrameController</code> 逾時熄燈、TUI 渲染和假硬體整合測試，編譯維持零警告。</li>
+      </ul>
 
       <div class="swiss-note">
         <div class="swiss-note-tag">Hardware Companion</div>
-        <div>想看這套軟體驅動的實體硬體長什麼樣子？前往〈<a href="../musevis-wiring/">MuseVis 組裝與接線</a>〉旋轉展開 3D 透明壓克力疊板模型，檢視 14 欄 serpentine 燈條配線、470 Ω 訊號電阻與獨立 5 V 電源施工步驟；完整程式碼與建置腳本公開於 <a href="https://github.com/Jimmy-Prime/MuseVis" rel="noopener">GitHub：Jimmy-Prime/MuseVis</a>。</div>
+        <div>實體硬體的疊板和接線放在〈<a href="../musevis-wiring/">MuseVis 組裝與接線</a>〉，可以轉動展開 3D 壓克力板模型看 14 欄 serpentine 配線、470 Ω 訊號電阻和 5 V 供電接法；程式碼公開在 <a href="https://github.com/Jimmy-Prime/MuseVis" rel="noopener">GitHub：Jimmy-Prime/MuseVis</a>。</div>
       </div>
     </div>
   </section>

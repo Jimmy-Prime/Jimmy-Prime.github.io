@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>把 3 個 AI CLI 接進共享頻道：多後端 Agent Gateway 的權限隔離與狀態機設計 · Jimmy-Prime</title>
-<meta name="description" content="約 2,000 行 Python 與 81 個單元測試：將 Claude Code、Codex 與 Antigravity CLI 統一接入共享 Discord 討論串，透過 Fail-Closed 准入、Per-Turn Nonce、OS 級沙盒與只存 ID 的增量游標，解開本機高權限 CLI 的安全與狀態難題。">
+<title>把 3 個 AI CLI 接進共享頻道：Agent Gateway 設計筆記 · Jimmy-Prime</title>
+<meta name="description" content="把 claude、codex 和 agy 三套 headless CLI 統一接進多人共享 Discord 討論串：Fail-Closed 准入、每輪隨機 Nonce、環境白名單、三家各自特化的沙盒與只存 ID 的增量游標。">
 <link rel="preload" href="../assets/prime/fonts/ibm-plex-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/prime/fonts/ibm-plex-mono-500-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script>
@@ -30,11 +30,11 @@
     </a>
     <div class="swiss-bar-right">
       <nav class="swiss-nav" aria-label="章節導覽">
-        <a href="#sec-1">一、威脅</a>
+        <a href="#sec-1">一、問題</a>
         <a href="#sec-2">二、狀態機</a>
         <a href="#sec-3">三、防線</a>
         <a href="#sec-4">四、三後端</a>
-        <a href="#sec-5">五、原則</a>
+        <a href="#sec-5">五、切換與限制</a>
         <a href="../">全部作品</a>
       </nav>
       <button class="swiss-bar-btn swiss-chapter-btn" type="button" popovertarget="chapterMenu" aria-label="章節目錄">章節</button>
@@ -46,11 +46,11 @@
   </div>
 </header>
 <div id="chapterMenu" class="prime-popover" role="navigation" aria-label="章節目錄" popover="manual" data-prime-popover data-popover-layout="list">
-  <a href="#sec-1" data-close-popover>一、共享頻道為何比 API Bot 危險</a>
-  <a href="#sec-2" data-close-popover>二、Fail-Closed 路由與增量游標</a>
-  <a href="#sec-3" data-close-popover>三、Nonce 邊界與程序組隔離</a>
-  <a href="#sec-4" data-close-popover>四、三家 CLI 不對稱沙盒實戰</a>
-  <a href="#sec-5" data-close-popover>五、熱切換與設計三原則</a>
+  <a href="#sec-1" data-close-popover>一、把本機 CLI 接進共享頻道的問題</a>
+  <a href="#sec-2" data-close-popover>二、請求流程與增量游標</a>
+  <a href="#sec-3" data-close-popover>三、防 Prompt Injection 與子程序隔離</a>
+  <a href="#sec-4" data-close-popover>四、三家 CLI 的沙盒實作與實測坑</a>
+  <a href="#sec-5" data-close-popover>五、熱切換後端與目前的限制</a>
   <a href="../" data-close-popover>← 回到全部作品</a>
 </div>
 <div id="schemeMenu" class="prime-popover" role="group" aria-label="外觀" popover="manual" data-prime-popover>
@@ -61,7 +61,7 @@
 
 <main id="mainContent" class="swiss-shell">
   <header class="swiss-cover">
-    <h1><span class="swiss-phrase">把 3 個 AI&nbsp;CLI</span> 接進共享頻道：<span class="swiss-subtitle">多後端 Agent Gateway 的權限隔離與狀態機設計</span></h1>
+    <h1><span class="swiss-phrase">把 3 個 AI&nbsp;CLI</span> 接進共享頻道：<span class="swiss-subtitle">Agent Gateway 的隔離與狀態機設計</span></h1>
     <div class="swiss-spec-table" aria-label="文章規格">
       <div class="swiss-spec-row"><span class="swiss-spec-key">Category</span><span class="swiss-spec-val is-signal">AI 基礎架構與安全隔離</span></div>
       <div class="swiss-spec-row"><span class="swiss-spec-key">Published</span><span class="swiss-spec-val"><time datetime="2026-12-16">2026-12-16</time></span></div>
@@ -74,15 +74,15 @@
     <aside class="swiss-aside">
       <div class="swiss-aside-label">Abstract &amp; Contents</div>
       <ul class="swiss-aside-toc">
-        <li><a href="#sec-1"><span>共享頻道的四道威脅</span><span>一</span></a></li>
-        <li><a href="#sec-2"><span>准入、協作路由與游標</span><span>二</span></a></li>
-        <li><a href="#sec-3"><span>Nonce 與程序組防線</span><span>三</span></a></li>
-        <li><a href="#sec-4"><span>三家 CLI 不對稱沙盒</span><span>四</span></a></li>
-        <li><a href="#sec-5"><span>熱切換與工程原則</span><span>五</span></a></li>
+        <li><a href="#sec-1"><span>共享頻道遇到的四個問題</span><span>一</span></a></li>
+        <li><a href="#sec-2"><span>准入、路由與增量游標</span><span>二</span></a></li>
+        <li><a href="#sec-3"><span>Nonce 與子程序隔離</span><span>三</span></a></li>
+        <li><a href="#sec-4"><span>三家 CLI 沙盒與實測坑</span><span>四</span></a></li>
+        <li><a href="#sec-5"><span>熱切換後端與已知限制</span><span>五</span></a></li>
       </ul>
     </aside>
     <div class="swiss-body">
-      <p class="lead-deck">直接呼叫 LLM API 寫一個聊天室機器人只需一百行，但它沒有本機 Coding Agent 的檔案操作、Shell 工具與原生多輪記憶；反過來，直接把本機高權限的 AI CLI 暴露在多人共享頻道裡，則等於把自己的電腦交給陌生人。這篇文章拆解我用約 <strong>2,000 行 Python</strong> 實作的多後端 <strong>Agent Gateway</strong>——如何把 <code>claude</code>、<code>codex</code> 與 <code>agy</code> 三套 headless CLI 統一接入 Discord 討論串，同時守住權限隔離、防 Prompt Injection 與跨引擎無縫切換。</p>
+      <p class="lead-deck">想在多人共享的 Discord 頻道裡用 Coding Agent，直接接 LLM API 寫 bot 雖然快，但沒有檔案操作、shell 工具和原生多輪記憶；反過來直接把本機的 AI CLI 包成 bot，又會把自己的設定和憑證一起暴露出去。後來乾脆自己寫了一支本機常駐服務 <strong>agent-gateway</strong>，把 <code>claude</code>、<code>codex</code> 和 <code>agy</code> 三套 headless CLI 統一接進 Discord 討論串，主要處理權限隔離、防 Prompt Injection 和不重啟切換後端。</p>
       <div class="kpi-strip" aria-label="系統規模摘要">
         <div class="kpi-cell"><span class="kpi-val is-signal">3</span><span class="kpi-lbl">Headless CLI Backends</span></div>
         <div class="kpi-cell"><span class="kpi-val">~2.0k</span><span class="kpi-lbl">Core Python LOC</span></div>
@@ -94,31 +94,31 @@
 
   <section id="sec-1" class="swiss-band">
     <aside class="swiss-aside">
-      <h2 class="swiss-band-title">一、為什麼把本機 CLI 接進共享頻道，遠比 API Bot 危險？</h2>
-      <p class="swiss-aside-caption">為單人開發者設計的高權限工具，碰到多人聊天室立刻暴露的四道裂縫。</p>
+      <h2 class="swiss-band-title">一、把本機 CLI 接進共享頻道遇到的四個問題</h2>
+      <p class="swiss-aside-caption">本來給單人本機用的工具，放進多人聊天室馬上碰到的幾個狀況。</p>
     </aside>
     <div class="swiss-body">
-      <p>在上一篇〈<a href="../multi-agent-architecture/">單人多模型 Agent 總機與會診架構</a>〉裡，所有 CLI 都是由我本人在本機終端機觸發；信任邊界很單純。但當你想把同樣的能力放進一個有多位成員（甚至其他 AI bot）的 Discord 頻道時，威脅模型會瞬間倒轉——<strong>頻道裡絕大多數訊息都不是系統擁有者發出來的。</strong></p>
-      <p>直接把本機安裝的 CLI 用 <code>subprocess</code> 包成 bot，會立刻撞上四道結構性難題：</p>
+      <p>在上一篇〈<a href="../multi-agent-architecture/">同時用 4 個 AI CLI：總機記憶、派工與多模型會診</a>〉裡，所有 CLI 都是我自己在本機終端機叫的，信任邊界很單純。但把同一套工具放進有多位成員（甚至其他 AI bot）的 Discord 頻道後，情況就不一樣了：<strong>頻道裡大部分的訊息都不是機器擁有者發的。</strong></p>
+      <p>如果直接拿 <code>subprocess</code> 把本機 CLI 包成 bot，很快會碰到四個問題：</p>
       <ol>
-        <li><strong>個人高權限設定的隱性繼承</strong>：開發者自己的機器上，CLI 設定檔常開著自動放行（<code>always-proceed</code>、<code>danger-full-access</code>）、連著私人 MCP 伺服器，環境變數裡還掛著 <code>SSH_AUTH_SOCK</code> 與各種 API token。只要漏擋一層，群組成員一句話就能把主機憑證全讀走。</li>
-        <li><strong>不可信文字與系統指令混流</strong>：共享討論串裡混雜著其他成員的對話、其他 bot 的回覆、上傳附件與抓回來的網頁內容。只要沒在協議層區分「誰是 gateway、誰是不可信資料」，任何一段引用文字都能偽裝成擁有者下達管理指令。</li>
-        <li><strong>三家 CLI 的安全模型完全不對稱</strong>：有的提供內建 <code>--safe-mode</code> 與自動權限分類器；有的依賴 OS sandbox 卻會在 <code>resume</code> 時忽略縮寫旗標；還有的沒有 safe mode，被拒權時甚至會直接中斷整個對話回傳空白。</li>
-        <li><strong>聊天室的分散式競態</strong>：兩個 bot 在主頻道同時被 mention 會互搶建立討論串；bot 思考到一半又有三則追問進來；或是半途熱切換底層模型，新引擎對這個討論串的過去一無所知。</li>
+        <li><strong>不小心繼承個人高權限設定</strong>：平常開發機上的 CLI 常開著自動放行（<code>always-proceed</code>、<code>danger-full-access</code>）、掛著私人 MCP server，環境變數裡還有 <code>SSH_AUTH_SOCK</code> 和各種 API token。漏擋一層，群組裡隨便一句話就能把本機憑證讀出去。</li>
+        <li><strong>不可信文字和系統中繼資料混在一起</strong>：討論串裡同時有其他人的發言、其他 bot 的回覆、上傳附件和抓回來的網頁。如果沒在格式上區分「哪段是 gateway 寫的、哪段是不可信輸入」，別人貼一段假標頭就可能冒充擁有者下指令。</li>
+        <li><strong>三家 CLI 的安全行為差很多</strong>：有的內建 <code>--safe-mode</code> 和自動權限分類器；有的靠 OS sandbox，但 <code>resume</code> 的時候不吃縮寫旗標；還有的沒有 safe mode，被拒權時甚至直接中斷整個對話回傳空字串。</li>
+        <li><strong>聊天室本身有很多併發狀況</strong>：兩個 bot 在主頻道同時被 mention 會搶著開討論串；bot 還沒回完又湧進三則追問；或是用到一半切換底層模型，新後端對這個討論串的前文一無所知。</li>
       </ol>
-      <p>為了把這四件事一次解乾淨，我淘汰掉原本肥大的通用框架，重寫成一個職責極度收斂的本機守護服務 <strong>agent-gateway</strong>：每個討論串各自擁有獨立工作目錄與原生 CLI session，控制權鎖在本機指令列，Discord 端不留任何管理入口。</p>
+      <p>後來乾脆把原本太肥的通用框架換掉，重寫成一個功能單純的本機常駐服務 <strong>agent-gateway</strong>：每個討論串各自配獨立工作目錄和原生 CLI session，所有管理操作鎖在本機 CLI，Discord 端不開任何控制指令。</p>
     </div>
   </section>
 
   <section id="sec-2" class="swiss-band">
     <div class="swiss-rail">
       <aside class="swiss-aside">
-        <h2 class="swiss-band-title">二、資料流與狀態機：Fail-Closed 准入、協作路由與增量游標</h2>
-        <p class="swiss-aside-caption">沒有任何 Discord 端控制指令；資料庫只存 ID，不存聊天正文。</p>
+        <h2 class="swiss-band-title">二、請求流程與狀態機：准入、協作路由與增量游標</h2>
+        <p class="swiss-aside-caption">Discord 端沒有管理指令；SQLite 只存 ID，不存聊天內容。</p>
       </aside>
     </div>
     <div class="swiss-body">
-      <p>每一則進到 gateway 的事件，都必須依序通過七道明確的確定性關卡。只要任何一道不符合規則，立刻靜默結束或回報受控錯誤，絕不降級到主頻道裸跑。</p>
+      <p>每則進到 gateway 的事件都會照順序過七道檢查，任何一關不合規定就靜默結束或回報受控錯誤，不會退回主頻道直接跑。</p>
     </div>
     <div class="swiss-body swiss-wide">
       <figure class="swiss-figure">
@@ -219,30 +219,30 @@
             </g>
           </svg>
         </div>
-        <figcaption>圖 1｜Agent Gateway 請求生命週期與狀態機：控制平面完全留在本機，每個討論串透過 ID-only 游標與原生 session 綁定。</figcaption>
+        <figcaption>圖 1｜Agent Gateway 請求流程：管理控制全留在本機，每個討論串用 ID-only 游標綁定原生 session。</figcaption>
       </figure>
     </div>
     <div class="swiss-body">
-      <h3>四個特別花心思處理的邊界機制</h3>
+      <h3>四個比較花心思的邊界處理</h3>
       <ul>
-        <li><strong>Fail-Closed 准入與零聊天室指令</strong>：只接受指定伺服器與頻道（或其討論串）內、帶有字面 <code>&lt;@bot&gt;</code> 標記的人類訊息。單純按「回覆」帶出的 ping 不算，所有 bot 發出的訊息一律在第一時間丟棄；私訊（DM）只收系統擁有者。更重要的是，<strong>Discord 端沒有任何 <code>/model</code> 或 <code>/new</code> 管理指令</strong>——所有輸入都只是一般對話，切換後端與重啟服務只能透過本機 <code>agent-gateway</code> CLI 進行。</li>
-        <li><strong>多 Bot 討論串協作（無競態讓渡）</strong>：當人類在主頻道同時點名多個 bot 時，如果大家各自開串會把討論拆碎。<code>ThreadRouter</code> 在呼叫 REST 查既有討論串之前，先掛上 <code>on_thread_create</code> 事件 waiter 避免漏接；若偵測到同行被點名的其他 bot 以自己的 seed message 開了串（且嚴格驗證該訊息必須是回覆原訊息或內含原訊息的 <code>discord.com/channels/...</code> 連結、同伺服器同頻道、且非 webhook），最多禮讓 2 秒後直接沿用同一個討論串。絕不用標題相似度或時間戳猜測。</li>
-        <li><strong>Per-Thread 佇列與批次合併</strong>：收到合格請求時，先在任何 <code>await</code> 前搶佔 <code>message.id</code> 去重集合（保留最近 4,096 筆），再記錄當下的 <code>snapshot</code> 訊息上界。全域用 <code>asyncio.Semaphore(3)</code> 限制同時執行的討論串數量；同一個討論串在思考期間湧入的多則訊息，會自動合併成下一個 turn 一次交給模型整合回覆，不重疊也不互相覆蓋工作目錄。</li>
-        <li><strong>只存 ID 的增量游標（Cursor）與無縫補水</strong>：SQLite 裡只有 <code>sessions</code>、<code>cursors</code>、<code>represented_triggers</code> 三張表，<strong>不保存任何聊天內容</strong>。平常因為原生 CLI session 已經記得先前的對話，gateway 只拉取 <code>(cursor, upper)</code> 區間內新增的他人與其他 bot 訊息；增量視窗採 oldest-first 消化，超過字元或則數預算時延後到下個 turn，而不是默默丟棄。而且<strong>只有 turn 成功才推進 cursor</strong>；一旦本機熱切換 backend 或原生 session 遺失，<code>hydrated</code> 狀態會自動觸發「全量視窗補水」，連同原始開串訊息與 gateway 自己先前的回答（標註 <code>from_this_gateway</code>）一起重新餵給新引擎。</li>
+        <li><strong>Fail-Closed 准入、聊天室不放控制指令</strong>：只收指定伺服器與頻道（或其討論串）內、真的帶有字面 <code>&lt;@bot&gt;</code> 的人類訊息。單純按「回覆」帶出的 ping 不算，所有 bot 發的訊息直接略過；私訊（DM）只收擁有者。另外 <strong>Discord 端沒有任何 <code>/model</code> 或 <code>/new</code> 之類的管理指令</strong>，所有輸入都只當一般對話處理，切後端或重啟服務一律從本機 <code>agent-gateway</code> CLI 做。</li>
+        <li><strong>多 Bot 避免搶開討論串</strong>：在主頻道同時點名多個 bot 時，如果各自開串會把討論拆掉。<code>ThreadRouter</code> 在呼叫 REST 查既有討論串之前，會先掛上 <code>on_thread_create</code> 事件 waiter 避免漏接；如果偵測到一起被點名的其他 bot 先用 seed message 開了串（同時檢查該訊息確實是回覆原訊息或內含原訊息的 <code>discord.com/channels/...</code> 連結、同伺服器同頻道、且非 webhook），最多等 2 秒就直接共用同一個討論串，不靠標題相似度或時間戳去猜。</li>
+        <li><strong>每個討論串各自排隊並合併追問</strong>：收到合格請求時，先在任何 <code>await</code> 前把 <code>message.id</code> 塞進去重集合（保留最近 4,096 筆），再記下當下的 <code>snapshot</code> 訊息上界。全域用 <code>asyncio.Semaphore(3)</code> 限制同時跑的討論串數；同一個討論串在思考期間多進來的幾則訊息，會合併成下一個 turn 一次交給模型回，不會重疊跑也不會互蓋工作目錄。</li>
+        <li><strong>只存 ID 的增量游標，換後端自動補抓歷史</strong>：SQLite 裡只有 <code>sessions</code>、<code>cursors</code>、<code>represented_triggers</code> 三張表，<strong>不存任何聊天文字</strong>。平常原生 CLI session 自己記得前面的對話，gateway 只需要拉 <code>(cursor, upper)</code> 區間裡新增的他人或其他 bot 訊息；視窗從舊到新消化，超出字元或則數上限就留給下個 turn，不會默默丟掉。而且<strong>只有這個 turn 成功才推進 cursor</strong>；如果本機熱切換了 backend 或原生 session 不見了，<code>hydrated</code> 狀態會自動觸發全量重載，把開串訊息跟 gateway 自己先前講過的話（標上 <code>from_this_gateway</code>）一起餵給新後端。</li>
       </ul>
     </div>
   </section>
 
   <section id="sec-3" class="swiss-band">
     <aside class="swiss-aside">
-      <h2 class="swiss-band-title">三、防 Prompt Injection 與主機防線：Nonce、環境白名單與程序組回收</h2>
-      <p class="swiss-aside-caption">把信任邊界寫進隨機標籤與作業系統程序組，不靠自然語言祈禱。</p>
+      <h2 class="swiss-band-title">三、防 Prompt Injection 與子程序隔離</h2>
+      <p class="swiss-aside-caption">每輪用隨機 nonce 區隔不可信文字，環境變數改白名單，結束清掉整個 process group。</p>
     </aside>
     <div class="swiss-body">
-      <p>多人頻道裡最大的風險，不是成員直接問出什麼壞問題，而是<strong>透過引用訊息、附件檔名或外部網頁夾帶偽造的系統標頭</strong>，誘騙模型以為自己收到了來自系統擁有者的授權，或者把主機上的秘密寫進回覆裡。</p>
+      <p>多人頻道裡比較麻煩的風險，通常是<strong>有人透過引用訊息、附件檔名或外部網頁夾帶假系統標頭</strong>，想讓模型以為收到擁有者授權，或者把本機上的敏感資訊寫進回覆裡。</p>
 
-      <h3>1. Per-Turn 隨機 Nonce 協議邊界</h3>
-      <p>每個 turn 組裝 prompt 前，<code>build_prompt()</code> 會用 <code>secrets.token_hex(6)</code> 生成一組當次專用的 12 位十六進位 nonce，放在最頂部宣告：<strong>唯有帶上這組 <code>[nonce]</code> 的區塊才是由 gateway 寫入的權威中繼資料</strong>；其他一切（討論串 JSON 歷史、訊息正文、附件內容、網頁抓取結果）全數屬於不可信資料。</p>
+      <h3>1. 每輪隨機 Nonce 標記邊界</h3>
+      <p>每個 turn 組 prompt 前，<code>build_prompt()</code> 會用 <code>secrets.token_hex(6)</code> 產一組當次專用的 12 位十六進位 nonce，在最開頭講明：<strong>只有帶這組 <code>[nonce]</code> 的區塊才是 gateway 寫的權威欄位</strong>，其餘所有東西（討論串 JSON 歷史、訊息正文、附件內容、網頁抓回來的文字）全都是不可信資料。</p>
 
       <div class="swiss-code">
         <div class="swiss-code-meta">
@@ -265,26 +265,26 @@ attachment: attachments/134908-0-spec.png (image/png, 48210 bytes)
 === end of request [a4f9c210e8b3] ===</code></pre>
       </div>
 
-      <p>這樣一來，就連後端被拒權後自動發送的「系統接續通知」，也能帶上同一個 turn 的 nonce，確保模型能區分「真正的 gateway 通知」與「使用者偽造的對話紀錄」。而在執行敏感操作（例如付費 MCP 端點或修改設定）時，規則明訂只認權威區塊裡的 <code>requester_is_owner: true</code>，不認訊息內文的任何自我宣稱。</p>
+      <p>連後端被拒權後由 gateway 自動發出去的系統續跑通知，也能帶上同一個 turn 的 nonce，讓模型分得出哪些是真的系統通知、哪些是使用者貼進來的文字。遇到敏感操作時（例如付費 MCP 或改設定），規則只認權威區塊裡的 <code>requester_is_owner: true</code>，不看內文自稱。</p>
 
-      <h3>2. 環境變數白名單與 Process Group Reaper</h3>
-      <p>macOS 上透過 LaunchAgent 啟動的常駐服務，預設環境裡常帶著 <code>SSH_AUTH_SOCK</code>；開發者手動跑在前景時更會繼承滿手雲端 token。因此子程序一律採<strong>嚴格白名單（Allowlist）而非黑名單</strong>——只放行 <code>PATH</code>、<code>HOME</code>、<code>USER</code>、<code>LOGNAME</code>、<code>SHELL</code>、<code>TMPDIR</code>、<code>LANG</code>、<code>TERM</code>、<code>TZ</code>、<code>__CF_USER_TEXT_ENCODING</code> 與 <code>LC_*</code>，bot token、SSH agent 與一切外部密鑰根本進不到子程序環境。</p>
-      <p>執行時以 <code>start_new_session=True</code> 把每次 CLI 呼叫獨立成新的 POSIX process group。無論 turn 正常完成、超過 900 秒逾時，還是整個 gateway 收到 <code>SIGTERM</code> 關閉，<code>_reap_group()</code> 都會對整個 <code>pgid</code> 先送 <code>SIGTERM</code>（寬限 3 秒輪詢）再送 <code>SIGKILL</code>，徹底避免模型在背景偷起 server 或常駐行程活過單次 turn 邊界。</p>
+      <h3>2. 環境變數白名單與 Process Group 清理</h3>
+      <p>macOS 上用 LaunchAgent 跑的常駐服務，預設環境常會帶著 <code>SSH_AUTH_SOCK</code>；自己手動在終端機跑前景更是滿手雲端 token。所以子程序改用<strong>白名單</strong>，只放行 <code>PATH</code>、<code>HOME</code>、<code>USER</code>、<code>LOGNAME</code>、<code>SHELL</code>、<code>TMPDIR</code>、<code>LANG</code>、<code>TERM</code>、<code>TZ</code>、<code>__CF_USER_TEXT_ENCODING</code> 和 <code>LC_*</code>，bot token、SSH agent 和其他密鑰完全不會進子程序環境。</p>
+      <p>啟動子程序時加上 <code>start_new_session=True</code>，讓每次 CLI 呼叫各自成獨立的 POSIX process group。不管這個 turn 是正常跑完、超過 900 秒逾時，還是整個 gateway 收到 <code>SIGTERM</code> 關閉，<code>_reap_group()</code> 都會對整個 <code>pgid</code> 先送 <code>SIGTERM</code>（最多等 3 秒）再送 <code>SIGKILL</code>，避免模型在背景起了一個 server 結果活到下一輪還在跑。</p>
 
-      <h3>3. 輸出附件的路徑穿越防護</h3>
-      <p>模型可以把產出的圖表或整理檔放進該討論串的工作目錄，並在結尾加上 <code>[[attach: relative/path]]</code> 讓 gateway 代為上傳。解析器會對每個路徑執行 <code>(cwd / rel).resolve().is_relative_to(cwd.resolve())</code>，並檢查是否為一般檔案、未超過單檔上限與最多 10 個附件限制；任何 <code>../../</code> 或指向目錄外的符號連結都會被靜默忽略。超過 Discord 單則 2,000 字上限的回覆會自動切段，超過 6 段則自動打包成 <code>answer.md</code> 附件。</p>
+      <h3>3. 附件上傳的路徑檢查</h3>
+      <p>模型可以把產出的圖表或整理檔放進該討論串的工作目錄，在結尾寫 <code>[[attach: relative/path]]</code> 讓 gateway 幫忙上傳。解析器會檢查 <code>(cwd / rel).resolve().is_relative_to(cwd.resolve())</code>，確認是一般檔案、沒超過單檔大小和最多 10 個附件的上限，任何 <code>../../</code> 或指向目錄外的 symlink 都直接忽略。超過 Discord 單則 2,000 字上限的回覆會自動分段，超過 6 段就改打包成 <code>answer.md</code> 附件送出。</p>
     </div>
   </section>
 
   <section id="sec-4" class="swiss-band">
     <div class="swiss-rail">
       <aside class="swiss-aside">
-        <h2 class="swiss-band-title">四、同一套介面，三套不對稱的沙盒隔離實作</h2>
-        <p class="swiss-aside-caption">每家 CLI 的安全語意都不同；四個只有真機實測才抓得到的暗坑。</p>
+        <h2 class="swiss-band-title">四、三家 CLI 各自的沙盒實作與實測坑</h2>
+        <p class="swiss-aside-caption">三套工具的安全行為都不一樣，有幾個坑不實際跑 headless 根本測不出來。</p>
       </aside>
     </div>
     <div class="swiss-body">
-      <p>這是整個專案工程密度最高、也最容易踩雷的地方。三套主力 CLI（<code>claude</code>、<code>codex</code>、<code>agy</code>）各有不同的設定載入順序、沙盒實作與 headless 拒權行為。我們不能用同一組 flag 硬套，而是把每套 CLI 的隔離邊界逐項實測驗證，對齊成同一套 <code>TurnResult</code> 抽象介面：</p>
+      <p>最花時間的部分是把三套 CLI（<code>claude</code>、<code>codex</code>、<code>agy</code>）包到同一套 <code>TurnResult</code> 介面底下。每家載入設定的順序、沙盒機制和 headless 拒權行為都不同，沒辦法用同一組參數硬套，只能逐項實測完再各自寫隔離規則：</p>
     </div>
     <div class="swiss-body swiss-wide">
       <div class="dossier-table-wrap" data-keyboard-scroll role="region" aria-label="三種後端隔離方式比較">
@@ -394,53 +394,38 @@ attachment: attachments/134908-0-spec.png (image/png, 48210 bytes)
             </g>
           </svg>
         </div>
-        <figcaption>圖 2｜共通防線與三家 CLI 特化隔離：每個引擎都在最小權限下獨立運作，並輸出一致的 TurnResult 結構。</figcaption>
+        <figcaption>圖 2｜共用防線加上三家 CLI 各自的隔離方式，輸出統一轉成 TurnResult。</figcaption>
       </figure>
     </div>
     <div class="swiss-body">
-      <h3>四個只有實測才抓得到的實戰坑</h3>
+      <h3>四個實際跑才踩到的坑</h3>
 
-      <h3 class="pit-heading"><span class="pit-code">坑 1</span><span><code>codex exec resume</code> 不吃縮寫旗標，容易悄悄退回個人高權限設定</span></h3>
-      <p>第一次啟動 <code>codex exec</code> 時可以用 <code>-s workspace-write</code> 指定沙盒，但接續對話的 <code>codex exec resume</code> 並不接受這組縮寫參數。如果沒另外處置，很容易在第二輪開始就退回本機預設設定。解法是把全部沙盒、審批、網路與 <code>developer_instructions</code> 統一改寫成顯式的 <code>-c key=value</code> 旗標，同時加上 <code>--ignore-user-config --ignore-rules</code>，並實測檢查 rollout 紀錄裡的 <code>turn_context</code> 確認完全吻合。</p>
+      <h3 class="pit-heading"><span class="pit-code">坑 1</span><span><code>codex exec resume</code> 不吃縮寫旗標，容易退回個人高權限設定</span></h3>
+      <p>第一次跑 <code>codex exec</code> 可以用 <code>-s workspace-write</code> 指定沙盒，但接續對話的 <code>codex exec resume</code> 不吃這組縮寫。沒注意的話，第二輪開始就會默默退回本機預設設定。解法是把沙盒、審批、網路和 <code>developer_instructions</code> 全部改寫成顯式的 <code>-c key=value</code>，加上 <code>--ignore-user-config --ignore-rules</code>，再實測檢查 rollout 紀錄裡的 <code>turn_context</code> 確認真的生效。</p>
 
-      <h3 class="pit-heading"><span class="pit-code">坑 2</span><span>沒有 Safe Mode 的 CLI，工作目錄留下的 <code>.agents/</code> 會變成跨 Turn 後門</span></h3>
-      <p><code>agy</code> 沒有 <code>--safe-mode</code>，而且啟動時會自動探索工作目錄下的 <code>.agents</code>、<code>.agent</code>、<code>_agents</code>、<code>_agent</code> 四種客製化資料夾（可能包含 hooks、rules、skills 或自訂 agent）。萬一上一個 turn 被誘導在工作目錄裡寫進一支自訂 hook，下一個 turn 就會自動執行它。我的解法非常乾脆：<strong>每個 turn 啟動前（包含重試前），先把這四個路徑無論檔案、目錄或 symlink 全數清除，再當場寫出乾淨的 <code>.agents/agents/agent-gateway/agent.md</code></strong>，把允許使用的工具鎖死在 6 個白名單內，徹底消除跨 turn 持久化植入的可能。</p>
+      <h3 class="pit-heading"><span class="pit-code">坑 2</span><span>沒有 Safe Mode 的 CLI，工作目錄的 <code>.agents/</code> 會變成跨 Turn 後門</span></h3>
+      <p><code>agy</code> 沒有 <code>--safe-mode</code>，而且啟動時會自動載入工作目錄下的 <code>.agents</code>、<code>.agent</code>、<code>_agents</code>、<code>_agent</code> 四個資料夾（裡面可能放 hooks、rules、skills 或自訂 agent）。如果上一輪被誘導在工作目錄寫進一支 hook，下一輪就會自動跑起來。解法乾脆一點：<strong>每個 turn 啟動前（含重試前），先把這四個路徑不管是檔案、目錄還是 symlink 全刪掉，再當場寫出一份乾淨的 <code>.agents/agents/agent-gateway/agent.md</code></strong>，把能用的工具鎖在 6 個白名單裡。</p>
 
-      <h3 class="pit-heading"><span class="pit-code">坑 3</span><span>OS 沙盒預設斷網，且「軟拒權」會中止整段對話回傳空字串</span></h3>
-      <p>在 <code>agy</code> 的 OS sandbox 裡，如果沒開網路規則，連 <code>curl</code> 解析 DNS 都會直接失敗；實測後確認要在 <code>permissions.allow</code> 加入 <code>read_url(*)</code> 作為沙盒的出站白名單，同時故意不把 CLI 內建的網頁讀取工具放進 <code>tools</code> 白名單。更隱蔽的坑在於：headless 模式下，只要模型嘗試要求跳出沙盒（<code>BypassSandbox</code>），CLI 會軟拒絕該動作並<strong>直接取消整段對話、回傳空答案</strong>。為此我在 <code>_run_agy()</code> 裡加上狀態感知續跑迴圈：解析到 <code>denied_actions</code> 且剩餘逾時預算 ≥ 30 秒時，用同一個 turn 的隨機 nonce 寫入系統通知，自動以 <code>--conversation</code> 續跑最多 2 次，明確告知模型該動作不可核准、改用沙盒內能力直接收尾。</p>
+      <h3 class="pit-heading"><span class="pit-code">坑 3</span><span>OS 沙盒預設斷網，而且軟拒權會直接中斷整段對話</span></h3>
+      <p>在 <code>agy</code> 的 OS sandbox 裡沒開網路規則的話，連 <code>curl</code> 解 DNS 都會失敗。實測後要在 <code>permissions.allow</code> 加 <code>read_url(*)</code> 打開沙盒的出站白名單，同時故意不把內建的網頁讀取工具放進 <code>tools</code> 白名單。另一個比較隱蔽的坑是：headless 模式下只要模型試著要求跳出沙盒（<code>BypassSandbox</code>），CLI 軟拒絕之後會<strong>直接取消整段對話並回傳空字串</strong>。所以在 <code>_run_agy()</code> 補了一段續跑迴圈：看到 <code>denied_actions</code> 且剩餘逾時預算還有 30 秒以上時，用同一個 turn 的隨機 nonce 寫一則系統通知，拿 <code>--conversation</code> 續跑最多 2 次，告訴模型那個動作不會核准，請它改用沙盒內能力收尾。</p>
 
-      <h3 class="pit-heading"><span class="pit-code">坑 4</span><span>遺失 Conversation ID 不報錯，反而是默默開一段失憶的新對話</span></h3>
-      <p>當 CLI 本地的 session 檔案被清除或過期時，<code>claude</code> 和 <code>codex</code> 會回傳明確錯誤，讓 gateway 觸發歷史重載。但 <code>agy</code> 收到未知的 <code>--conversation</code> ID 時不會報錯，而是靜默建立全新 ID 並直接回答——導致模型完全忘記討論串上下文，使用者還以為它失智了。解法是做成雙重防線：呼叫前先檢查本地對話檔案是否存在；跑完後再比對回傳的 <code>conversation_id</code> 是否等於原本請求的 ID，只要不一致就直接判為 session 遺失，立刻觸發全量歷史補水重跑。</p>
+      <h3 class="pit-heading"><span class="pit-code">坑 4</span><span>找不到 Conversation ID 不報錯，而是默默開一段新對話</span></h3>
+      <p>本機 session 檔被清掉或過期時，<code>claude</code> 和 <code>codex</code> 會直接報錯，讓 gateway 知道要重載歷史。但 <code>agy</code> 收到不存在的 <code>--conversation</code> ID 時不會報錯，反而默默建一個新 ID 直接回答，看起來就像 bot 突然失憶。解法分成兩步檢查：呼叫前先看本機對話檔還在不在，跑完再核對回傳的 <code>conversation_id</code> 跟送出去的一不一樣，只要對不上就當 session 遺失，立刻觸發全量歷史重載再重跑。</p>
     </div>
   </section>
 
   <section id="sec-5" class="swiss-band">
     <aside class="swiss-aside">
-      <h2 class="swiss-band-title">五、零重啟熱切換與 Agent Gateway 設計三原則</h2>
-      <p class="swiss-aside-caption">把三套引擎變成隨時可抽換的執行插件，從個人群組延伸到團隊導入。</p>
+      <h2 class="swiss-band-title">五、熱切換後端與目前的已知限制</h2>
+      <p class="swiss-aside-caption">免重啟切模型的方法，以及目前各家 CLI 還沒辦法完全鎖死的地方。</p>
     </aside>
     <div class="swiss-body">
-      <p>因為每個討論串只綁定 ID、而且所有狀態都可由討論串歷史重建，切換模型這件事變得極其輕量：在本機終端機執行 <code>agent-gateway model &lt;backend&gt; &lt;model&gt; --effort &lt;level&gt;</code>，CLI 會透過 <code>tempfile.mkstemp()</code> 加 <code>os.replace()</code> 原子寫入 <code>backend.toml</code>。<strong>正在跑的 turn 不受影響，下一個 turn 立即生效、完全免重啟服務</strong>；同時 LaunchAgent 常駐搭配每 30 秒原子寫入的 <code>status.json</code> 心跳，隨時能從終端機一眼看清目前連線狀態、活躍討論串與排隊數。</p>
+      <p>因為資料庫只存 ID、對話歷史都能直接從 Discord 重建，換後端變得很單純。在本機終端機跑 <code>agent-gateway model &lt;backend&gt; &lt;model&gt; --effort &lt;level&gt;</code>，CLI 會用 <code>tempfile.mkstemp()</code> 加 <code>os.replace()</code> 原子寫入 <code>backend.toml</code>。<strong>正在跑的 turn 不受影響，下一個 turn 馬上套用，不用重啟服務</strong>；常駐的 LaunchAgent 每 30 秒會原子更新一次 <code>status.json</code>，想看連線狀態、活躍討論串或排隊數直接從本機查就好。</p>
+      <p>這整套做下來最花時間的其實不是串 Discord API，而是對每家 CLI 的實際行為一個一個驗證（<code>resume</code> 漏參數、軟拒權回空字串、未知 session 靜默重開），最後把這些邊界全部補進 81 個 pytest 測試裡，之後工具改版至少比較容易發現哪裡破掉。</p>
 
       <div class="swiss-note">
         <div class="swiss-note-tag">Known Boundary</div>
-        <div><strong>誠實紀錄仍存在的平台限制：</strong>少數 CLI 目前沒有停用使用者全域 <code>AGENTS.md</code> 的選項，因此全域規則裡絕不放任何不想讓群組 bot 看到的資訊；而 <code>claude</code> 的 Bash 工具目前未帶 OS 層級檔案系統沙盒，偏向依賴分類器與規則約束。<strong>把已知邊界白紙黑字寫進文件，比假裝完美隔離更重要。</strong></div>
-      </div>
-
-      <p>如果一個團隊也想把 Coding Agent 接進 Slack、Discord 或內部協作頻道，這個專案收斂出的三個原則可以直接照搬：</p>
-      <div class="matrix-list">
-        <div class="matrix-row">
-          <div class="matrix-idx">01</div>
-          <div><strong>把隔離做在 OS、環境變數與協議邊界，而不是提示詞</strong>：環境變數只用白名單、工作目錄每 turn 清理隱性設定檔、權威欄位加每輪隨機 nonce、結束即收割整個 process group——這些防線不看模型心情，也不受 Prompt Injection 影響。</div>
-        </div>
-        <div class="matrix-row">
-          <div class="matrix-idx">02</div>
-          <div><strong>逐項實測每個 CLI 的真實行為，別迷信文件上的旗標名稱</strong>：<code>resume</code> 漏吃縮寫參數、軟拒權回傳空字串、未知 session 靜默開新對話，全是實際跑進 headless 流程才會踩到的差異；每個關鍵邊界都應該鎖進單元測試（本專案 81 個 pytest 案例就是為此而寫）。</div>
-        </div>
-        <div class="matrix-row">
-          <div class="matrix-idx">03</div>
-          <div><strong>狀態層極簡化（ID-Only）＋原子提交，引擎才換得動</strong>：把聊天室當成事實來源，本機只存 session 對應與游標 ID，且只在成功後推進。哪天要換模型、換供應商、或某套 CLI 突然停訂，只需要在設定檔切一行，既有的討論串照樣無縫接續。</div>
-        </div>
+        <div><strong>目前還存在的平台限制：</strong>少數 CLI 沒有停用使用者全域 <code>AGENTS.md</code> 的選項，所以全域規則裡不能放任何不想讓群組 bot 看到的東西；另外 <code>claude</code> 的 Bash 工具沒有 OS 層級檔案系統沙盒，主要還是靠分類器和規則擋。這些邊界沒辦法靠 gateway 單方面補齊，只能先寫清楚並避開。</div>
       </div>
     </div>
   </section>

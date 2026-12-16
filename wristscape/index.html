@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Wristscape 腕景：零後端 iOS 26 與 watchOS 26 雙平台 Widget 系統設計 · Jimmy-Prime</title>
-<meta name="description" content="12,166 行 Swift 6（Strict Concurrency）、零第三方套件、零後端伺服器：整合 13 個日常模組、14 種 iPhone 鎖定螢幕與 Apple Watch 錶面小工具，透過 Tuist 六目標共享核心與 Keychain 零落盤同步。">
+<title>Wristscape（腕景）：不靠後端的 iPhone 與 Apple Watch 小工具 · Jimmy-Prime</title>
+<meta name="description" content="用 Swift 6 和 Tuist 寫的 iOS 26 / watchOS 26 小工具 App：13 個日常模組、14 種鎖定螢幕與錶面 Widget，不架後端、不裝第三方套件，雙機各自取數並透過 WatchConnectivity 同步。">
 <link rel="preload" href="../assets/prime/fonts/ibm-plex-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/prime/fonts/ibm-plex-mono-500-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script>
@@ -98,11 +98,11 @@
     </a>
     <div class="swiss-bar-right">
       <nav class="swiss-nav" aria-label="章節導覽">
-        <a href="#sec-1">一、定位</a>
+        <a href="#sec-1">一、分工</a>
         <a href="#sec-2">二、架構</a>
         <a href="#sec-3">三、同步</a>
-        <a href="#sec-4">四、深水區</a>
-        <a href="#sec-5">五、原則</a>
+        <a href="#sec-4">四、細節</a>
+        <a href="#sec-5">五、取捨</a>
         <a href="../">全部作品</a>
       </nav>
       <button class="swiss-bar-btn swiss-chapter-btn" type="button" popovertarget="chapterMenu" aria-label="章節目錄">章節</button>
@@ -114,11 +114,11 @@
   </div>
 </header>
 <div id="chapterMenu" class="prime-popover" role="navigation" aria-label="章節目錄" popover="manual" data-prime-popover data-popover-layout="list">
-  <a href="#sec-1" data-close-popover>一、零後端雙平台 Glance 定位</a>
-  <a href="#sec-2" data-close-popover>二、13 個模組與六目標共享核心</a>
-  <a href="#sec-3" data-close-popover>三、雙機同步與憑證零落盤通道</a>
-  <a href="#sec-4" data-close-popover>四、四個 Apple 平台實戰深水區</a>
-  <a href="#sec-5" data-close-popover>五、原生雙端架構三原則</a>
+  <a href="#sec-1" data-close-popover>一、iPhone 與 Watch 怎麼分工</a>
+  <a href="#sec-2" data-close-popover>二、用 Tuist 共用核心與 13 個模組</a>
+  <a href="#sec-3" data-close-popover>三、雙機同步與 Keychain 傳輸</a>
+  <a href="#sec-4" data-close-popover>四、幾個比較花時間的實作細節</a>
+  <a href="#sec-5" data-close-popover>五、目前用下來的取捨與限制</a>
   <a href="../" data-close-popover>← 回到全部作品</a>
 </div>
 <div id="schemeMenu" class="prime-popover" role="group" aria-label="外觀" popover="manual" data-prime-popover>
@@ -129,7 +129,7 @@
 
 <main id="mainContent" class="swiss-shell">
   <header class="swiss-cover">
-    <h1><span class="swiss-phrase">Wristscape 腕景：</span><span class="swiss-subtitle">零後端 iOS&nbsp;26 與 watchOS&nbsp;26 雙平台 Widget 系統設計</span></h1>
+    <h1><span class="swiss-phrase">Wristscape 腕景：</span><span class="swiss-subtitle">不靠後端的 iOS&nbsp;26 與 watchOS&nbsp;26 小工具設計</span></h1>
     <div class="swiss-spec-table" aria-label="作品規格">
       <div class="swiss-spec-row"><span class="swiss-spec-key">Platform</span><span class="swiss-spec-val is-signal">iOS 26 · watchOS 26</span></div>
       <div class="swiss-spec-row"><span class="swiss-spec-key">Language</span><span class="swiss-spec-val">Swift 6.0 (Strict Concurrency)</span></div>
@@ -143,15 +143,15 @@
     <aside class="swiss-aside">
       <div class="swiss-aside-label">Abstract &amp; Contents</div>
       <ul class="swiss-aside-toc">
-        <li><a href="#sec-1"><span>雙平台 Glance 設計與圖示</span><span>一</span></a></li>
-        <li><a href="#sec-2"><span>13 模組與六目標共享核心</span><span>二</span></a></li>
-        <li><a href="#sec-3"><span>雙機同步與憑證零落盤</span><span>三</span></a></li>
-        <li><a href="#sec-4"><span>Apple 平台四個深水區</span><span>四</span></a></li>
-        <li><a href="#sec-5"><span>原生雙端架構三原則</span><span>五</span></a></li>
+        <li><a href="#sec-1"><span>iPhone 與 Watch 怎麼分工</span><span>一</span></a></li>
+        <li><a href="#sec-2"><span>用 Tuist 共用核心與模組</span><span>二</span></a></li>
+        <li><a href="#sec-3"><span>雙機同步與 Keychain 傳輸</span><span>三</span></a></li>
+        <li><a href="#sec-4"><span>比較花時間的實作細節</span><span>四</span></a></li>
+        <li><a href="#sec-5"><span>目前用下來的取捨與限制</span><span>五</span></a></li>
       </ul>
     </aside>
     <div class="swiss-body">
-      <p class="lead-deck">手錶錶面與 iPhone 鎖定螢幕是一天被看最多次、卻只有一秒閱讀時間的介面。<strong>Wristscape（腕景）</strong>是我用 <strong>12,166 行純原生 Swift 6</strong> 打造的個人化雙平台 Glance App——不依賴任何自架後端與第三方套件，從氣象署鄉鎮逐時預報、戶外窗口、行事曆空檔、小貓／植物狀態到 TDX 公車到站，一套程式碼同時驅動 <strong>iOS 26 鎖定螢幕與 watchOS 26 全家族 Complication</strong>。</p>
+      <p class="lead-deck">平常很常在 Apple Watch 錶面和 iPhone 鎖定螢幕看一些生活小資訊，但現成的小工具 App 不是功能太散，就是要把位置和資料送去別人的伺服器，於是乾脆自己用 Swift 6 寫了一套 <strong>Wristscape（腕景）</strong>。不架後端、不拉第三方套件，把天氣、戶外窗口、行事曆空檔、習慣打卡、公車到站這些日常小工具收進同一套程式碼，同時跑在 <strong>iOS 26 鎖定螢幕與 watchOS 26 錶面</strong>。</p>
       <div class="kpi-strip" aria-label="專案規模摘要">
         <div class="kpi-cell"><span class="kpi-val is-signal">13 / 14</span><span class="kpi-lbl">Modules / Widgets</span></div>
         <div class="kpi-cell"><span class="kpi-val">12.1k</span><span class="kpi-lbl">Swift 6 Lines (324 Files)</span></div>
@@ -163,15 +163,15 @@
 
   <section id="sec-1" class="swiss-band">
     <aside class="swiss-aside">
-      <h2 class="swiss-band-title">一、零後端雙平台定位：手機主控編輯，手錶獨立自治</h2>
-      <p class="swiss-aside-caption">不把個人生活資料交給外部伺服器；iPhone 離身時手錶照常獨立更新。</p>
+      <h2 class="swiss-band-title">一、iPhone 與 Watch 怎麼分工</h2>
+      <p class="swiss-aside-caption">設定放手機、閱讀放手錶，兩邊各自抓資料，不經過中繼伺服器。</p>
     </aside>
     <div class="swiss-body">
-      <p>市面上的小工具 App 常有兩個極端：要嘛把位置、行事曆與憑證全丟給第三方雲端中繼，要嘛把 Apple Watch 做成離了 iPhone 就卡死的純顯示終端。Wristscape 從第一天就定下明確的雙端分工：</p>
+      <p>一開始規劃的時候，最不想做的兩件事是：把自己的定位、行事曆或 API key 交給外部伺服器中繼，或是把 Apple Watch 做成沒連上手機就不能更新的純顯示器。所以從頭就把兩邊的職責切開：</p>
       <ul>
-        <li><strong>iPhone 為主控 App（<code>WristscapeSettings</code>）</strong>：負責所有重型表單編輯（倒數、習慣、自訂卡片、戶外條件、台股標的、公車站牌、API 憑證）與 iPhone 鎖定螢幕小工具（<code>.accessoryCircular</code>、<span class="swiss-phrase"><code>.accessoryRectangular</code>），</span>並以 <code>wristscape://&lt;module&gt;</code> 深層連結一鍵直達對應模組。</li>
-        <li><strong>Apple Watch 為內嵌附屬 App（<code>Wristscape</code>）</strong>：專注於一秒掃讀、全螢幕垂直分頁瀏覽、習慣快速打卡與復原，以及手錶專屬的長方形／圓形／角落 Complication。</li>
-        <li><strong>雙機各自本機取數</strong>：天氣、天文、行事曆空檔、健康步數、台股收盤、居家感測與公車動態都由兩台裝置各自透過原生 <code>URLSession</code>、<code>CoreLocation</code>、<code>EventKit</code>、<code>HealthKit</code> 抓取。出門慢跑不帶手機，手錶錶面依然照表刷新。</li>
+        <li><strong>iPhone 負責設定與編輯（<code>WristscapeSettings</code>）</strong>：所有需要打字或挑選項的表單都在手機做（倒數日、習慣、自訂卡片、戶外條件、台股標的、公車站牌、API 憑證），同時提供鎖定螢幕的圓形與矩形小工具（<code>.accessoryCircular</code>、<span class="swiss-phrase"><code>.accessoryRectangular</code>），</span>點進去會透過 <code>wristscape://&lt;module&gt;</code> 直接跳到對應頁面。</li>
+        <li><strong>Apple Watch 負責隨身看和快速操作（<code>Wristscape</code>）</strong>：主 App 用全螢幕垂直分頁瀏覽各模組，支援直接打卡與復原習慣；錶面則提供矩形、圓形和角落三種 Complication。</li>
+        <li><strong>兩台裝置各自抓資料</strong>：天氣、天文、行事曆空檔、步數、台股收盤、居家感測和公車動態，都由手機和手錶各自用原生的 <code>URLSession</code>、<code>CoreLocation</code>、<code>EventKit</code>、<code>HealthKit</code> 去抓。出門慢跑沒帶手機，手錶錶面還是會照常更新。</li>
       </ul>
 
       <figure class="swiss-figure">
@@ -205,7 +205,7 @@
             <div class="watch-cap"><span>F13 公車即時到站</span><span>TDX API</span></div>
           </div>
         </div>
-        <figcaption>實機同款 SwiftUI 程式碼於 watchOS 26 模擬器渲染之示例資料預覽（全數使用公開或示例資料）。</figcaption>
+        <figcaption>直接用實機同一份 SwiftUI 程式碼在 watchOS 26 模擬器跑出來的預覽（畫面裡都是公開或示例資料）。</figcaption>
       </figure>
 
       <figure class="swiss-figure">
@@ -235,7 +235,7 @@
             <span class="icon-sub">AppIconHorizon</span>
           </div>
         </div>
-        <figcaption>iOS 端內建 4 款替換圖示（開啟 <code>ASSETCATALOG_COMPILER_<wbr>INCLUDE_ALL_<wbr>APPICON_ASSETS</code>，於設定頁透過 <code>setAlternateIconName</code> 即時切換）；watchOS 依平台規範固定使用預設「望月小貓」。</figcaption>
+        <figcaption>iOS 端放了 4 款可切換的 App Icon（打開 <code>ASSETCATALOG_COMPILER_<wbr>INCLUDE_ALL_<wbr>APPICON_ASSETS</code>，在設定頁呼叫 <code>setAlternateIconName</code> 切換）；watchOS 依平台規定固定用預設的「望月小貓」。</figcaption>
       </figure>
     </div>
   </section>
@@ -243,12 +243,12 @@
   <section id="sec-2" class="swiss-band">
     <div class="swiss-rail">
       <aside class="swiss-aside">
-        <h2 class="swiss-band-title">二、13 個模組與 Tuist 六目標共享核心</h2>
-        <p class="swiss-aside-caption">一套 Shared 渲染與計算層，同時編進 iPhone、Watch 與兩套 Widget Extension。</p>
+        <h2 class="swiss-band-title">二、用 Tuist 共用核心與 13 個模組</h2>
+        <p class="swiss-aside-caption">同一套 Shared 計算與 SwiftUI View，直接編進手機、手錶和兩個 Widget Extension。</p>
       </aside>
     </div>
     <div class="swiss-body">
-      <p>許多雙平台專案寫到最後，iPhone 小工具與手錶錶面會因為各寫一份 UI 與計算邏輯而逐漸漂移。Wristscape 用 <strong>Tuist <code>buildableFolders</code></strong> 把整個專案收斂成 6 個 Target：iPhone App、iPhone Lock Screen Widgets、Embedded Watch App、Watch Complications，以及雙平台各自獨立的 Unit Test Target。全專案開啟 <code>SWIFT_VERSION = 6.0</code> 與 <code>SWIFT_STRICT_CONCURRENCY = complete</code>，由編譯器在建置期鎖住所有跨執行緒資料競爭。</p>
+      <p>如果 iPhone 小工具和 Watch 錶面分開寫，維護一陣子之後兩邊的計算邏輯和畫面很容易越跑越偏。這次直接用 <strong>Tuist 的 <code>buildableFolders</code></strong> 管理專案，整個 workspace 拆成 6 個 Target：iPhone App、iPhone Lock Screen Widgets、Embedded Watch App、Watch Complications，以及雙平台各自的 Unit Test Target。全專案打開 <code>SWIFT_VERSION = 6.0</code> 和 <code>SWIFT_STRICT_CONCURRENCY = complete</code>，把跨執行緒的資料競爭交給編譯器先擋下來。</p>
     </div>
     <div class="swiss-body swiss-wide">
       <figure class="swiss-figure">
@@ -320,12 +320,12 @@
             </g>
           </svg>
         </div>
-        <figcaption>圖 1｜Tuist 六目標模組共享拓樸：雙端小工具共用完全同一份 Provider 與 SwiftUI 檢視，確保計算口徑零分岔。</figcaption>
+        <figcaption>圖 1｜Tuist 6 個 Target 的共用方式：iPhone 和 Watch 的小工具都吃同一份 Provider 與 SwiftUI View，避免兩邊算出來不一樣。</figcaption>
       </figure>
     </div>
     <div class="swiss-body">
-      <h3>13 個模組與 14 種 Widget 清單</h3>
-      <p>每個模組都具備 iPhone 完整頁、Watch 分頁檢視、<code>wristscape://</code> URL 路由、Watch 三種 Complication 家族（矩形／圓形／角落）與 iPhone 鎖定螢幕兩種家族（天氣另拆「逐時」與「指定時段」共兩種 Widget）：</p>
+      <h3>13 個模組與 14 種 Widget</h3>
+      <p>目前收進了 13 個模組，每個模組都有 iPhone 設定頁、Watch 分頁檢視、<code>wristscape://</code> URL 路由，以及 Watch 三種錶面家族（矩形／圓形／角落）和 iPhone 鎖定螢幕兩種家族。其中天氣多拆了一個「指定時段」錶面，所以總共是 14 種 Widget：</p>
     </div>
     <div class="swiss-body swiss-wide">
       <div class="dossier-table-wrap" data-keyboard-scroll role="region" aria-label="模組與 Widget 清單">
@@ -361,12 +361,12 @@
   <section id="sec-3" class="swiss-band">
     <div class="swiss-rail">
       <aside class="swiss-aside">
-        <h2 class="swiss-band-title">三、雙機同步與「憑證零落盤」安全傳輸</h2>
-        <p class="swiss-aside-caption">把設定同步、習慣回寫與機密憑證拆成三條各自收斂的通道。</p>
+        <h2 class="swiss-band-title">三、雙機同步與 Keychain 傳輸</h2>
+        <p class="swiss-aside-caption">設定、打卡紀錄和 API 憑證分成三條路傳，避免把 key 寫進背景暫存檔。</p>
       </aside>
     </div>
     <div class="swiss-body">
-      <p>iPhone 與 Apple Watch 之間的 <code>WatchConnectivity</code> 是很容易埋安全洞的地方：如果貪方便把 API key 塞進 <code>applicationContext</code> 或 <code>transferUserInfo</code>，系統就會把它寫進背景傳輸佇列與本機暫存檔。Wristscape 刻意把同步資料流切成三條邊界分明的軌道：</p>
+      <p>iPhone 和 Apple Watch 之間用 <code>WatchConnectivity</code> 傳資料的時候，有一個很容易圖方便踩到的安全問題：如果直接把 API key 塞進 <code>applicationContext</code> 或 <code>transferUserInfo</code>，系統會幫你把資料寫進背景傳輸佇列和本機暫存檔裡。為了避開這件事，同步分成三條各自獨立的路：</p>
     </div>
     <div class="swiss-body swiss-wide">
       <figure class="swiss-figure">
@@ -428,68 +428,62 @@
               <!-- Channel 3: Interactive sendMessageData + ACK -->
               <line x1="234" y1="214" x2="640" y2="214" stroke="var(--signal)" stroke-width="1.8" marker-end="url(#ws-arr-sig)"/>
               <line x1="646" y1="238" x2="240" y2="238" stroke="var(--signal)" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#ws-arr-sig)"/>
-              <text x="440" y="203" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="600" fill="var(--signal)">3. 前景互動 sendMessageData（憑證零落盤）</text>
+              <text x="440" y="203" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="600" fill="var(--signal)">3. 前景互動 sendMessageData（憑證不落盤）</text>
               <text x="440" y="256" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" fill="var(--ink-muted)">Watch 寫入 Keychain 後回傳 ACK，iPhone 才清空輸入欄</text>
             </g>
           </svg>
         </div>
-        <figcaption>圖 2｜三通道同步邊界：機密憑證絕不進入 <code>applicationContext</code>、<code>userInfo</code>、檔案佇列、iCloud 或 log。</figcaption>
+        <figcaption>圖 2｜三條同步路徑的邊界：API 憑證不走 <code>applicationContext</code>、<code>userInfo</code>、檔案佇列，也不進 iCloud 或 log。</figcaption>
       </figure>
     </div>
     <div class="swiss-body">
       <ul>
-        <li><strong>通道 1（設定推播）</strong>：iPhone 編輯完個人庫、戶外偏好、系統設定與連線設定後，透過 <code>applicationContext</code> 推送最新快照給 Watch；兩端刻意保留各自的 EventKit <code>calendarIDs</code> 與 HealthKit 授權狀態，不互相覆蓋。</li>
-        <li><strong>通道 2（習慣打卡回寫）</strong>：在手錶上完成打卡或復原時，Watch 送出輕量 log patch 回 iPhone；雙端以穩定的 <code>logID</code> 與修改時間戳確定性合併，並立刻刷新受影響的 Widget 時間軸。</li>
-        <li><strong>通道 3（憑證互動直傳）</strong>：CWA Key、TDX Client ID/Secret 與居家 Bearer Token 全部視為不透明字串（不做脆性的前綴或字元格式猜測，只裁頭尾空白），只寫入 <code>AfterFirstUnlockThisDeviceOnly</code> Keychain。傳往 Watch 時只允許雙端都在前景以互動式 <code>sendMessageData</code> 直傳；Watch 實際寫入 Keychain 並回覆對應 ACK 後，iPhone 才清空輸入欄，任何傳輸或寫入失敗都保留草稿供重試。</li>
+        <li><strong>設定推播（<code>applicationContext</code>）</strong>：在 iPhone 改完個人資料、戶外偏好、系統或連線設定後，推一份最新快照給 Watch。不過兩台裝置的 EventKit <code>calendarIDs</code> 和 HealthKit 授權狀態刻意不互相同步，各自獨立管理。</li>
+        <li><strong>習慣打卡回寫（<code>transferUserInfo</code>）</strong>：在手錶上打卡或按復原時，Watch 會回傳一筆輕量的 log patch 給 iPhone。兩邊用固定的 <code>logID</code> 和修改時間做合併，順便馬上刷一下受影響的 Widget timeline。</li>
+        <li><strong>憑證互動直傳（<code>sendMessageData</code>）</strong>：CWA Key、TDX Client ID/Secret 和居家 Bearer Token 全部當作不透明字串處理，只清掉頭尾空白，不去猜它的前綴或格式，最後寫進 <code>AfterFirstUnlockThisDeviceOnly</code> 的 Keychain。從 iPhone 傳給 Watch 時，規定一定要兩邊都在前景才能用 <code>sendMessageData</code> 直接送；等 Watch 真的寫進 Keychain 並回 ACK，iPhone 這邊才會清空輸入欄，中途失敗就留著草稿方便重試。</li>
       </ul>
     </div>
   </section>
 
   <section id="sec-4" class="swiss-band">
     <aside class="swiss-aside">
-      <h2 class="swiss-band-title">四、四個 Apple 平台實戰深水區與資料誠實原則</h2>
-      <p class="swiss-aside-caption">從 GPS 隱私最小化、WidgetKit 限制到實機雙端部署一致性。</p>
+      <h2 class="swiss-band-title">四、幾個比較花時間的實作細節</h2>
+      <p class="swiss-aside-caption">定位隱私、缺值處理、watchOS 沒有 Widget 設定頁，還有實機部署的小雷。</p>
     </aside>
     <div class="swiss-body">
-      <h3 class="pit-heading"><span class="pit-code">細節 1</span><span>不存、不傳原始 GPS 座標的定位設計</span></h3>
-      <p>許多天氣工具會直接把使用者的經緯度寫進快取甚至送去外部 API。Wristscape 改為隨 App 內建由全台 22 縣市資料集生成的公開鄉鎮代表點索引：每次前景進入只做單次定位（絕不開啟持續 GPS），本機算出最近的鄉鎮名稱後立刻丟棄原始經緯度（距離所有代表點超過 100 公里即拒絕）；背景更新則只針對快取鄉鎮重新拉取預報，根本不喚醒 GPS。</p>
+      <h3 class="pit-heading"><span class="pit-code">細節 1</span><span>不存也不傳原始 GPS 座標</span></h3>
+      <p>一般天氣 App 常會把使用者的經緯度寫進快取，甚至直接送給外部 API。這邊的做法是在 App 裡內建一份從全台 22 縣市整理出來的鄉鎮代表點表：前景進來的時候只做一次單次定位（不開持續追蹤），在裝置本機算完最近的鄉鎮名稱，就把原始經緯度丟掉（離所有代表點超過 100 公里就直接拒絕）。之後背景更新只拿快取裡的鄉鎮名去抓預報，完全不會再叫醒 GPS。</p>
 
-      <h3 class="pit-heading"><span class="pit-code">細節 2</span><span>資料誠實契約（Honest Data Contract）：不內插、不腦補</span></h3>
-      <p>小螢幕因為空間有限，很容易誘使工程師「幫忙補一個看起來合理的數字」，結果反而誤導使用者。Wristscape 把資料誠實直接寫成單元測試護欄：</p>
+      <h3 class="pit-heading"><span class="pit-code">細節 2</span><span>缺資料就老實留空或標記，不自己補值</span></h3>
+      <p>錶面和鎖定螢幕空間很小，寫久了很容易想說「這邊缺一筆，乾脆幫它算個大概的值補上去」，但其實這樣反而更會誤導自己。後來乾脆把幾條底線直接寫進單元測試：</p>
       <ul>
-        <li><strong>天氣不偽造</strong>：絕不顯示未提供的每日高低溫或內插數值；已過期的小時絕不冒充「現在」；新版預報尚未覆蓋當前整點時，保留同鄉鎮仍有效的舊預報並個別保留原始抓取時間來計算過期警告。</li>
-        <li><strong>戶外窗口不跨洞橋接</strong>：遇到缺值或不合格的整點就直接斷開區間，並為每一小時保留可檢視的判定理由；是否屬於白天嚴格比對官方縣市日出日落，絕不用 06:00–18:00 粗略替代。</li>
-        <li><strong>年度進度不提早進位</strong>：以當年實際 365 或 366 天為分母，顯示小數一位百分比，絕不把年底前的進度四捨五入成 100%。</li>
+        <li><strong>天氣不硬湊</strong>：原始資料沒給每日高低溫就不顯示，也不做內插；已經過期的時段不會拿來充當「現在」。如果新版預報還沒覆蓋到目前這個整點，就先留著同鄉鎮還沒過期的舊預報，並保留它原本的抓取時間來算過期提示。</li>
+        <li><strong>戶外窗口不跨洞硬接</strong>：中間有缺值或條件不符的整點就直接斷開，每一小時都留著通過或失敗的原因方便看；判斷白天黑夜一律對照官方縣市日出日落，不用 06:00–18:00 隨便帶過。</li>
+        <li><strong>年度進度不提前顯示 100%</strong>：分母依當年實際是 365 還是 366 天，算到小數第一位，年底還沒結束前不會四捨五入成 100%。</li>
       </ul>
 
-      <h3 class="pit-heading"><span class="pit-code">細節 3</span><span>破解 watchOS 無 Widget 設定畫面，與儲存層雙區隔離</span></h3>
-      <p>watchOS 系統本身不提供小工具編輯表單，因此 Complication 必須靠 <code>AppIntents</code> 與推薦清單運作。除了「小生物」特別設計單參數讓同一張錶面可以同時擺一隻小貓與一盆植物，其餘模組一律以 App Group defaults 同步使用者最近在 App 裡選定的目標，並在啟動時主動失效重刷 WidgetKit 推薦清單。儲存層則將持久性的 <code>PersonalLibrary v1</code>（放 <code>Application Support</code>）與可拋棄快取（放 <code>Library/Caches</code>）徹底分開，皆採原子寫入；遇到未知的較新 schema 版本時保持原檔唯讀不覆寫，避免升級或降版損毀資料。</p>
+      <h3 class="pit-heading"><span class="pit-code">細節 3</span><span>watchOS 沒有 Widget 設定頁，加上檔案分區存放</span></h3>
+      <p>watchOS 不像 iOS 有小工具編輯畫面，Complication 只能靠 <code>AppIntents</code> 和系統的推薦清單來處理。除了「小生物」特別多加了一個參數，讓同一張錶面可以同時擺一隻小貓和一盆植物，其餘模組都是把使用者在 App 裡最後選的項目寫進 App Group defaults，啟動時主動請 WidgetKit 重刷推薦清單。檔案存放方面，持久資料 <code>PersonalLibrary v1</code> 放 <code>Application Support</code>，可以重抓的快取放 <code>Library/Caches</code>，兩邊都用原子寫入；讀到比目前版本更新的 schema 時，會保持原檔唯讀不覆寫，避免升降版把資料蓋壞。</p>
 
-      <h3 class="pit-heading"><span class="pit-code">細節 4</span><span>內嵌 Watch App 的實機部署一致性陷阱</span></h3>
-      <p>由於採用 <code>WKRunsIndependentlyOfCompanionApp = false</code>，Watch App 本身會被封裝在 iPhone App 內部。實機測試時若單獨透過 <code>devicectl</code> 重裝 Watch App，系統日後在背景同步時可能會默默把它還原成 iPhone 內嵌的舊版。因此實機部署流程明訂必須先建置 <code>WristscapeSettings</code>、核對內嵌 Watch binary 雜湊完全一致，再依序安裝 iPhone 與同次建置的 Watch App。</p>
+      <h3 class="pit-heading"><span class="pit-code">細節 4</span><span>內嵌 Watch App 在實機部署時會被還原</span></h3>
+      <p>因為設了 <code>WKRunsIndependentlyOfCompanionApp = false</code>，Watch App 是包在 iPhone App 裡面的。實機測試時如果只用 <code>devicectl</code> 單獨重裝 Watch App，過一陣子系統在背景同步時，可能會默默把它蓋回 iPhone 裡內嵌的舊版。所以現在實機部署固定要先 build <code>WristscapeSettings</code>，確認裡面包的 Watch binary 雜湊跟要裝的一樣，再照順序安裝 iPhone App 和同一次 build 出來的 Watch App。</p>
     </div>
   </section>
 
   <section id="sec-5" class="swiss-band">
     <aside class="swiss-aside">
-      <h2 class="swiss-band-title">五、原生雙端系統收斂出的三條工程準則</h2>
-      <p class="swiss-aside-caption">不只適用於個人工具，也是多端原生產品長期可維護的基線。</p>
+      <h2 class="swiss-band-title">五、目前用下來的取捨與限制</h2>
+      <p class="swiss-aside-caption">這套做法換來的好處，以及目前接受的幾個代價。</p>
     </aside>
     <div class="swiss-body">
-      <div class="matrix-list">
-        <div class="matrix-row">
-          <div class="matrix-idx">01</div>
-          <div><strong>計算與小工具呈現層徹底共享，只在互動形態分叉</strong>：iOS 鎖定螢幕與 watchOS 錶面共享同一份 Snapshot 計算與 SwiftUI 檢視，讓 13 個模組、14 種 Widget 在單人開發規模下依然能維持 108 個自動化測試覆蓋且口徑零漂移。</div>
-        </div>
-        <div class="matrix-row">
-          <div class="matrix-idx">02</div>
-          <div><strong>把隱私與資料誠實鎖進規格與型別，不靠人工記憶</strong>：不留原始 GPS、憑證不落盤、缺值不內插、Swift 6 嚴格並發檢查，這些邊界只要寫進共享核心與測試，就不會在日後加功能時被不小心破壞。</div>
-        </div>
-        <div class="matrix-row">
-          <div class="matrix-idx">03</div>
-          <div><strong>裝置自治＋離線優先，才是隨身穿戴裝置的正確預設</strong>：把同步當成增強而非依賴，雙端各自持有有效快取與本機取數能力，才能在無網路、無手機或 WidgetKit 延遲喚醒的真實環境下始終可靠。</div>
-        </div>
-      </div>
+      <p>實際用了一陣子，把計算邏輯和 Widget View 全放進共享核心，再配上 108 個單元測試，對單人維護來說確實省事很多。加新模組或改顯示規則時不用兩邊對來對去，出門沒帶手機手錶也能照常更新。</p>
+      <p>不過不架後端、雙機各自運作也有幾個換來的代價：</p>
+      <ul>
+        <li><strong>憑證同步比較手動</strong>：為了不讓 key 進背景暫存佇列，同步 API key 時一定要 iPhone 和 Watch 同時開在前景，換機或重灌的時候會多一個步驟。</li>
+        <li><strong>公開 API 的髒活得自己扛</strong>：沒有後端幫忙整理格式和快取，CWA、TDX、TWSE 的欄位變動、缺值和逾時都得在 App 端自己處理。</li>
+        <li><strong>實機部署多一道工</strong>：採用內嵌 Watch App 之後，開發時不能偷懶只重裝手錶端，每次都要 iPhone 和 Watch 一起 build 一起裝。</li>
+      </ul>
+      <p>以自己日常使用的需求來說，這些麻煩換掉維護一台伺服器的成本還算划算。之後如果還有什麼常看的資訊想放到錶面，再直接往裡面加模組就好。</p>
     </div>
   </section>
 </main>
