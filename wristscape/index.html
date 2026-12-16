@@ -1,0 +1,629 @@
+<!doctype html>
+<html lang="zh-Hant-TW" data-archetype="reading">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wristscape 腕景：零後端 iOS 26 與 watchOS 26 雙平台 Widget 系統設計 · Jimmy-Prime</title>
+<meta name="description" content="12,166 行 Swift 6（Strict Concurrency）、零第三方套件、零後端伺服器：整合 13 個日常模組、14 種 iPhone 鎖定螢幕與 Apple Watch 錶面小工具，透過 Tuist 六目標共享核心與 Keychain 零落盤同步。">
+<link rel="preload" href="../assets/prime/fonts/ibm-plex-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/prime/fonts/ibm-plex-mono-500-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+(function(){var r=document.documentElement,c;try{c=localStorage.getItem('prime-color-scheme');if(!c){var o=localStorage.getItem('theme');if(o==='light'||o==='dark'){c=o;localStorage.setItem('prime-color-scheme',c);localStorage.removeItem('theme');}}}catch(e){}if(c!=='light'&&c!=='dark')c='auto';r.dataset.colorSchemeChoice=c;r.dataset.colorScheme=c!=='auto'?c:matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';})();
+</script>
+<link rel="stylesheet" href="../assets/prime/prime.css?v=20261214">
+<link rel="icon" href="../assets/prime/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/prime/apple-touch-icon.png" sizes="180x180">
+<style>
+  .lead-deck {
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.8;
+    color: var(--ink);
+  }
+  .lead-deck strong { color: var(--signal); font-weight: 600; }
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1px;
+    margin: 26px 0 30px;
+    background: var(--rule);
+    border: 1px solid var(--rule);
+    border-top: 2px solid var(--rule-heavy);
+  }
+  .kpi-cell {
+    background: var(--plate);
+    padding: 14px 16px;
+    display: grid;
+    gap: 4px;
+  }
+  .kpi-val {
+    font-family: var(--font-mono);
+    font-size: 22px;
+    line-height: 1.2;
+    font-weight: 600;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .kpi-val.is-signal { color: var(--signal); }
+  .kpi-lbl {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+  .icon-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    padding: 12px 6px 4px;
+  }
+  .icon-card {
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    text-align: center;
+  }
+  .icon-card img {
+    width: 96px;
+    height: 96px;
+    border-radius: 22px;
+    border: 1px solid var(--rule);
+  }
+  .icon-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .icon-sub {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-muted);
+  }
+  .watch-gallery {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    padding: 4px 0;
+  }
+  .watch-card {
+    background: var(--ground);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-xs);
+    padding: 10px;
+    display: grid;
+    gap: 8px;
+  }
+  .watch-card img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 18px;
+    border: 1px solid var(--rule);
+  }
+  .watch-cap {
+    display: grid;
+    gap: 2px;
+    font-size: 12.5px;
+    line-height: 1.35;
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .watch-cap span:last-child {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 500;
+    color: var(--ink-muted);
+    letter-spacing: 0.03em;
+  }
+  .dossier-table-wrap {
+    margin: 24px 0 28px;
+    overflow-x: auto;
+    border-top: 2px solid var(--rule-heavy);
+    border-bottom: 2px solid var(--rule-heavy);
+    background: var(--plate);
+  }
+  .dossier-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+    line-height: 1.58;
+    color: var(--ink-body);
+    min-width: 560px;
+  }
+  .dossier-table th {
+    padding: 10px 10px;
+    text-align: left;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    border-bottom: 1px solid var(--rule-heavy);
+    white-space: nowrap;
+  }
+  .dossier-table td {
+    padding: 10px 10px;
+    vertical-align: top;
+    border-bottom: 1px solid var(--rule);
+  }
+  .dossier-table tbody tr:last-child td { border-bottom: 0; }
+  .dossier-table .col-id {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--signal);
+    white-space: nowrap;
+  }
+  .dossier-table .col-mod {
+    font-weight: 600;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .dossier-table .col-src {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+  .pit-heading {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .pit-code {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--signal);
+    flex: none;
+  }
+  .matrix-list {
+    display: grid;
+    margin-top: 20px;
+    border-top: 2px solid var(--rule-heavy);
+  }
+  .matrix-row {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 16px;
+    padding: 18px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .matrix-idx {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--signal);
+  }
+  .swiss-svg-frame {
+    width: 100%;
+    overflow-x: auto;
+    background: var(--ground);
+    border: 1px solid var(--rule);
+    padding: 12px;
+  }
+  .swiss-svg-frame svg {
+    display: block;
+    width: 100%;
+    min-width: 580px;
+    height: auto;
+  }
+  @media (max-width: 960px) {
+    .band-lead .swiss-body { order: -1; }
+  }
+  @media (max-width: 640px) {
+    .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .icon-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .watch-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#mainContent">跳至主要內容</a>
+
+<header class="swiss-bar has-chapters">
+  <div class="swiss-bar-inner">
+    <a class="swiss-brand" href="../" aria-label="Jimmy-Prime 首頁">
+      <span class="swiss-square" aria-hidden="true"></span>
+      <span>Jimmy-Prime<span class="swiss-path"> / Archive</span></span>
+    </a>
+    <div class="swiss-bar-right">
+      <nav class="swiss-nav" aria-label="章節導覽">
+        <a href="#sec-1">一、定位</a>
+        <a href="#sec-2">二、架構</a>
+        <a href="#sec-3">三、同步</a>
+        <a href="#sec-4">四、深水區</a>
+        <a href="#sec-5">五、原則</a>
+        <a href="../">全部作品</a>
+      </nav>
+      <button class="swiss-bar-btn swiss-chapter-btn" type="button" popovertarget="chapterMenu" aria-label="章節目錄">章節</button>
+      <button class="swiss-bar-btn" type="button" popovertarget="schemeMenu" aria-label="外觀" title="外觀">
+        <svg class="prime-icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm8,16.37a86.4,86.4,0,0,1,16,3V212.67a86.4,86.4,0,0,1-16,3Zm32,9.26a87.81,87.81,0,0,1,16,10.54V195.83a87.81,87.81,0,0,1-16,10.54ZM40,128a88.11,88.11,0,0,1,80-87.63V215.63A88.11,88.11,0,0,1,40,128Zm160,50.54V77.46a87.82,87.82,0,0,1,0,101.08Z"/></svg>
+        <span class="btn-lbl">外觀</span>
+      </button>
+    </div>
+  </div>
+</header>
+<div id="chapterMenu" class="prime-popover" role="menu" aria-label="章節目錄" popover="manual" data-prime-popover data-popover-layout="list">
+  <a href="#sec-1" data-close-popover>一、零後端雙平台 Glance 定位</a>
+  <a href="#sec-2" data-close-popover>二、13 個模組與六目標共享核心</a>
+  <a href="#sec-3" data-close-popover>三、雙機同步與憑證零落盤通道</a>
+  <a href="#sec-4" data-close-popover>四、四個 Apple 平台實戰深水區</a>
+  <a href="#sec-5" data-close-popover>五、原生雙端架構三原則</a>
+  <a href="../" data-close-popover>← 回到全部作品</a>
+</div>
+<div id="schemeMenu" class="prime-popover" role="group" aria-label="外觀" popover="manual" data-prime-popover>
+  <button type="button" data-scheme-choice="light" aria-pressed="false">淺色</button>
+  <button type="button" data-scheme-choice="dark" aria-pressed="false">深色</button>
+  <button type="button" data-scheme-choice="auto" aria-pressed="false">自動</button>
+</div>
+
+<main id="mainContent" class="swiss-shell">
+  <header class="swiss-cover">
+    <h1><span class="swiss-phrase">Wristscape 腕景：</span><span class="swiss-subtitle">零後端 iOS&nbsp;26 與 watchOS&nbsp;26 雙平台 Widget 系統設計</span></h1>
+    <div class="swiss-spec-table" aria-label="作品規格">
+      <div class="swiss-spec-row"><span class="swiss-spec-key">Platform</span><span class="swiss-spec-val is-signal">iOS 26 · watchOS 26</span></div>
+      <div class="swiss-spec-row"><span class="swiss-spec-key">Language</span><span class="swiss-spec-val">Swift 6.0 (Strict Concurrency)</span></div>
+      <div class="swiss-spec-row"><span class="swiss-spec-key">Scope</span><span class="swiss-spec-val">13 Modules · 14 Widgets · 108 Tests</span></div>
+      <div class="swiss-spec-row"><span class="swiss-spec-key">Dependencies</span><span class="swiss-spec-val">Zero Third-Party · Zero Backend</span></div>
+      <div class="swiss-spec-row"><span class="swiss-spec-key">Published</span><span class="swiss-spec-val"><time datetime="2026-12-16">2026-12-16</time></span></div>
+    </div>
+  </header>
+
+  <section class="swiss-band band-lead">
+    <aside class="swiss-aside">
+      <div class="swiss-aside-label">Abstract &amp; Contents</div>
+      <ul class="swiss-aside-toc">
+        <li><a href="#sec-1"><span>雙平台 Glance 設計與圖示</span><span>一</span></a></li>
+        <li><a href="#sec-2"><span>13 模組與六目標共享核心</span><span>二</span></a></li>
+        <li><a href="#sec-3"><span>雙機同步與憑證零落盤</span><span>三</span></a></li>
+        <li><a href="#sec-4"><span>Apple 平台四個深水區</span><span>四</span></a></li>
+        <li><a href="#sec-5"><span>原生雙端架構三原則</span><span>五</span></a></li>
+      </ul>
+    </aside>
+    <div class="swiss-body">
+      <p class="lead-deck">手錶錶面與 iPhone 鎖定螢幕是一天被看最多次、卻只有一秒閱讀時間的介面。<strong>Wristscape（腕景）</strong>是我用 <strong>12,166 行純原生 Swift 6</strong> 打造的個人化雙平台 Glance App——不依賴任何自架後端與第三方套件，從氣象署鄉鎮逐時預報、戶外窗口、行事曆空檔、小貓／植物狀態到 TDX 公車到站，一套程式碼同時驅動 <strong>iOS 26 鎖定螢幕與 watchOS 26 全家族 Complication</strong>。</p>
+      <div class="kpi-strip" aria-label="專案規模摘要">
+        <div class="kpi-cell"><span class="kpi-val is-signal">13 / 14</span><span class="kpi-lbl">Modules / Widgets</span></div>
+        <div class="kpi-cell"><span class="kpi-val">12.1k</span><span class="kpi-lbl">Swift 6 Lines (324 Files)</span></div>
+        <div class="kpi-cell"><span class="kpi-val">6</span><span class="kpi-lbl">Tuist Build Targets</span></div>
+        <div class="kpi-cell"><span class="kpi-val">108</span><span class="kpi-lbl">iOS + watchOS Tests</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="sec-1" class="swiss-band">
+    <aside class="swiss-aside">
+      <h2 class="swiss-band-title">一、零後端雙平台定位：手機主控編輯，手錶獨立自治</h2>
+      <p class="swiss-aside-caption">不把個人生活資料交給外部伺服器；iPhone 離身時手錶照常獨立更新。</p>
+    </aside>
+    <div class="swiss-body">
+      <p>市面上的小工具 App 常有兩個極端：要嘛把位置、行事曆與憑證全丟給第三方雲端中繼，要嘛把 Apple Watch 做成離了 iPhone 就卡死的純顯示終端。Wristscape 從第一天就定下明確的雙端分工：</p>
+      <ul>
+        <li><strong>iPhone 為主控 App（<code>WristscapeSettings</code>）</strong>：負責所有重型表單編輯（倒數、習慣、自訂卡片、戶外條件、台股標的、公車站牌、API 憑證）與 iPhone 鎖定螢幕小工具（<code>.accessoryCircular</code>、<code>.accessoryRectangular</code>），並以 <code>wristscape://&lt;module&gt;</code> 深層連結一鍵直達對應模組。</li>
+        <li><strong>Apple Watch 為內嵌附屬 App（<code>Wristscape</code>）</strong>：專注於一秒掃讀、全螢幕垂直分頁瀏覽、習慣快速打卡與復原，以及手錶專屬的長方形／圓形／角落 Complication。</li>
+        <li><strong>雙機各自本機取數</strong>：天氣、天文、行事曆空檔、健康步數、台股收盤、居家感測與公車動態都由兩台裝置各自透過原生 <code>URLSession</code>、<code>CoreLocation</code>、<code>EventKit</code>、<code>HealthKit</code> 抓取。出門慢跑不帶手機，手錶錶面依然照表刷新。</li>
+      </ul>
+
+      <figure class="swiss-figure">
+        <div class="swiss-fig-top">
+          <span><strong>GALLERY 01</strong> / WATCHOS COMPLICATIONS (SIMULATOR)</span>
+          <span>6 OF 14 WIDGETS</span>
+        </div>
+        <div class="watch-gallery">
+          <div class="watch-card">
+            <img src="assets/watch-weather.png" width="422" height="514" alt="Wristscape 天氣長方形錶面截圖：顯示大安區 5 小時逐時溫度與天氣圖示" loading="lazy">
+            <div class="watch-cap"><span>F01 鄉鎮逐時天氣</span><span>CWA F-D0047</span></div>
+          </div>
+          <div class="watch-card">
+            <img src="assets/watch-window.png" width="422" height="514" alt="Wristscape 戶外窗口長方形錶面截圖：顯示散步窗口時段與逐時檢查勾選" loading="lazy">
+            <div class="watch-cap"><span>F02 戶外窗口</span><span>DAYLIGHT CHECK</span></div>
+          </div>
+          <div class="watch-card">
+            <img src="assets/watch-creature.png" width="422" height="514" alt="Wristscape 小生物長方形錶面截圖：顯示小貓醒來了狀態" loading="lazy">
+            <div class="watch-cap"><span>F04 小生物（雙實例）</span><span>HEALTHKIT</span></div>
+          </div>
+          <div class="watch-card">
+            <img src="assets/watch-gap.png" width="422" height="514" alt="Wristscape 行事曆空檔錶面截圖：顯示下一段 40 分鐘空檔與下個行程時間" loading="lazy">
+            <div class="watch-cap"><span>F03 行事曆空檔</span><span>EVENTKIT</span></div>
+          </div>
+          <div class="watch-card">
+            <img src="assets/watch-year.png" width="422" height="514" alt="Wristscape 年度進度錶面截圖：顯示 2026 年 74.8% 與 54 週格點圖" loading="lazy">
+            <div class="watch-cap"><span>F10 年度格點進度</span><span>365 / 366 DAYS</span></div>
+          </div>
+          <div class="watch-card">
+            <img src="assets/watch-transit.png" width="422" height="514" alt="Wristscape 公車到站錶面截圖：顯示 307 去程預估 4 分鐘到站" loading="lazy">
+            <div class="watch-cap"><span>F13 公車即時到站</span><span>TDX API</span></div>
+          </div>
+        </div>
+        <figcaption>實機同款 SwiftUI 程式碼於 watchOS 26 模擬器渲染之示例資料預覽（全數使用公開或示例資料）。</figcaption>
+      </figure>
+
+      <figure class="swiss-figure">
+        <div class="swiss-fig-top">
+          <span><strong>GALLERY 02</strong> / ALTERNATE APP ICONS (IOS)</span>
+          <span>4 × 1024PX ASSETS</span>
+        </div>
+        <div class="icon-row">
+          <div class="icon-card">
+            <img src="assets/icon-cat.png" width="256" height="256" alt="望月小貓預設 App Icon" loading="lazy">
+            <span class="icon-name">望月小貓</span>
+            <span class="icon-sub">Default / Watch</span>
+          </div>
+          <div class="icon-card">
+            <img src="assets/icon-window.png" width="256" height="256" alt="山景窗框替換 App Icon" loading="lazy">
+            <span class="icon-name">山景窗框</span>
+            <span class="icon-sub">AppIconWindow</span>
+          </div>
+          <div class="icon-card">
+            <img src="assets/icon-dial.png" width="256" height="256" alt="日夜錶盤替換 App Icon" loading="lazy">
+            <span class="icon-name">日夜錶盤</span>
+            <span class="icon-sub">AppIconDial</span>
+          </div>
+          <div class="icon-card">
+            <img src="assets/icon-horizon.png" width="256" height="256" alt="光翼地平線替換 App Icon" loading="lazy">
+            <span class="icon-name">光翼地平線</span>
+            <span class="icon-sub">AppIconHorizon</span>
+          </div>
+        </div>
+        <figcaption>iOS 端內建 4 款替換圖示（開啟 <code>ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS</code>，於設定頁透過 <code>setAlternateIconName</code> 即時切換）；watchOS 依平台規範固定使用預設「望月小貓」。</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="sec-2" class="swiss-band">
+    <aside class="swiss-aside">
+      <h2 class="swiss-band-title">二、13 個模組與 Tuist 六目標共享核心</h2>
+      <p class="swiss-aside-caption">一套 Shared 渲染與計算層，同時編進 iPhone、Watch 與兩套 Widget Extension。</p>
+    </aside>
+    <div class="swiss-body">
+      <p>許多雙平台專案寫到最後，iPhone 小工具與手錶錶面會因為各寫一份 UI 與計算邏輯而逐漸漂移。Wristscape 用 <strong>Tuist <code>buildableFolders</code></strong> 把整個專案收斂成 6 個 Target：iPhone App、iPhone Lock Screen Widgets、Embedded Watch App、Watch Complications，以及雙平台各自獨立的 Unit Test Target。全專案開啟 <code>SWIFT_VERSION = 6.0</code> 與 <code>SWIFT_STRICT_CONCURRENCY = complete</code>，由編譯器在建置期鎖住所有跨執行緒資料競爭。</p>
+
+      <figure class="swiss-figure">
+        <div class="swiss-fig-top">
+          <span><strong>FIG. 01</strong> / TUIST 6-TARGET SHARED MODULE TOPOLOGY</span>
+          <span>SVG SCHEMATIC</span>
+        </div>
+        <div class="swiss-svg-frame">
+          <svg viewBox="0 0 880 310" role="img" aria-label="Wristscape Tuist 六目標共用架構：Shared、AppCore、Widgets 與 CredentialTransfer 透過 buildableFolders 共享給 iOS 與 watchOS 雙端 App 與 Widget Extension">
+            <g font-family="var(--font-body)">
+              <!-- Bottom Shared Core Layer -->
+              <rect x="16" y="198" width="848" height="96" rx="2" fill="var(--plate)" stroke="var(--rule-heavy)" stroke-width="1.5"/>
+              <text x="32" y="220" font-family="var(--font-mono)" font-size="11" font-weight="600" fill="var(--signal)">SHARED SWIFT 6 CORE // TUIST BUILDABLE FOLDERS</text>
+
+              <rect x="32" y="232" width="194" height="48" rx="2" fill="var(--tint)" stroke="var(--rule)"/>
+              <text x="44" y="252" font-family="var(--font-mono)" font-size="12" font-weight="600" fill="var(--ink)">Shared/</text>
+              <text x="44" y="270" font-size="11" fill="var(--ink-muted)">模型、快取、14 種 Widget 檢視</text>
+
+              <rect x="240" y="232" width="194" height="48" rx="2" fill="var(--tint)" stroke="var(--rule)"/>
+              <text x="252" y="252" font-family="var(--font-mono)" font-size="12" font-weight="600" fill="var(--ink)">AppCore/</text>
+              <text x="252" y="270" font-size="11" fill="var(--ink-muted)">取數引擎、定位、個人庫合併</text>
+
+              <rect x="448" y="232" width="194" height="48" rx="2" fill="var(--tint)" stroke="var(--rule)"/>
+              <text x="460" y="252" font-family="var(--font-mono)" font-size="12" font-weight="600" fill="var(--ink)">Widgets/</text>
+              <text x="460" y="270" font-size="11" fill="var(--ink-muted)">TimelineProvider ＋ AppIntents</text>
+
+              <rect x="656" y="232" width="192" height="48" rx="2" fill="var(--tint)" stroke="var(--rule)"/>
+              <text x="668" y="252" font-family="var(--font-mono)" font-size="12" font-weight="600" fill="var(--ink)">CredentialTransfer/</text>
+              <text x="668" y="270" font-size="11" fill="var(--ink-muted)">Keychain 與雙機封包編解碼</text>
+
+              <!-- Connectors -->
+              <line x1="226" y1="168" x2="226" y2="198" stroke="var(--ink)" stroke-width="1.4"/>
+              <line x1="654" y1="168" x2="654" y2="198" stroke="var(--signal)" stroke-width="1.6"/>
+              <line x1="434" y1="92" x2="450" y2="92" stroke="var(--signal)" stroke-width="1.6" stroke-dasharray="4 3"/>
+
+              <!-- Left: iOS 26 Container -->
+              <rect x="16" y="16" width="418" height="152" rx="2" fill="var(--plate)" stroke="var(--rule)" stroke-width="1.5"/>
+              <text x="30" y="38" font-family="var(--font-mono)" font-size="11" font-weight="600" fill="var(--signal)">IOS 26 // PRIMARY HOST APP</text>
+              <rect x="30" y="50" width="188" height="104" rx="2" fill="var(--ground)" stroke="var(--rule-heavy)"/>
+              <text x="42" y="72" font-family="var(--font-mono)" font-size="11.5" font-weight="600" fill="var(--ink)">WristscapeSettings</text>
+              <text x="42" y="92" font-size="11.5" fill="var(--ink-muted)">• 13 模組完整設定與編輯</text>
+              <text x="42" y="110" font-size="11.5" fill="var(--ink-muted)">• 4 款替換 App Icon</text>
+              <text x="42" y="128" font-size="11.5" fill="var(--ink-muted)">• 內嵌 Watch App Bundle</text>
+              <text x="42" y="144" font-family="var(--font-mono)" font-size="10.5" fill="var(--ink-soft)">+ WristscapeSettingsTests</text>
+
+              <rect x="232" y="50" width="188" height="104" rx="2" fill="var(--ground)" stroke="var(--rule)"/>
+              <text x="244" y="72" font-family="var(--font-mono)" font-size="11.5" font-weight="600" fill="var(--ink)">PhoneWidgets Ext</text>
+              <text x="244" y="92" font-size="11.5" fill="var(--ink-muted)">• Lock Screen 圓形 / 矩形</text>
+              <text x="244" y="110" font-size="11.5" fill="var(--ink-muted)">• 14 種 Widget Kind</text>
+              <text x="244" y="128" font-size="11.5" fill="var(--ink-muted)">• wristscape:// 深層連結</text>
+              <text x="244" y="144" font-family="var(--font-mono)" font-size="10.5" fill="var(--ink-soft)">API_ONLY = YES</text>
+
+              <!-- Right: watchOS 26 Container -->
+              <rect x="450" y="16" width="414" height="152" rx="2" fill="var(--plate)" stroke="var(--signal)" stroke-width="1.6"/>
+              <text x="464" y="38" font-family="var(--font-mono)" font-size="11" font-weight="600" fill="var(--signal)">WATCHOS 26 // EMBEDDED COMPANION</text>
+              <rect x="464" y="50" width="188" height="104" rx="2" fill="var(--ground)" stroke="var(--rule-heavy)"/>
+              <text x="476" y="72" font-family="var(--font-mono)" font-size="11.5" font-weight="600" fill="var(--ink)">Wristscape (Watch)</text>
+              <text x="476" y="92" font-size="11.5" fill="var(--ink-muted)">• 垂直分頁瀏覽 13 模組</text>
+              <text x="476" y="110" font-size="11.5" fill="var(--ink-muted)">• 習慣快速打卡與復原</text>
+              <text x="476" y="128" font-size="11.5" fill="var(--ink-muted)">• 離線獨立取數不靠手機</text>
+              <text x="476" y="144" font-family="var(--font-mono)" font-size="10.5" fill="var(--ink-soft)">+ WristscapeTests</text>
+
+              <rect x="666" y="50" width="184" height="104" rx="2" fill="var(--ground)" stroke="var(--rule)"/>
+              <text x="678" y="72" font-family="var(--font-mono)" font-size="11.5" font-weight="600" fill="var(--ink)">WatchWidgets Ext</text>
+              <text x="678" y="92" font-size="11.5" fill="var(--ink-muted)">• Rectangular / Circular</text>
+              <text x="678" y="110" font-size="11.5" fill="var(--ink-muted)">• Corner 角落錶面</text>
+              <text x="678" y="128" font-size="11.5" fill="var(--ink-muted)">• 小貓 / 植物雙參數實例</text>
+              <text x="678" y="144" font-family="var(--font-mono)" font-size="10.5" fill="var(--ink-soft)">App Group 共用快取</text>
+            </g>
+          </svg>
+        </div>
+        <figcaption>圖 1｜Tuist 六目標模組共享拓樸：雙端小工具共用完全同一份 Provider 與 SwiftUI 檢視，確保計算口徑零分岔。</figcaption>
+      </figure>
+
+      <h3>13 個模組與 14 種 Widget 清單</h3>
+      <p>每個模組都具備 iPhone 完整頁、Watch 分頁檢視、<code>wristscape://</code> URL 路由、Watch 三種 Complication 家族（矩形／圓形／角落）與 iPhone 鎖定螢幕兩種家族（天氣另拆「逐時」與「指定時段」共兩種 Widget）：</p>
+
+      <div class="dossier-table-wrap">
+        <table class="dossier-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>模組</th>
+              <th>核心功能與顯示規則</th>
+              <th>資料來源 / 框架</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="col-id">F01</td><td class="col-mod">鄉鎮天氣（2 種 Widget）</td><td>最近鄉鎮 5 小時預報，另有「指定時段（+1h / +3h / +6h）」獨立錶面</td><td class="col-src">CWA F-D0047 · CoreLocation</td></tr>
+            <tr><td class="col-id">F02</td><td class="col-mod">戶外窗口</td><td>依自訂溫度、降雨機率、天氣型態與官方日出日落，計算下段散步／慢跑／晾衣窗口</td><td class="col-src">CWA 預報 ＋ 天文日照</td></tr>
+            <tr><td class="col-id">F03</td><td class="col-mod">行事曆空檔</td><td>掃描工作時段內下一段連續空檔與距離下個行程的時間</td><td class="col-src">EventKit（各裝置獨立選曆）</td></tr>
+            <tr><td class="col-id">F04</td><td class="col-mod">小生物</td><td>小貓與植物兩種狀態動畫，可隨當日步數變化；支援單錶面同時掛雙實例</td><td class="col-src">HealthKit · AppIntents</td></tr>
+            <tr><td class="col-id">F05</td><td class="col-mod">倒數日</td><td>精確期限或民事日倒數、年度循環（閏年 2/29 特別處理）、封存與還原</td><td class="col-src">PersonalLibrary v1</td></tr>
+            <tr><td class="col-id">F06</td><td class="col-mod">習慣紀錄</td><td>自訂週期與補登打卡、保留原紀錄的軟復原（void timestamp）與跨機合併</td><td class="col-src">PersonalLibrary v1</td></tr>
+            <tr><td class="col-id">F07</td><td class="col-mod">天文與節氣</td><td>縣市月相、下次滿月與二十四節氣，內建離線包並附雜湊校驗</td><td class="col-src">CWA 公開天文資源</td></tr>
+            <tr><td class="col-id">F08</td><td class="col-mod">活動節奏</td><td>今日步數與運動分鐘數對照個人基線</td><td class="col-src">HealthKit</td></tr>
+            <tr><td class="col-id">F09</td><td class="col-mod">每日離線卡</td><td>依本地日期顯示單字、提問或科學短識，支援收藏、略過與筆記</td><td class="col-src">內建離線卡庫</td></tr>
+            <tr><td class="col-id">F10</td><td class="col-mod">年度格點</td><td>可選週起始日的 54 週年度視覺化網格，依實際 365／366 天算至小數第一位</td><td class="col-src">純本機 Gregorian 計算</td></tr>
+            <tr><td class="col-id">F11</td><td class="col-mod">台股收盤</td><td>自選台股或加權指數收盤漲跌摘要</td><td class="col-src">TWSE 公開資料</td></tr>
+            <tr><td class="col-id">F12</td><td class="col-mod">居家端點</td><td>讀取自訂 HTTPS 端點回傳的單筆狀態觀測值</td><td class="col-src">URLSession ＋ Keychain</td></tr>
+            <tr><td class="col-id">F13</td><td class="col-mod">公車到站</td><td>選定路線與站牌的即時預估到站分鐘數</td><td class="col-src">TDX 運輸資料 API</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="sec-3" class="swiss-band">
+    <aside class="swiss-aside">
+      <h2 class="swiss-band-title">三、雙機同步與「憑證零落盤」安全傳輸</h2>
+      <p class="swiss-aside-caption">把設定同步、習慣回寫與機密憑證拆成三條各自收斂的通道。</p>
+    </aside>
+    <div class="swiss-body">
+      <p>iPhone 與 Apple Watch 之間的 <code>WatchConnectivity</code> 是很容易埋安全洞的地方：如果貪方便把 API key 塞進 <code>applicationContext</code> 或 <code>transferUserInfo</code>，系統就會把它寫進背景傳輸佇列與本機暫存檔。Wristscape 刻意把同步資料流切成三條邊界分明的軌道：</p>
+
+      <figure class="swiss-figure">
+        <div class="swiss-fig-top">
+          <span><strong>FIG. 02</strong> / WATCHCONNECTIVITY TRI-CHANNEL SYNC &amp; ZERO-PERSISTENCE CREDENTIALS</span>
+          <span>SVG SCHEMATIC</span>
+        </div>
+        <div class="swiss-svg-frame">
+          <svg viewBox="0 0 880 286" role="img" aria-label="雙機三通道同步架構：設定與個人資料庫走 applicationContext、習慣打卡補丁由 Watch 回傳合併、API 憑證僅限前景互動 sendMessageData 寫入共享 Keychain">
+            <defs>
+              <marker id="ws-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--ink)"/>
+              </marker>
+              <marker id="ws-arr-sig" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--signal)"/>
+              </marker>
+            </defs>
+            <g font-family="var(--font-body)">
+              <!-- Left Device: iPhone -->
+              <rect x="16" y="20" width="218" height="246" rx="2" fill="var(--plate)" stroke="var(--rule-heavy)" stroke-width="1.5"/>
+              <text x="30" y="44" font-family="var(--font-mono)" font-size="11" font-weight="600" fill="var(--signal)">IPHONE // PRIMARY</text>
+              <line x1="30" y1="54" x2="220" y2="54" stroke="var(--rule)"/>
+              <rect x="30" y="68" width="190" height="54" rx="2" fill="var(--tint)" stroke="var(--rule)"/>
+              <text x="42" y="88" font-size="12.5" font-weight="600" fill="var(--ink)">App Group Storage</text>
+              <text x="42" y="106" font-size="11" fill="var(--ink-muted)">PersonalLibrary · 設定快照</text>
+
+              <rect x="30" y="134" width="190" height="54" rx="2" fill="var(--tint)" stroke="var(--rule)"/>
+              <text x="42" y="154" font-size="12.5" font-weight="600" fill="var(--ink)">Device-Local Only</text>
+              <text x="42" y="172" font-size="11" fill="var(--ink-muted)">EventKit IDs · Health 權限</text>
+
+              <rect x="30" y="200" width="190" height="52" rx="2" fill="var(--ground)" stroke="var(--signal)" stroke-width="1.4"/>
+              <text x="42" y="220" font-size="12.5" font-weight="600" fill="var(--signal)">Shared Keychain</text>
+              <text x="42" y="238" font-family="var(--font-mono)" font-size="10.5" fill="var(--ink-muted)">AfterFirstUnlockThisDevice</text>
+
+              <!-- Right Device: Watch -->
+              <rect x="646" y="20" width="218" height="246" rx="2" fill="var(--plate)" stroke="var(--rule-heavy)" stroke-width="1.5"/>
+              <text x="660" y="44" font-family="var(--font-mono)" font-size="11" font-weight="600" fill="var(--signal)">APPLE WATCH // COMPANION</text>
+              <line x1="660" y1="54" x2="850" y2="54" stroke="var(--rule)"/>
+              <rect x="660" y="68" width="190" height="54" rx="2" fill="var(--tint)" stroke="var(--rule)"/>
+              <text x="672" y="88" font-size="12.5" font-weight="600" fill="var(--ink)">App Group Storage</text>
+              <text x="672" y="106" font-size="11" fill="var(--ink-muted)">獨立快取 · Complication 來源</text>
+
+              <rect x="660" y="134" width="190" height="54" rx="2" fill="var(--tint)" stroke="var(--rule)"/>
+              <text x="672" y="154" font-size="12.5" font-weight="600" fill="var(--ink)">Device-Local Only</text>
+              <text x="672" y="172" font-size="11" fill="var(--ink-muted)">手錶端行事曆與健康授權</text>
+
+              <rect x="660" y="200" width="190" height="52" rx="2" fill="var(--ground)" stroke="var(--signal)" stroke-width="1.4"/>
+              <text x="672" y="220" font-size="12.5" font-weight="600" fill="var(--signal)">Shared Keychain</text>
+              <text x="672" y="238" font-family="var(--font-mono)" font-size="10.5" fill="var(--ink-muted)">不進 Widget Info.plist</text>
+
+              <!-- Channel 1: iPhone -> Watch applicationContext -->
+              <line x1="234" y1="90" x2="640" y2="90" stroke="var(--ink)" stroke-width="1.5" marker-end="url(#ws-arr)"/>
+              <text x="440" y="79" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="600" fill="var(--ink)">1. applicationContext（設定與個人庫）</text>
+
+              <!-- Channel 2: Watch -> iPhone routine patch -->
+              <line x1="646" y1="146" x2="240" y2="146" stroke="var(--ink)" stroke-width="1.5" marker-end="url(#ws-arr)"/>
+              <text x="440" y="135" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="600" fill="var(--ink)">2. transferUserInfo（打卡 Patch · 依 ID/時間合併）</text>
+
+              <!-- Channel 3: Interactive sendMessageData + ACK -->
+              <line x1="234" y1="214" x2="640" y2="214" stroke="var(--signal)" stroke-width="1.8" marker-end="url(#ws-arr-sig)"/>
+              <line x1="646" y1="238" x2="240" y2="238" stroke="var(--signal)" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#ws-arr-sig)"/>
+              <text x="440" y="203" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="600" fill="var(--signal)">3. 前景互動 sendMessageData（憑證零落盤）</text>
+              <text x="440" y="256" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" fill="var(--ink-muted)">Watch 寫入 Keychain 後回傳 ACK，iPhone 才清空輸入欄</text>
+            </g>
+          </svg>
+        </div>
+        <figcaption>圖 2｜三通道同步邊界：機密憑證絕不進入 <code>applicationContext</code>、<code>userInfo</code>、檔案佇列、iCloud 或 log。</figcaption>
+      </figure>
+
+      <ul>
+        <li><strong>通道 1（設定推播）</strong>：iPhone 編輯完個人庫、戶外偏好、系統設定與連線設定後，透過 <code>applicationContext</code> 推送最新快照給 Watch；兩端刻意保留各自的 EventKit <code>calendarIDs</code> 與 HealthKit 授權狀態，不互相覆蓋。</li>
+        <li><strong>通道 2（習慣打卡回寫）</strong>：在手錶上完成打卡或復原時，Watch 送出輕量 log patch 回 iPhone；雙端以穩定的 <code>logID</code> 與修改時間戳確定性合併，並立刻刷新受影響的 Widget 時間軸。</li>
+        <li><strong>通道 3（憑證互動直傳）</strong>：CWA Key、TDX Client ID/Secret 與居家 Bearer Token 全部視為不透明字串（不做脆性的前綴或字元格式猜測，只裁頭尾空白），只寫入 <code>AfterFirstUnlockThisDeviceOnly</code> Keychain。傳往 Watch 時只允許雙端都在前景以互動式 <code>sendMessageData</code> 直傳；Watch 實際寫入 Keychain 並回覆對應 ACK 後，iPhone 才清空輸入欄，任何傳輸或寫入失敗都保留草稿供重試。</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="sec-4" class="swiss-band">
+    <aside class="swiss-aside">
+      <h2 class="swiss-band-title">四、四個 Apple 平台實戰深水區與資料誠實原則</h2>
+      <p class="swiss-aside-caption">從 GPS 隱私最小化、WidgetKit 限制到實機雙端部署一致性。</p>
+    </aside>
+    <div class="swiss-body">
+      <h3 class="pit-heading"><span class="pit-code">細節 1</span><span>不存、不傳原始 GPS 座標的定位設計</span></h3>
+      <p>許多天氣工具會直接把使用者的經緯度寫進快取甚至送去外部 API。Wristscape 改為隨 App 內建由全台 22 縣市資料集生成的公開鄉鎮代表點索引：每次前景進入只做單次定位（絕不開啟持續 GPS），本機算出最近的鄉鎮名稱後立刻丟棄原始經緯度（距離所有代表點超過 100 公里即拒絕）；背景更新則只針對快取鄉鎮重新拉取預報，根本不喚醒 GPS。</p>
+
+      <h3 class="pit-heading"><span class="pit-code">細節 2</span><span>資料誠實契約（Honest Data Contract）：不內插、不腦補</span></h3>
+      <p>小螢幕因為空間有限，很容易誘使工程師「幫忙補一個看起來合理的數字」，結果反而誤導使用者。Wristscape 把資料誠實直接寫成單元測試護欄：</p>
+      <ul>
+        <li><strong>天氣不偽造</strong>：絕不顯示未提供的每日高低溫或內插數值；已過期的小時絕不冒充「現在」；新版預報尚未覆蓋當前整點時，保留同鄉鎮仍有效的舊預報並個別保留原始抓取時間來計算過期警告。</li>
+        <li><strong>戶外窗口不跨洞橋接</strong>：遇到缺值或不合格的整點就直接斷開區間，並為每一小時保留可檢視的判定理由；是否屬於白天嚴格比對官方縣市日出日落，絕不用 06:00–18:00 粗略替代。</li>
+        <li><strong>年度進度不提早進位</strong>：以當年實際 365 或 366 天為分母，顯示小數一位百分比，絕不把年底前的進度四捨五入成 100%。</li>
+      </ul>
+
+      <h3 class="pit-heading"><span class="pit-code">細節 3</span><span>破解 watchOS 無 Widget 設定畫面，與儲存層雙區隔離</span></h3>
+      <p>watchOS 系統本身不提供小工具編輯表單，因此 Complication 必須靠 <code>AppIntents</code> 與推薦清單運作。除了「小生物」特別設計單參數讓同一張錶面可以同時擺一隻小貓與一盆植物，其餘模組一律以 App Group defaults 同步使用者最近在 App 裡選定的目標，並在啟動時主動失效重刷 WidgetKit 推薦清單。儲存層則將持久性的 <code>PersonalLibrary v1</code>（放 <code>Application Support</code>）與可拋棄快取（放 <code>Library/Caches</code>）徹底分開，皆採原子寫入；遇到未知的較新 schema 版本時保持原檔唯讀不覆寫，避免升級或降版損毀資料。</p>
+
+      <h3 class="pit-heading"><span class="pit-code">細節 4</span><span>內嵌 Watch App 的實機部署一致性陷阱</span></h3>
+      <p>由於採用 <code>WKRunsIndependentlyOfCompanionApp = false</code>，Watch App 本身會被封裝在 iPhone App 內部。實機測試時若單獨透過 <code>devicectl</code> 重裝 Watch App，系統日後在背景同步時可能會默默把它還原成 iPhone 內嵌的舊版。因此實機部署流程明訂必須先建置 <code>WristscapeSettings</code>、核對內嵌 Watch binary 雜湊完全一致，再依序安裝 iPhone 與同次建置的 Watch App。</p>
+    </div>
+  </section>
+
+  <section id="sec-5" class="swiss-band">
+    <aside class="swiss-aside">
+      <h2 class="swiss-band-title">五、原生雙端系統收斂出的三條工程準則</h2>
+      <p class="swiss-aside-caption">不只適用於個人工具，也是多端原生產品長期可維護的基線。</p>
+    </aside>
+    <div class="swiss-body">
+      <div class="matrix-list">
+        <div class="matrix-row">
+          <div class="matrix-idx">01</div>
+          <div><strong>計算與小工具呈現層徹底共享，只在互動形態分叉</strong>：iOS 鎖定螢幕與 watchOS 錶面共享同一份 Snapshot 計算與 SwiftUI 檢視，讓 13 個模組、14 種 Widget 在單人開發規模下依然能維持 108 個自動化測試覆蓋且口徑零漂移。</div>
+        </div>
+        <div class="matrix-row">
+          <div class="matrix-idx">02</div>
+          <div><strong>把隱私與資料誠實鎖進規格與型別，不靠人工記憶</strong>：不留原始 GPS、憑證不落盤、缺值不內插、Swift 6 嚴格並發檢查，這些邊界只要寫進共享核心與測試，就不會在日後加功能時被不小心破壞。</div>
+        </div>
+        <div class="matrix-row">
+          <div class="matrix-idx">03</div>
+          <div><strong>裝置自治＋離線優先，才是隨身穿戴裝置的正確預設</strong>：把同步當成增強而非依賴，雙端各自持有有效快取與本機取數能力，才能在無網路、無手機或 WidgetKit 延遲喚醒的真實環境下始終可靠。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="swiss-footer">
+  <div class="swiss-footer-inner">
+    <span>JIMMY-PRIME // WRISTSCAPE</span>
+    <span>UPDATED <time datetime="2026-12-16">2026-12-16</time></span>
+    <a href="../">← 回到全部作品</a>
+  </div>
+</footer>
+<script src="../assets/prime/prime.js?v=20261214" defer></script>
+</body>
+</html>
