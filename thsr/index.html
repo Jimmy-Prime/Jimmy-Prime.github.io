@@ -10,8 +10,8 @@
 <script>
 (function(){var r=document.documentElement,c;try{c=localStorage.getItem('prime-color-scheme');if(!c){var o=localStorage.getItem('theme');if(o==='light'||o==='dark'){c=o;localStorage.setItem('prime-color-scheme',c);localStorage.removeItem('theme');}}}catch(e){}if(c!=='light'&&c!=='dark')c='auto';r.dataset.colorSchemeChoice=c;r.dataset.colorScheme=c!=='auto'?c:matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';})();
 </script>
-<link rel="stylesheet" href="../assets/prime/prime.css?v=20261216">
-<link rel="stylesheet" href="style.css?v=20261216">
+<link rel="stylesheet" href="../assets/prime/prime.css?v=20261217">
+<link rel="stylesheet" href="style.css?v=20261217">
 <link rel="icon" href="../assets/prime/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../assets/prime/apple-touch-icon.png" sizes="180x180">
 </head>
@@ -20,7 +20,7 @@
 
 <header class="swiss-bar has-chapters">
   <div class="swiss-bar-inner">
-    <a class="swiss-brand" href="../" aria-label="Jimmy-Prime 首頁">
+    <a class="swiss-brand" href="../" title="回到 Jimmy-Prime 首頁">
       <span class="swiss-square" aria-hidden="true"></span>
       <span>Jimmy-Prime<span class="swiss-path"> / THSR</span></span>
     </a>
@@ -39,16 +39,16 @@
     </div>
   </div>
 </header>
-<div id="schemeMenu" class="prime-popover" role="group" aria-label="外觀" popover="manual" data-prime-popover>
-  <button type="button" data-scheme-choice="light" aria-pressed="false">淺色</button>
-  <button type="button" data-scheme-choice="dark" aria-pressed="false">深色</button>
-  <button type="button" data-scheme-choice="auto" aria-pressed="false">自動</button>
-</div>
 <div id="chapterMenu" class="prime-popover" role="navigation" aria-label="章節目錄" popover="manual" data-prime-popover data-popover-layout="list">
   <a href="#mapStage">地圖</a>
   <a href="#timeline">時間軸</a>
   <a href="#activeRail">行駛班次</a>
   <a href="../">← 回到全部作品</a>
+</div>
+<div id="schemeMenu" class="prime-popover" role="group" aria-label="外觀" popover="manual" data-prime-popover>
+  <button type="button" data-scheme-choice="light" aria-pressed="false">淺色</button>
+  <button type="button" data-scheme-choice="dark" aria-pressed="false">深色</button>
+  <button type="button" data-scheme-choice="auto" aria-pressed="false">自動</button>
 </div>
 
 <main id="mainContent" class="swiss-shell thsr">
@@ -57,9 +57,9 @@
       <h1>台灣高鐵全天列車行進</h1>
       <p class="lead">沿南港到左營 12 站的地理軌跡，播放 2026/02/02 時刻表。這是班表模擬，不是即時車位。</p>
     </div>
-    <div class="ledger" aria-label="目前模擬狀態">
-    <div><span class="k">模擬時刻</span><b id="clockDisplay">05:50</b><span>由首班起算</span></div>
-    <div><span class="k">在線</span><b id="statActiveTotal">0</b><span>目前行駛</span></div>
+    <div role="group" class="ledger" aria-label="目前模擬狀態">
+    <div><span class="k">模擬時刻</span><b id="clockDisplay">08:00</b><span id="clockSub">晨峰起算</span></div>
+    <div><span class="k">在線</span><b id="statActiveTotal">0</b><span id="statActiveSub">目前行駛</span></div>
     <div><span class="k">南下</span><b id="statActiveS" class="is-signal">0</b><span>往左營</span></div>
     <div><span class="k">北上</span><b id="statActiveN" class="is-north">0</b><span>往南港</span></div>
     <div><span class="k">本日</span><b id="dayCount">—</b><span id="daySummaryText">尖峰 —</span></div>
@@ -84,13 +84,13 @@
           <button type="button" class="seg-btn" data-dir="S" aria-pressed="false"><span class="swatch-label"><i class="swatch s" aria-hidden="true"></i>南下</span></button>
           <button type="button" class="seg-btn" data-dir="N" aria-pressed="false"><span class="swatch-label"><i class="swatch n" aria-hidden="true"></i>北上</span></button>
         </div>
-        <button type="button" class="seg-btn" id="toggleLabelsBtn" aria-pressed="true">車次編號</button>
+        <button type="button" class="swiss-btn" id="toggleLabelsBtn" aria-pressed="true">車次：開</button>
       </div>
-      <svg id="mapSvg" role="img" aria-label="台灣高鐵西部走廊列車動態地圖"></svg>
+      <svg id="mapSvg" role="group" aria-label="台灣高鐵西部走廊列車動態地圖，可點選車站或列車檢視停靠班次"></svg>
       <ul class="map-legend">
         <li><i class="swatch s" aria-hidden="true"></i>南下往左營</li>
         <li><i class="swatch n" aria-hidden="true"></i>北上往南港</li>
-        <li><span class="num">1–2</span> 直達</li>
+        <li>車次開頭：<span class="num">1–2</span> 直達</li>
         <li><span class="num">3·6</span> 跳停</li>
         <li><span class="num">8</span> 站站停</li>
         <li><span class="num">5</span> 區間</li>
@@ -98,18 +98,23 @@
     </section>
 
     <section class="timeline" id="timeline" aria-label="播放">
-      <div class="spark">
+      <div class="spark" id="sparkScrub" title="點選或拖曳即可跳至該時刻">
         <svg id="densitySparkline" aria-hidden="true"></svg>
         <div id="sparkCursor" class="spark-cursor"></div>
       </div>
-      <input id="timeSlider" class="timeline-slider" type="range" min="350" max="1439" step="0.5" value="350" aria-label="模擬時刻">
+      <input id="timeSlider" class="timeline-slider" type="range" min="350" max="1439" step="0.5" value="480" aria-label="模擬時刻" aria-valuetext="08:00">
       <div id="timeTicks" class="ticks" aria-hidden="true"></div>
       <div class="transport">
         <div class="transport-group">
           <button type="button" class="swiss-btn swiss-btn-solid" id="playPauseBtn" aria-pressed="true">
             <span id="playPauseText">暫停</span>
           </button>
-          <button type="button" class="swiss-btn" id="restartBtn">從頭播放</button>
+          <button type="button" class="swiss-btn" id="restartBtn">首班</button>
+          <div class="seg jump-seg" role="group" aria-label="尖峰時刻快跳">
+            <button type="button" class="seg-btn" data-jump="480">08:00</button>
+            <button type="button" class="seg-btn" data-jump="780">13:00</button>
+            <button type="button" class="seg-btn" data-jump="1110">18:30</button>
+          </div>
           <button type="button" class="swiss-btn" id="loopToggleBtn" aria-pressed="true">循環：開</button>
         </div>
         <div class="transport-group">
@@ -119,7 +124,7 @@
             <button type="button" class="seg-btn" data-speed="2" aria-pressed="false">2×</button>
             <button type="button" class="seg-btn" data-speed="4" aria-pressed="false">4×</button>
           </div>
-          <span class="key-hint">空白鍵 暫停／播放</span>
+          <span class="key-hint">空白鍵 播放／暫停 · Esc 取消追蹤 · 點車站查停靠</span>
         </div>
       </div>
     </section>
@@ -149,7 +154,10 @@
       <div class="list-panel">
         <div class="list-head">
           <h2>正在行駛</h2>
-          <span id="listCountBadge" class="list-count">0 班</span>
+          <div class="list-head-meta">
+            <button type="button" class="swiss-btn list-reset-btn" id="resetFilterBtn" hidden>重設篩選</button>
+            <span id="listCountBadge" class="list-count">0 班</span>
+          </div>
         </div>
         <div id="activeTrainList" class="list-scroll"></div>
       </div>
@@ -166,9 +174,9 @@
     <a href="../">← 回到全部作品</a>
   </div>
 </footer>
-<script src="../assets/prime/prime.js?v=20261214" defer></script>
+<script src="../assets/prime/prime.js?v=20261217" defer></script>
 <script src="d3.min.js?v=7.9.0" defer></script>
 <script src="data.js?v=20260202" defer></script>
-<script src="app.js?v=20261216" defer></script>
+<script src="app.js?v=20261217" defer></script>
 </body>
 </html>

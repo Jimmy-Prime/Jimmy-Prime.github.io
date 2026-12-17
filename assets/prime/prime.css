@@ -463,6 +463,7 @@ html[data-archetype] :is(input, select, textarea) {
   transition: color var(--duration-micro) var(--ease-base);
 }
 .swiss-nav a[aria-current='page'],
+.swiss-nav a[aria-current='location'],
 .swiss-nav button[aria-selected='true'] {
   color: var(--signal);
   font-weight: 600;
@@ -586,7 +587,8 @@ html[data-archetype] :is(input, select, textarea) {
   font-family: var(--font-body);
   font-size: 13.5px;
 }
-.prime-popover[data-popover-layout='list'] button[aria-current='true'] {
+.prime-popover[data-popover-layout='list'] button[aria-current='true'],
+.prime-popover[data-popover-layout='list'] a[aria-current='location'] {
   background: var(--ink);
   color: var(--ground);
 }

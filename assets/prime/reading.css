@@ -23,13 +23,14 @@
 @media (max-width: 960px) {
   .swiss-band { row-gap: 22px; }
   .band-lead .swiss-body { order: -1; }
+  .band-lead .swiss-aside { display: none; }
 }
 .lead-deck {
   font-size: 18px;
   line-height: 1.8;
   color: var(--ink);
 }
-.lead-deck strong { color: var(--signal); }
+.lead-deck strong { color: var(--ink); font-weight: 700; }
 .kpi-strip {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -86,8 +87,15 @@
 
 .swiss-wide .swiss-figure { margin: 0; }
 .swiss-figure-scroll, .dossier-table-wrap {
+  position: relative;
   overflow-x: auto;
   overscroll-behavior-inline: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ink-muted) var(--tint);
+}
+.swiss-figure-scroll[data-scroll-overflow='true'],
+.dossier-table-wrap[data-scroll-overflow='true'] {
+  border-right: 2px dashed var(--signal-line);
 }
 .swiss-figure-scroll svg {
   display: block;

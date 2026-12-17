@@ -10,8 +10,8 @@
 <script>
 (function(){var r=document.documentElement,c;try{c=localStorage.getItem('prime-color-scheme');if(!c){var o=localStorage.getItem('theme');if(o==='light'||o==='dark'){c=o;localStorage.setItem('prime-color-scheme',c);localStorage.removeItem('theme');}}}catch(e){}if(c!=='light'&&c!=='dark')c='auto';r.dataset.colorSchemeChoice=c;r.dataset.colorScheme=c!=='auto'?c:matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';})();
 </script>
-<link rel="stylesheet" href="../assets/prime/prime.css?v=20261216">
-<link rel="stylesheet" href="../assets/prime/reading.css?v=20261216">
+<link rel="stylesheet" href="../assets/prime/prime.css?v=20261217">
+<link rel="stylesheet" href="../assets/prime/reading.css?v=20261217">
 <link rel="icon" href="../assets/prime/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../assets/prime/apple-touch-icon.png" sizes="180x180">
 </head>
@@ -20,7 +20,7 @@
 
 <header class="swiss-bar has-chapters">
   <div class="swiss-bar-inner">
-    <a class="swiss-brand" href="../" aria-label="Jimmy-Prime 首頁">
+    <a class="swiss-brand" href="../" title="回到 Jimmy-Prime 首頁">
       <span class="swiss-square" aria-hidden="true"></span>
       <span>Jimmy-Prime<span class="swiss-path"> / Multi-Agent</span></span>
     </a>
@@ -58,7 +58,7 @@
 <main id="mainContent" class="swiss-shell">
   <header class="swiss-cover">
     <h1><span class="swiss-phrase">同時用 4 個 AI&nbsp;CLI：</span><span class="swiss-subtitle">總機記憶、跨 CLI 派工與多模型會診</span></h1>
-    <div class="swiss-spec-table" aria-label="文章規格">
+    <div role="group" class="swiss-spec-table" aria-label="文章規格">
       <div class="swiss-spec-row"><span class="swiss-spec-key">Category</span><span class="swiss-spec-val is-signal">AI 工作流與系統架構</span></div>
       <div class="swiss-spec-row"><span class="swiss-spec-key">Published</span><span class="swiss-spec-val"><time datetime="2026-12-10">2026-12-10</time></span></div>
       <div class="swiss-spec-row"><span class="swiss-spec-key">Architecture</span><span class="swiss-spec-val">3 Layers · 3 Figures</span></div>
@@ -258,6 +258,6 @@
     <a href="../">← 回到全部作品</a>
   </div>
 </footer>
-<script src="../assets/prime/prime.js?v=20261214" defer></script>
+<script src="../assets/prime/prime.js?v=20261217" defer></script>
 </body>
 </html>

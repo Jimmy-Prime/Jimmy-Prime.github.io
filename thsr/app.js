@@ -5,7 +5,9 @@
   var ALL_TRAINS = THSR_DATA.trains;
   var START_MIN = 350;
   var END_MIN = 1439;
+  var DEFAULT_START_MIN = 480;
   var BASE_MIN_PER_SEC = 18;
+  var prefersReducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var CAT_LABEL = { express: "直達", semi: "跳停", local: "站站停", regional: "區間" };
   var CORRIDOR_COUNTIES = {
     "台北市": 1, "新北市": 1, "桃園市": 1, "新竹縣": 1, "新竹市": 1,
@@ -23,8 +25,8 @@
 
   var state = {
     dayKey: todayKey(),
-    currentMin: START_MIN,
-    playing: true,
+    currentMin: DEFAULT_START_MIN,
+    playing: !prefersReducedMotion,
     loop: true,
     speed: 1,
     dirFilter: "ALL",
@@ -39,8 +41,8 @@
   var trackPathEl = null;
   var stationLengths = [];
   var stationPoints = [];
-  var PILL_W = 48;
-  var PILL_H = 19;
+  var PILL_W = 50;
+  var PILL_H = 20;
   var labelTop, labelBottom, southX, northX;
   var rafId = null;
   var lastFrameTs = null;
@@ -91,7 +93,7 @@
 
   function renderTicks() {
     var ticks = document.getElementById("timeTicks");
-    var slots = Math.max(2, Math.min(8, Math.floor(ticks.clientWidth / 40)));
+    var slots = Math.max(2, Math.min(8, Math.floor(ticks.clientWidth / 64)));
     var html = "";
     for (var i = 0; i < slots; i++) {
       var minute = START_MIN + (END_MIN - START_MIN) * (i / (slots - 1));
@@ -216,14 +218,19 @@
       .data(stationPoints)
       .join("g")
       .attr("class", "station-group")
+      .attr("tabindex", "0")
+      .attr("role", "button")
+      .attr("aria-label", function (d) { return "高鐵" + d.name + "站，點選檢視前後 30 分鐘班次"; })
       .on("click", function (event, d) {
         event.stopPropagation();
-        var idx = STATIONS.findIndex(function (station) { return station.id === d.id; });
-        state.selectedTrainNo = null;
-        state.selectedStationIdx = state.selectedStationIdx === idx ? null : idx;
-        lastListRenderMin = -1;
-        renderInspector();
-        renderFrame();
+        selectStation(d.id);
+      })
+      .on("keydown", function (event, d) {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          event.stopPropagation();
+          selectStation(d.id);
+        }
       })
       .each(function (d, i) {
         var g = d3.select(this);
@@ -237,6 +244,8 @@
             .attr("x1", d.x).attr("y1", d.y)
             .attr("x2", d.x + lay.dx + (lay.anchor === "end" ? 3 : -3)).attr("y2", labelY - 3);
         }
+        g.append("circle").attr("class", "station-hit")
+          .attr("cx", d.x).attr("cy", d.y).attr("r", 14);
         g.append("circle").attr("class", "station-dot")
           .attr("cx", d.x).attr("cy", d.y).attr("r", terminal ? 4.5 : 3.6);
         g.append("text")
@@ -299,8 +308,9 @@
   }
 
   function resolveLabelCollisions(items) {
-    // Stack in track order, then push any excess back up from the legend.
-    var minGap = PILL_H + 3;
+    // Stack in track order within [labelTop, labelBottom], adapting gap if crowded.
+    var avail = Math.max(60, labelBottom - labelTop - PILL_H);
+    var minGap = items.length > 1 ? Math.min(PILL_H + 3, avail / (items.length - 1)) : PILL_H + 3;
     items.sort(function (a, b) { return a.ly - b.ly; });
     var nextY = labelTop + PILL_H / 2;
     for (var i = 0; i < items.length; i++) {
@@ -312,17 +322,69 @@
       items[j].ly = Math.min(nextY, items[j].ly);
       nextY = items[j].ly - minGap;
     }
+    for (var k = 0; k < items.length; k++) {
+      items[k].ly = Math.max(labelTop + PILL_H / 2, items[k].ly);
+    }
+  }
+
+  function selectStation(stationId) {
+    var idx = STATIONS.findIndex(function (station) { return station.id === stationId; });
+    state.selectedTrainNo = null;
+    state.selectedStationIdx = state.selectedStationIdx === idx ? null : idx;
+    lastListRenderMin = -1;
+    renderInspector();
+    renderFrame();
+  }
+
+  function hasActiveFilter() {
+    return state.dirFilter !== "ALL" || state.catFilter !== "ALL";
+  }
+
+  function resetFilters() {
+    state.dirFilter = "ALL";
+    state.catFilter = "ALL";
+    pressOnly(".map-tools [data-dir]", "data-dir", "ALL");
+    pressOnly(".cats [data-cat]", "data-cat", "ALL");
+    lastListRenderMin = -1;
+    renderFrame();
+  }
+
+  function jumpToNextMatchingTrain() {
+    var t = state.currentMin;
+    var best = Infinity;
+    var earliest = Infinity;
+    for (var i = 0; i < dayTrains.length; i++) {
+      var train = dayTrains[i];
+      if (state.dirFilter !== "ALL" && train.dir !== state.dirFilter) continue;
+      if (state.catFilter !== "ALL" && train.cat !== state.catFilter) continue;
+      var firstT = train.stops[0][1];
+      if (firstT < earliest) earliest = firstT;
+      if (firstT > t && firstT < best) best = firstT;
+    }
+    var target = best < Infinity ? best : (earliest < Infinity ? earliest : START_MIN);
+    state.currentMin = target;
+    state.loopPauseTimer = 0;
+    lastListRenderMin = -1;
+    renderFrame();
   }
 
   function renderFrame() {
     if (!trackPathEl) return;
     var t = state.currentMin;
     var pack = getFilteredActiveTrains(t);
-    document.getElementById("clockDisplay").textContent = formatMin(t);
-    document.getElementById("statActiveTotal").textContent = pack.totalAll;
+    var timeStr = formatMin(t);
+    var filtered = hasActiveFilter();
+    document.getElementById("clockDisplay").textContent = timeStr;
+    document.getElementById("statActiveTotal").textContent = filtered ? pack.active.length : pack.totalAll;
+    var activeSub = document.getElementById("statActiveSub");
+    if (activeSub) activeSub.textContent = filtered ? ("已篩選／共 " + pack.totalAll) : "目前行駛";
+    var resetBtn = document.getElementById("resetFilterBtn");
+    if (resetBtn) resetBtn.hidden = !filtered;
     document.getElementById("statActiveS").textContent = pack.countS;
     document.getElementById("statActiveN").textContent = pack.countN;
-    document.getElementById("timeSlider").value = t;
+    var slider = document.getElementById("timeSlider");
+    slider.value = t;
+    slider.setAttribute("aria-valuetext", timeStr);
     var span = Math.max(1, END_MIN - START_MIN);
     document.getElementById("sparkCursor").style.left = (((t - START_MIN) / span) * 100).toFixed(2) + "%";
 
@@ -357,6 +419,7 @@
       .data(plotted, function (d) { return d.train.no; })
       .join(function (enter) {
         var g = enter.append("g");
+        g.append("circle").attr("class", "train-hit").attr("r", 12);
         g.append("circle").attr("class", "train-pulse");
         g.append("circle").attr("class", "train-dot");
         return g;
@@ -387,6 +450,7 @@
         .join(function (enter) {
           var g = enter.append("g");
           g.append("line").attr("class", "pill-leader");
+          g.append("rect").attr("class", "pill-hit");
           g.append("rect").attr("class", "pill-bg");
           g.append("text").attr("class", "pill-text");
           return g;
@@ -406,6 +470,9 @@
           g.select(".pill-leader")
             .attr("x1", d.x).attr("y1", d.y)
             .attr("x2", isS ? pillX + PILL_W : pillX).attr("y2", d.ly);
+          g.select(".pill-hit")
+            .attr("x", pillX - 2).attr("y", pillY - 3)
+            .attr("width", PILL_W + 4).attr("height", PILL_H + 6);
           g.select(".pill-bg")
             .attr("x", pillX).attr("y", pillY)
             .attr("width", PILL_W).attr("height", PILL_H).attr("rx", 2);
@@ -427,32 +494,80 @@
     }
   }
 
+  function createTrainRow(ev) {
+    var train = ev.train;
+    var origin = STATIONS[train.stops[0][0]].name;
+    var dest = STATIONS[train.stops[train.stops.length - 1][0]].name;
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "train-row";
+    btn.dataset.trainNo = train.no;
+    btn.dataset.dir = train.dir;
+    btn.innerHTML =
+      '<span class="train-no">' + (train.dir === "S" ? "▼ " : "▲ ") + esc(train.no) + "</span>" +
+      '<span class="cat-badge cat-' + esc(train.cat) + '">' + esc(CAT_LABEL[train.cat] || "班次") + "</span>" +
+      '<span class="train-route">' + esc(origin) + " → " + esc(dest) + "</span>" +
+      '<span class="train-next"></span>' +
+      '<span class="meter" aria-hidden="true"><span></span></span>';
+    return btn;
+  }
+
+  function updateTrainRow(btn, ev) {
+    var train = ev.train;
+    var nextName = STATIONS[ev.toIdx].name;
+    var pct = Math.round(ev.overallProgress * 100);
+    var pressed = train.no === state.selectedTrainNo ? "true" : "false";
+    if (btn.getAttribute("aria-pressed") !== pressed) btn.setAttribute("aria-pressed", pressed);
+    var nextEl = btn.querySelector(".train-next");
+    var nextText = "下站 " + nextName + " " + formatMin(ev.nextArrMin);
+    if (nextEl && nextEl.textContent !== nextText) nextEl.textContent = nextText;
+    var barEl = btn.querySelector(".meter > span");
+    var widthStr = pct + "%";
+    if (barEl && barEl.style.width !== widthStr) barEl.style.width = widthStr;
+  }
+
   function renderActiveList(active) {
     var container = document.getElementById("activeTrainList");
     document.getElementById("listCountBadge").textContent = active.length + " 班";
     if (!active.length) {
-      container.innerHTML = '<p class="list-empty">這個時刻、這個篩選下沒有行駛中的列車。</p>';
+      if (!container.querySelector(".list-empty")) {
+        var actions = '<div class="list-empty-actions">';
+        if (hasActiveFilter()) actions += '<button type="button" class="swiss-btn" data-empty-action="reset">重設篩選</button>';
+        actions += '<button type="button" class="swiss-btn" data-empty-action="next">跳至下一班</button></div>';
+        container.innerHTML = '<div class="list-empty"><p>這個時刻、這個篩選下沒有行駛中的列車。</p>' + actions + "</div>";
+      }
       return;
     }
+    var emptyEl = container.querySelector(".list-empty");
+    if (emptyEl) emptyEl.remove();
+
     var sorted = active.slice().sort(function (a, b) {
       if (a.train.dir !== b.train.dir) return a.train.dir === "S" ? -1 : 1;
       return a.train.stops[0][1] - b.train.stops[0][1];
     });
-    container.innerHTML = sorted.map(function (ev) {
-      var train = ev.train;
-      var origin = STATIONS[train.stops[0][0]].name;
-      var dest = STATIONS[train.stops[train.stops.length - 1][0]].name;
-      var nextName = STATIONS[ev.toIdx].name;
-      var pct = Math.round(ev.overallProgress * 100);
-      var pressed = train.no === state.selectedTrainNo ? "true" : "false";
-      return '<button type="button" class="train-row" data-train-no="' + esc(train.no) + '" data-dir="' + train.dir + '" aria-pressed="' + pressed + '">' +
-        '<span class="train-no">' + (train.dir === "S" ? "▼ " : "▲ ") + esc(train.no) + "</span>" +
-        '<span class="cat-badge cat-' + esc(train.cat) + '">' + esc(CAT_LABEL[train.cat] || "班次") + "</span>" +
-        '<span class="train-route">' + esc(origin) + " → " + esc(dest) + "</span>" +
-        '<span class="train-next">下站 ' + esc(nextName) + " " + formatMin(ev.nextArrMin) + "</span>" +
-        '<span class="meter" aria-hidden="true"><span style="width:' + pct + '%"></span></span>' +
-        "</button>";
-    }).join("");
+
+    var existing = new Map();
+    var nodes = container.querySelectorAll(":scope > .train-row[data-train-no]");
+    for (var i = 0; i < nodes.length; i++) {
+      existing.set(nodes[i].dataset.trainNo, nodes[i]);
+    }
+    var keep = new Set();
+    var cursor = container.firstElementChild;
+    for (var j = 0; j < sorted.length; j++) {
+      var ev = sorted[j];
+      var no = ev.train.no;
+      keep.add(no);
+      var row = existing.get(no) || createTrainRow(ev);
+      updateTrainRow(row, ev);
+      if (row !== cursor) {
+        container.insertBefore(row, cursor);
+      } else {
+        cursor = cursor.nextElementSibling;
+      }
+    }
+    existing.forEach(function (node, key) {
+      if (!keep.has(key)) node.remove();
+    });
   }
 
   function selectTrain(trainNo) {
@@ -463,42 +578,60 @@
     renderFrame();
   }
 
+  var lastInspectorKey = "";
+
   function renderInspector() {
     var card = document.getElementById("inspectorCard");
     var header = document.getElementById("inspectorHeader");
     var body = document.getElementById("inspectorBody");
     if (state.selectedTrainNo) {
       var train = dayTrains.find(function (item) { return item.no === state.selectedTrainNo; });
-      if (!train) { card.hidden = true; return; }
+      if (!train) { card.hidden = true; lastInspectorKey = ""; return; }
       var firstT = train.stops[0][1];
       var lastT = train.stops[train.stops.length - 1][1];
       var t = state.currentMin;
       var statusText = t < firstT ? "尚未發車" : (t > lastT ? "已抵達終點" : "行駛中");
+      var key = "train:" + state.dayKey + ":" + train.no;
       card.hidden = false;
       card.dataset.kind = train.dir === "S" ? "s" : "n";
-      header.innerHTML =
-        '<div class="inspector-title"><span class="train-no">' + (train.dir === "S" ? "南下 ▼ " : "北上 ▲ ") + esc(train.no) + "</span>" +
-        '<span class="cat-badge cat-' + esc(train.cat) + '">' + esc(CAT_LABEL[train.cat] || "班次") + "</span>" +
-        '<span class="num">' + statusText + "</span></div>" +
-        '<p class="inspector-route">' + esc(STATIONS[train.stops[0][0]].name) + " " + formatMin(firstT) +
-        " → " + esc(STATIONS[train.stops[train.stops.length - 1][0]].name) + " " + formatMin(lastT) +
-        " · 停靠 " + train.stops.length + " 站</p>";
-      body.innerHTML = '<div class="stops">' + train.stops.map(function (stop) {
-        var passed = t >= stop[1];
-        return '<div class="stop-row' + (passed ? " is-passed" : "") + '"><span class="stop-name"><i class="dot" aria-hidden="true"></i>' +
-          esc(STATIONS[stop[0]].name) + '</span><span class="num">' + formatMin(stop[1]) + "</span></div>";
-      }).join("") + "</div>";
+      if (lastInspectorKey !== key) {
+        lastInspectorKey = key;
+        header.innerHTML =
+          '<div class="inspector-title"><span class="train-no">' + (train.dir === "S" ? "南下 ▼ " : "北上 ▲ ") + esc(train.no) + "</span>" +
+          '<span class="cat-badge cat-' + esc(train.cat) + '">' + esc(CAT_LABEL[train.cat] || "班次") + "</span>" +
+          '<span class="num" id="inspectorStatus">' + statusText + "</span></div>" +
+          '<p class="inspector-route">' + esc(STATIONS[train.stops[0][0]].name) + " " + formatMin(firstT) +
+          " → " + esc(STATIONS[train.stops[train.stops.length - 1][0]].name) + " " + formatMin(lastT) +
+          " · 停靠 " + train.stops.length + " 站</p>";
+        body.innerHTML = '<div class="stops">' + train.stops.map(function (stop, idx) {
+          var passed = t >= stop[1];
+          return '<div class="stop-row' + (passed ? " is-passed" : "") + '" data-stop-idx="' + idx + '"><span class="stop-name"><i class="dot" aria-hidden="true"></i>' +
+            esc(STATIONS[stop[0]].name) + '</span><span class="num">' + formatMin(stop[1]) + "</span></div>";
+        }).join("") + "</div>";
+      } else {
+        var stEl = document.getElementById("inspectorStatus");
+        if (stEl && stEl.textContent !== statusText) stEl.textContent = statusText;
+        var stopRows = body.querySelectorAll(".stop-row[data-stop-idx]");
+        for (var sIdx = 0; sIdx < stopRows.length && sIdx < train.stops.length; sIdx++) {
+          stopRows[sIdx].classList.toggle("is-passed", t >= train.stops[sIdx][1]);
+        }
+      }
       return;
     }
     if (state.selectedStationIdx !== null) {
       var station = STATIONS[state.selectedStationIdx];
       var now = state.currentMin;
+      var stKey = "station:" + state.dayKey + ":" + state.selectedStationIdx;
       card.hidden = false;
       card.dataset.kind = "station";
-      header.innerHTML =
-        '<div class="inspector-title"><span class="train-route">高鐵' + esc(station.name) + '站</span>' +
-        '<span class="num">' + esc(station.en) + " · " + station.km + " km</span></div>" +
-        '<p class="inspector-route">前後 30 分鐘內停靠的班次</p>';
+      if (lastInspectorKey !== stKey) {
+        lastInspectorKey = stKey;
+        header.innerHTML =
+          '<div class="inspector-title"><span class="train-route">高鐵' + esc(station.name) + '站</span>' +
+          '<span class="num">' + esc(station.en) + " · " + station.km + " km</span></div>" +
+          '<p class="inspector-route">前後 30 分鐘內停靠的班次</p>';
+        body.innerHTML = '<div class="near-list"></div>';
+      }
       var nearby = [];
       dayTrains.forEach(function (train) {
         var found = train.stops.find(function (stop) { return stop[0] === state.selectedStationIdx; });
@@ -506,19 +639,50 @@
       });
       nearby.sort(function (a, b) { return a.stopMin - b.stopMin; });
       if (!nearby.length) {
-        body.innerHTML = '<p class="empty-note">這 30 分鐘內沒有停靠班次。</p>';
-      } else {
-        body.innerHTML = '<div class="near-list">' + nearby.map(function (item) {
-          var dest = STATIONS[item.train.stops[item.train.stops.length - 1][0]].name;
-          return '<button type="button" class="near-row" data-dir="' + item.train.dir + '" data-train-no="' + esc(item.train.no) + '">' +
-            '<span class="stop-name"><span class="train-no">' + (item.train.dir === "S" ? "▼ " : "▲ ") + esc(item.train.no) + "</span>" +
-            (item.train.dir === "S" ? "南下" : "北上") + "往" + esc(dest) + "</span>" +
-            '<span class="num' + (item.stopMin < now ? " is-past" : "") + '">' + formatMin(item.stopMin) + "</span></button>";
-        }).join("") + "</div>";
+        if (!body.querySelector(".empty-note")) {
+          body.innerHTML = '<p class="empty-note">這 30 分鐘內沒有停靠班次。</p>';
+        }
+        return;
       }
+      var listEl = body.querySelector(".near-list");
+      if (!listEl) {
+        body.innerHTML = '<div class="near-list"></div>';
+        listEl = body.querySelector(".near-list");
+      }
+      var prevNodes = new Map();
+      listEl.querySelectorAll(":scope > .near-row[data-train-no]").forEach(function (n) {
+        prevNodes.set(n.dataset.trainNo, n);
+      });
+      var keepNear = new Set();
+      var nearCursor = listEl.firstElementChild;
+      nearby.forEach(function (item) {
+        var no = item.train.no;
+        keepNear.add(no);
+        var btn = prevNodes.get(no);
+        if (!btn) {
+          var dest = STATIONS[item.train.stops[item.train.stops.length - 1][0]].name;
+          btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "near-row";
+          btn.dataset.dir = item.train.dir;
+          btn.dataset.trainNo = no;
+          btn.innerHTML =
+            '<span class="stop-name"><span class="train-no">' + (item.train.dir === "S" ? "▼ " : "▲ ") + esc(no) + "</span>" +
+            (item.train.dir === "S" ? "南下" : "北上") + "往" + esc(dest) + "</span>" +
+            '<span class="num">' + formatMin(item.stopMin) + "</span>";
+        }
+        var timeSpan = btn.querySelector(".num");
+        if (timeSpan) timeSpan.classList.toggle("is-past", item.stopMin < now);
+        if (btn !== nearCursor) listEl.insertBefore(btn, nearCursor);
+        else nearCursor = nearCursor.nextElementSibling;
+      });
+      prevNodes.forEach(function (node, key) {
+        if (!keepNear.has(key)) node.remove();
+      });
       return;
     }
     card.hidden = true;
+    lastInspectorKey = "";
   }
 
   function showTooltip(event, ev) {
@@ -538,8 +702,10 @@
 
   function moveTooltip(event) {
     var tip = document.getElementById("trainTooltip");
-    var x = Math.min(window.innerWidth - 250, event.clientX + 14);
-    var y = Math.max(12, event.clientY - 14);
+    var tipH = tip.offsetHeight || 96;
+    var tipW = tip.offsetWidth || 240;
+    var x = Math.max(12, Math.min(window.innerWidth - tipW - 12, event.clientX + 14));
+    var y = Math.max(12, Math.min(window.innerHeight - tipH - 12, event.clientY - 14));
     tip.style.left = x + "px";
     tip.style.top = y + "px";
   }
@@ -760,9 +926,46 @@
     });
     onTap(document.getElementById("toggleLabelsBtn"), function () {
       state.showLabels = !state.showLabels;
-      document.getElementById("toggleLabelsBtn").setAttribute("aria-pressed", state.showLabels ? "true" : "false");
+      var btn = document.getElementById("toggleLabelsBtn");
+      btn.setAttribute("aria-pressed", state.showLabels ? "true" : "false");
+      btn.textContent = state.showLabels ? "車次：開" : "車次：關";
       renderFrame();
     });
+    var resetFilterBtn = document.getElementById("resetFilterBtn");
+    if (resetFilterBtn) onTap(resetFilterBtn, resetFilters);
+    document.querySelectorAll("[data-jump]").forEach(function (button) {
+      onTap(button, function () {
+        var targetMin = parseFloat(button.dataset.jump);
+        state.currentMin = Math.max(START_MIN, Math.min(END_MIN, targetMin));
+        state.loopPauseTimer = 0;
+        lastListRenderMin = -1;
+        renderFrame();
+      });
+    });
+    var sparkEl = document.getElementById("sparkScrub");
+    if (sparkEl) {
+      var scrubbing = false;
+      function scrubAt(clientX) {
+        var rect = sparkEl.getBoundingClientRect();
+        if (rect.width <= 0) return;
+        var ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+        state.currentMin = START_MIN + ratio * (END_MIN - START_MIN);
+        state.loopPauseTimer = 0;
+        lastListRenderMin = -1;
+        renderFrame();
+      }
+      sparkEl.addEventListener("pointerdown", function (event) {
+        scrubbing = true;
+        if (sparkEl.setPointerCapture) sparkEl.setPointerCapture(event.pointerId);
+        scrubAt(event.clientX);
+      });
+      sparkEl.addEventListener("pointermove", function (event) {
+        if (!scrubbing) return;
+        scrubAt(event.clientX);
+      });
+      sparkEl.addEventListener("pointerup", function () { scrubbing = false; });
+      sparkEl.addEventListener("pointercancel", function () { scrubbing = false; });
+    }
     onTap(document.getElementById("closeInspectorBtn"), function () {
       state.selectedTrainNo = null;
       state.selectedStationIdx = null;
@@ -772,6 +975,10 @@
     });
     onTapDelegate(document.getElementById("activeTrainList"), ".train-row", function (button) {
       selectTrain(button.dataset.trainNo);
+    });
+    onTapDelegate(document.getElementById("activeTrainList"), "[data-empty-action]", function (button) {
+      if (button.dataset.emptyAction === "reset") resetFilters();
+      else if (button.dataset.emptyAction === "next") jumpToNextMatchingTrain();
     });
     onTapDelegate(document.getElementById("inspectorBody"), "[data-train-no]", function (button) {
       selectTrain(button.dataset.trainNo);
@@ -802,10 +1009,11 @@
     pressOnly(".days [data-day]", "data-day", state.dayKey);
     dayTrains = getDayTrains(state.dayKey);
     syncDayBounds();
-    state.currentMin = START_MIN;
+    state.currentMin = Math.max(START_MIN, Math.min(END_MIN, DEFAULT_START_MIN));
     bindEvents();
     renderSparkline();
     updatePlayButton();
+    renderFrame();
     rafId = requestAnimationFrame(tick);
   }
 

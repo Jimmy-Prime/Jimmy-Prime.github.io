@@ -111,11 +111,15 @@
   }
   function hideTip() { if (tip) tip.hidden = true; }
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hideTip(); });
-  function bindTip(node, value, label) {
-    node.tabIndex = 0;
-    node.setAttribute('aria-label', label + ' ' + value);
+  function bindTip(node, value, label, interactive) {
     node.addEventListener('pointermove', (e) => showTip(e, value, label));
     node.addEventListener('pointerleave', hideTip);
+    if (interactive === false) return;
+    node.tabIndex = 0;
+    if (!node.getAttribute('role') && node.tagName !== 'TD' && node.tagName !== 'TH' && node.tagName !== 'BUTTON' && node.tagName !== 'A') {
+      node.setAttribute('role', 'button');
+    }
+    node.setAttribute('aria-label', label + ' ' + value);
     node.addEventListener('focus', (e) => showTip(e, value, label));
     node.addEventListener('blur', hideTip);
   }
@@ -168,7 +172,7 @@
         'data-k': p.key,
         style: { left: left + '%', width: isLast ? width + '%' : 'calc(' + width + '% - 2px)' },
       }, size === 'lg' ? el('span', { class: 'in', text: segLabel(p.key).replace('（推估）', '').replace('（RAM 內）', '') + ' ' + fmtGiB(p.gib) }) : null);
-      bindTip(seg, fmtGiB(p.gib) + ' GiB', segLabel(p.key));
+      bindTip(seg, fmtGiB(p.gib) + ' GiB', segLabel(p.key), false);
       track.append(seg);
     });
     if (b.total > SCALE) track.append(el('div', { class: 'mmap-over', title: '超出實體記憶體' }));

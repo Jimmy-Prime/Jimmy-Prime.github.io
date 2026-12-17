@@ -10,7 +10,7 @@
 <script>
 (function(){var r=document.documentElement,c;try{c=localStorage.getItem('prime-color-scheme');if(!c){var o=localStorage.getItem('theme');if(o==='light'||o==='dark'){c=o;localStorage.setItem('prime-color-scheme',c);localStorage.removeItem('theme');}}}catch(e){}if(c!=='light'&&c!=='dark')c='auto';r.dataset.colorSchemeChoice=c;r.dataset.colorScheme=c!=='auto'?c:matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';})();
 </script>
-<link rel="stylesheet" href="./assets/prime/prime.css?v=20261216">
+<link rel="stylesheet" href="./assets/prime/prime.css?v=20261217">
 <link rel="icon" href="./assets/prime/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./assets/prime/apple-touch-icon.png" sizes="180x180">
 <style>
@@ -67,19 +67,54 @@
   }
   /* Catalogue order runs from the front of the file to the back. */
   @media (hover: hover) and (pointer: fine) {
-    main:has(li:nth-child(1) .idx-row:is(:hover, :focus-visible)) .idx-leaf:nth-last-child(1),
-    main:has(li:nth-child(2) .idx-row:is(:hover, :focus-visible)) .idx-leaf:nth-last-child(2),
-    main:has(li:nth-child(3) .idx-row:is(:hover, :focus-visible)) .idx-leaf:nth-last-child(3),
-    main:has(li:nth-child(4) .idx-row:is(:hover, :focus-visible)) .idx-leaf:nth-last-child(4),
-    main:has(li:nth-child(5) .idx-row:is(:hover, :focus-visible)) .idx-leaf:nth-last-child(5),
-    main:has(li:nth-child(6) .idx-row:is(:hover, :focus-visible)) .idx-leaf:nth-last-child(6),
-    main:has(li:nth-child(7) .idx-row:is(:hover, :focus-visible)) .idx-leaf:nth-last-child(7),
-    main:has(li:nth-child(8) .idx-row:is(:hover, :focus-visible)) .idx-leaf:nth-last-child(8),
-    main:has(li:nth-child(9) .idx-row:is(:hover, :focus-visible)) .idx-leaf:nth-last-child(9),
-    main:has(li:nth-child(10) .idx-row:is(:hover, :focus-visible)) .idx-leaf:nth-last-child(10),
-    main:has(li:nth-child(11) .idx-row:is(:hover, :focus-visible)) .idx-leaf:nth-last-child(11) {
+    main:has(.idx-list li:nth-child(1) .idx-row:is(:hover, :focus-within)) .idx-leaf:nth-last-child(1),
+    main:has(.idx-list li:nth-child(2) .idx-row:is(:hover, :focus-within)) .idx-leaf:nth-last-child(2),
+    main:has(.idx-list li:nth-child(3) .idx-row:is(:hover, :focus-within)) .idx-leaf:nth-last-child(3),
+    main:has(.idx-list li:nth-child(4) .idx-row:is(:hover, :focus-within)) .idx-leaf:nth-last-child(4),
+    main:has(.idx-list li:nth-child(5) .idx-row:is(:hover, :focus-within)) .idx-leaf:nth-last-child(5),
+    main:has(.idx-list li:nth-child(6) .idx-row:is(:hover, :focus-within)) .idx-leaf:nth-last-child(6),
+    main:has(.idx-list li:nth-child(7) .idx-row:is(:hover, :focus-within)) .idx-leaf:nth-last-child(7),
+    main:has(.idx-list li:nth-child(8) .idx-row:is(:hover, :focus-within)) .idx-leaf:nth-last-child(8),
+    main:has(.idx-list li:nth-child(9) .idx-row:is(:hover, :focus-within)) .idx-leaf:nth-last-child(9),
+    main:has(.idx-list li:nth-child(10) .idx-row:is(:hover, :focus-within)) .idx-leaf:nth-last-child(10),
+    main:has(.idx-list li:nth-child(11) .idx-row:is(:hover, :focus-within)) .idx-leaf:nth-last-child(11) {
       transform: translateY(-18px);
       stroke: var(--signal);
+    }
+  }
+  .idx-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 0 0 18px;
+    border-bottom: 2px solid var(--rule-heavy);
+  }
+  .idx-filter {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-xs);
+    background: var(--plate);
+    color: var(--ink-muted);
+    font: 600 13px/18px var(--font-body);
+    transition: background-color var(--duration-micro) var(--ease-base), color var(--duration-micro) var(--ease-base), border-color var(--duration-micro) var(--ease-base);
+  }
+  .idx-filter span {
+    font: 500 11.5px/16px var(--font-mono);
+    opacity: .75;
+  }
+  .idx-filter[aria-pressed='true'] {
+    background: var(--ink);
+    border-color: var(--rule-heavy);
+    color: var(--ground);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .idx-filter:not([aria-pressed='true']):hover {
+      border-color: var(--rule-heavy);
+      color: var(--ink);
     }
   }
   .idx-bar, .idx-row {
@@ -102,17 +137,18 @@
     margin: 0;
     padding: 0;
   }
+  .idx-list li[hidden] { display: none; }
   .idx-list li:not(:last-child) { border-bottom: 1px solid var(--rule); }
   .idx-row {
+    position: relative;
     align-items: baseline;
-    padding: 30px 0 32px;
-    text-decoration: none;
+    padding: 28px 0 30px;
     scroll-margin-top: 12px;
   }
   @media (hover: hover) and (pointer: fine) {
     .idx-row:hover { --entry-ink: var(--signal); --lift: 3px; }
   }
-  .idx-row:focus-visible { --entry-ink: var(--signal); --lift: 3px; }
+  .idx-row:focus-within { --entry-ink: var(--signal); --lift: 3px; }
   .idx-row:active { --entry-ink: var(--signal); --lift: 0px; }
   .idx-meta {
     display: grid;
@@ -134,6 +170,7 @@
     min-width: 0;
   }
   .idx-title {
+    margin: 0;
     font-size: clamp(20px, 1.95vw, 24px);
     line-height: 1.38;
     font-weight: 650;
@@ -142,7 +179,17 @@
     text-wrap: balance;
     transition: color var(--duration-micro) var(--ease-base);
   }
+  .idx-link {
+    color: inherit;
+    text-decoration: none;
+  }
+  .idx-link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
   .idx-desc {
+    margin: 0;
     max-width: 74ch;
     font-size: 15px;
     line-height: 1.75;
@@ -197,9 +244,11 @@
     .idx-info { grid-column: 1 / -1; margin-top: 0; }
   }
   @media (max-width: 640px) {
+    .swiss-bar-btn .btn-lbl { display: inline; }
     .idx-cover h1 { font-size: 10vw; }
     .idx-art { grid-row: 1; }
-    .idx-leaf { stroke-width: 3; }
+    .idx-leaf { stroke-width: 1.6; }
+    .idx-guides { display: none; }
     .idx-intro { grid-column: 1 / -1; font-size: 14px; }
     .idx-intro strong { font-size: clamp(14px, 4.05vw, 17px); }
     .idx-info { font-size: 11px; justify-content: space-between; gap: 4px 10px; }
@@ -217,7 +266,7 @@
 
 <header class="swiss-bar">
   <div class="swiss-bar-inner">
-    <a class="swiss-brand" href="./" aria-label="Jimmy-Prime 首頁">
+    <a class="swiss-brand" href="./" title="回到 Jimmy-Prime 首頁">
       <span class="swiss-square" aria-hidden="true"></span>
       <span>Jimmy-Prime<span class="swiss-path"> / Archive</span></span>
     </a>
@@ -247,8 +296,8 @@
     </p>
     <div class="idx-info">
       <strong>11 Entries</strong>
-      <span>Essay · Dossier · Tool</span>
-      <span>Updated <time datetime="2026-12-16">2026-12-16</time></span>
+      <span>Notes · Tool · Dossier · Schematic</span>
+      <span>Updated <time datetime="2026-12-17">2026-12-17</time></span>
     </div>
     <svg class="idx-art" viewBox="0 0 400 250" aria-hidden="true" focusable="false">
       <defs>
@@ -260,7 +309,7 @@
           <path d="M0 5L5 0" stroke="currentColor" stroke-width=".8"/>
         </pattern>
       </defs>
-      <g fill="none" stroke="currentColor" stroke-width="1">
+      <g class="idx-guides" fill="none" stroke="currentColor" stroke-width="1">
         <path opacity=".45" stroke-dasharray="2 4" d="M6 173L222 242L394 187M6 49L164 -2M222 242V116"/>
         <path d="M0 10H12M6 4V16M388 10H400M394 4V16M0 240H12M6 234V246M388 240H400M394 234V246"/>
       </g>
@@ -290,188 +339,196 @@
     </svg>
   </header>
 
+  <div class="idx-filters" role="group" aria-label="作品分類篩選">
+    <button type="button" class="idx-filter" data-filter="all" aria-pressed="true">全部 <span>11</span></button>
+    <button type="button" class="idx-filter" data-filter="notes" aria-pressed="false">架構筆記 <span>5</span></button>
+    <button type="button" class="idx-filter" data-filter="tool" aria-pressed="false">互動工具 <span>4</span></button>
+    <button type="button" class="idx-filter" data-filter="dossier" aria-pressed="false">調查報告 <span>1</span></button>
+    <button type="button" class="idx-filter" data-filter="schematic" aria-pressed="false">硬體圖解 <span>1</span></button>
+  </div>
+
   <div class="idx-bar" aria-hidden="true">
     <span>Date / Type</span>
     <span>Entry</span>
     <span>Format</span>
   </div>
 
-  <ul class="idx-list">
-    <li>
-      <a class="idx-row" href="musevis/">
-        <span class="idx-meta">
-          <time class="idx-date" datetime="2026-12-16">2026-12-16</time>
-          <span class="idx-kind">系統架構</span>
-        </span>
-        <span class="idx-main">
-          <span class="idx-title"><span class="swiss-phrase">MuseVis 系統架構：</span><span class="swiss-phrase">macOS 音訊擷取、</span><span class="swiss-phrase">14 頻帶 DSP</span> 與 <span class="swiss-phrase">Pico&nbsp;H 燈條協定</span></span>
-          <span class="idx-desc">不裝第三方套件的 C++17／ObjC++17 頻譜系統：用 macOS Core Audio Process Tap 抓系統聲音、無配置 Catmull-Rom 重取樣、14 頻帶 Biquad 與 AGC，透過 60 FPS USB 協定驅動 Pico&nbsp;H 燈條。</span>
-        </span>
-        <span class="idx-spec">
-          <span class="idx-tag">READING · 2 FIGS</span>
-          <span class="idx-arrow" aria-hidden="true">OPEN</span>
-        </span>
-      </a>
-    </li>
-    <li>
-      <a class="idx-row" href="wristscape/">
-        <span class="idx-meta">
-          <time class="idx-date" datetime="2026-12-16">2026-12-16</time>
-          <span class="idx-kind">原生作品</span>
-        </span>
-        <span class="idx-main">
-          <span class="idx-title"><span class="swiss-phrase">Wristscape 腕景：</span>不靠後端的 iOS&nbsp;26 與 watchOS&nbsp;26 小工具設計</span>
-          <span class="idx-desc">用 Swift 6 和 Tuist 寫的個人小工具 App：13 個日常模組、14 種鎖定螢幕與錶面 Widget，不架後端也不拉第三方套件，雙機各自抓資料並透過 WatchConnectivity 同步。</span>
-        </span>
-        <span class="idx-spec">
-          <span class="idx-tag">SHOWCASE · 14 WIDGETS</span>
-          <span class="idx-arrow" aria-hidden="true">OPEN</span>
-        </span>
-      </a>
-    </li>
-    <li>
-      <a class="idx-row" href="twin-cat-town/">
-        <span class="idx-meta">
-          <time class="idx-date" datetime="2026-12-16">2026-12-16</time>
-          <span class="idx-kind">3D 互動</span>
-        </span>
-        <span class="idx-main">
-          <span class="idx-title">雙貓城 Twin&nbsp;Cat&nbsp;Town：程序化 3D 蒸氣龐克港城</span>
-          <span class="idx-desc">Three.js 純前端建構的六大城區、26 棟可點擊建築與擎日天儀太陽儀，支援即時日夜暮光、水面倒影、可調時鐘與船艇切換，並串聯本站公開作品導覽。</span>
-        </span>
-        <span class="idx-spec">
-          <span class="idx-tag">3D · 26 LANDMARKS</span>
-          <span class="idx-arrow" aria-hidden="true">OPEN</span>
-        </span>
-      </a>
-    </li>
-    <li>
-      <a class="idx-row" href="agent-gateway/">
-        <span class="idx-meta">
+  <ul class="idx-list" id="idxList">
+    <li data-cat="notes">
+      <article class="idx-row">
+        <div class="idx-meta">
           <time class="idx-date" datetime="2026-12-16">2026-12-16</time>
           <span class="idx-kind">架構筆記</span>
-        </span>
-        <span class="idx-main">
-          <span class="idx-title"><span class="swiss-phrase">把 3 個 AI&nbsp;CLI</span> 接進共享頻道：Agent&nbsp;Gateway 的隔離與狀態機設計</span>
-          <span class="idx-desc">把 <code>claude</code>、<code>codex</code> 和 <code>agy</code> 三套 headless CLI 統一接進多人 Discord 討論串：Fail-Closed 准入、每輪隨機 Nonce、三家各自特化的沙盒，加上只存 ID 的增量游標與免重啟切換後端。</span>
-        </span>
-        <span class="idx-spec">
-          <span class="idx-tag">READING · 2 FIGS</span>
+        </div>
+        <div class="idx-main">
+          <h2 class="idx-title"><a class="idx-link" href="musevis/"><span class="swiss-phrase">MuseVis 系統架構：</span><span class="swiss-phrase">macOS 音訊擷取、</span><span class="swiss-phrase">14 頻帶 DSP</span> 與 <span class="swiss-phrase">Pico&nbsp;H 燈條協定</span></a></h2>
+          <p class="idx-desc">不裝第三方套件的 C++17／ObjC++17 頻譜系統：用 macOS Core Audio Process Tap 抓系統聲音、無配置 Catmull-Rom 重取樣、14 頻帶 Biquad 與 AGC，透過 60 FPS USB 協定驅動 Pico&nbsp;H 燈條。</p>
+        </div>
+        <div class="idx-spec">
+          <span class="idx-tag">NOTES · 2 FIGS</span>
           <span class="idx-arrow" aria-hidden="true">OPEN</span>
-        </span>
-      </a>
+        </div>
+      </article>
     </li>
-    <li>
-      <a class="idx-row" href="thsr/">
-        <span class="idx-meta">
-          <time class="idx-date" datetime="2026-12-15">2026-12-15</time>
-          <span class="idx-kind">互動工具</span>
-        </span>
-        <span class="idx-main">
-          <span class="idx-title">台灣高鐵全天列車行進</span>
-          <span class="idx-desc">依 2026/02/02 時刻表，在南港到左營 12 站的地理軌跡上播放週一至週日班次。可篩選<span class="swiss-phrase">方向與車種</span>，點列車看停靠。</span>
-        </span>
-        <span class="idx-spec">
-          <span class="idx-tag">TOOL · 12 STATIONS</span>
-          <span class="idx-arrow" aria-hidden="true">OPEN</span>
-        </span>
-      </a>
-    </li>
-    <li>
-      <a class="idx-row" href="montage-pipeline/">
-        <span class="idx-meta">
-          <time class="idx-date" datetime="2026-12-13">2026-12-13</time>
-          <span class="idx-kind">媒體管線</span>
-        </span>
-        <span class="idx-main">
-          <span class="idx-title"><span class="swiss-phrase">讓 AI&nbsp;Agent 剪短片：</span>Montage&nbsp;Skill 的管線設計與踩坑紀錄</span>
-          <span class="idx-desc">邊剪 10 部不同風格短片邊整理出來的 Python 工具組：共用算圖混音底層、用 Marker 對齊音畫、全合成音效，以及補 AI 聽不到聲音和漏看邊緣的檢查腳本。</span>
-        </span>
-        <span class="idx-spec">
-          <span class="idx-tag">READING · 3 FIGS</span>
-          <span class="idx-arrow" aria-hidden="true">OPEN</span>
-        </span>
-      </a>
-    </li>
-    <li>
-      <a class="idx-row" href="multi-agent-architecture/">
-        <span class="idx-meta">
-          <time class="idx-date" datetime="2026-12-10">2026-12-10</time>
-          <span class="idx-kind">架構筆記</span>
-        </span>
-        <span class="idx-main">
-          <span class="idx-title"><span class="swiss-phrase">同時用 4 個 AI&nbsp;CLI：</span>總機記憶、跨 CLI 派工與多模型會診</span>
-          <span class="idx-desc">本機同時維護十幾個專案時整理出的三層做法：只讀最小集合的總機記憶目錄、跨 CLI 派工規則，以及用 APFS clone 和 OS Sandbox／Tool Gate 隔離的多模型會診腳本。</span>
-        </span>
-        <span class="idx-spec">
-          <span class="idx-tag">READING · 3 FIGS</span>
-          <span class="idx-arrow" aria-hidden="true">OPEN</span>
-        </span>
-      </a>
-    </li>
-    <li>
-      <a class="idx-row" href="melvor-idle-2/">
-        <span class="idx-meta">
+    <li data-cat="tool">
+      <article class="idx-row">
+        <div class="idx-meta">
           <time class="idx-date" datetime="2026-12-16">2026-12-16</time>
           <span class="idx-kind">互動工具</span>
-        </span>
-        <span class="idx-main">
-          <span class="idx-title">Melvor Idle 2：全技能 Mastery Rank 1–6 動態攻略與存檔規劃</span>
-          <span class="idx-desc">支援 Rank 1–6 目標切換與純瀏覽器端存檔匯入：各技能差距排行、建議順序、裝備與刷錢建議，以及可勾選的任務清單（依 0.11.9 版資料建置）。</span>
-        </span>
-        <span class="idx-spec">
+        </div>
+        <div class="idx-main">
+          <h2 class="idx-title"><a class="idx-link" href="melvor-idle-2/">Melvor Idle 2：全技能 Mastery Rank 1–6 動態攻略與存檔規劃</a></h2>
+          <p class="idx-desc">支援 Rank 1–6 目標切換與純瀏覽器端存檔匯入：各技能差距排行、建議順序、裝備與刷錢建議，以及可勾選的任務清單（依 0.11.9 版資料建置）。</p>
+        </div>
+        <div class="idx-spec">
           <span class="idx-tag">TOOL · v0.11.9</span>
           <span class="idx-arrow" aria-hidden="true">OPEN</span>
-        </span>
-      </a>
+        </div>
+      </article>
     </li>
-    <li>
-      <a class="idx-row" href="huang-senate-hearing/">
-        <span class="idx-meta">
-          <time class="idx-date" datetime="2026-12-05">2026-12-05</time>
-          <span class="idx-kind">調查報告</span>
-        </span>
-        <span class="idx-main">
-          <span class="idx-title">黃仁勳參議院聽證會：完整逐字稿、提問與回應分析</span>
-          <span class="idx-desc">2026-12-03 美國參議院銀行委員會聽證會的中英對照逐字稿、23 位參議員提問手法與時間分配分析、黃仁勳回應與治理檢視、關鍵法案對照、一手事實查證與政治獻金利益揭露。</span>
-        </span>
-        <span class="idx-spec">
-          <span class="idx-tag">DOSSIER · 23 SENATORS</span>
+    <li data-cat="notes">
+      <article class="idx-row">
+        <div class="idx-meta">
+          <time class="idx-date" datetime="2026-12-16">2026-12-16</time>
+          <span class="idx-kind">架構筆記</span>
+        </div>
+        <div class="idx-main">
+          <h2 class="idx-title"><a class="idx-link" href="wristscape/"><span class="swiss-phrase">Wristscape 腕景：</span>不靠後端的 iOS&nbsp;26 與 watchOS&nbsp;26 小工具設計</a></h2>
+          <p class="idx-desc">用 Swift 6 和 Tuist 寫的個人小工具 App：13 個日常模組、14 種鎖定螢幕與錶面 Widget，不架後端也不拉第三方套件，雙機各自抓資料並透過 WatchConnectivity 同步。</p>
+        </div>
+        <div class="idx-spec">
+          <span class="idx-tag">NOTES · 14 WIDGETS</span>
           <span class="idx-arrow" aria-hidden="true">OPEN</span>
-        </span>
-      </a>
+        </div>
+      </article>
     </li>
-    <li>
-      <a class="idx-row" href="local-llm/">
-        <span class="idx-meta">
-          <time class="idx-date" datetime="2026-12-14">2026-12-14</time>
-          <span class="idx-kind">硬體規劃</span>
-        </span>
-        <span class="idx-main">
-          <span class="idx-title">本機 LLM 規劃：M5 Ultra、兩台串聯、M1 Pro 與 3060 Ti</span>
-          <span class="idx-desc">M5 Ultra 512GB 跑本機 LLM 的規劃（benchmark 門檻、候選模型、量化、速度），加上兩台串聯、M1 Pro 32GB 筆電和 RTX 3060 Ti 小機殼能跑什麼。</span>
-        </span>
-        <span class="idx-spec">
-          <span class="idx-tag">SPEC · 4 RIGS</span>
+    <li data-cat="tool">
+      <article class="idx-row">
+        <div class="idx-meta">
+          <time class="idx-date" datetime="2026-12-16">2026-12-16</time>
+          <span class="idx-kind">互動工具</span>
+        </div>
+        <div class="idx-main">
+          <h2 class="idx-title"><a class="idx-link" href="twin-cat-town/">雙貓城 Twin&nbsp;Cat&nbsp;Town：程序化 3D 蒸氣龐克港城</a></h2>
+          <p class="idx-desc">Three.js 純前端建構的六大城區、26 棟可點擊建築與擎日天儀太陽儀，支援即時日夜暮光、水面倒影、可調時鐘與船艇切換，並串聯本站公開作品導覽。</p>
+        </div>
+        <div class="idx-spec">
+          <span class="idx-tag">TOOL · 3D 26 LANDMARKS</span>
           <span class="idx-arrow" aria-hidden="true">OPEN</span>
-        </span>
-      </a>
+        </div>
+      </article>
     </li>
-    <li>
-      <a class="idx-row" href="musevis-wiring/">
-        <span class="idx-meta">
+    <li data-cat="notes">
+      <article class="idx-row">
+        <div class="idx-meta">
+          <time class="idx-date" datetime="2026-12-16">2026-12-16</time>
+          <span class="idx-kind">架構筆記</span>
+        </div>
+        <div class="idx-main">
+          <h2 class="idx-title"><a class="idx-link" href="agent-gateway/"><span class="swiss-phrase">把 3 個 AI&nbsp;CLI</span> 接進共享頻道：Agent&nbsp;Gateway 的隔離與狀態機設計</a></h2>
+          <p class="idx-desc">把 <code>claude</code>、<code>codex</code> 和 <code>agy</code> 三套 headless CLI 統一接進多人 Discord 討論串：Fail-Closed 准入、每輪隨機 Nonce、三家各自特化的沙盒，加上只存 ID 的增量游標與免重啟切換後端。</p>
+        </div>
+        <div class="idx-spec">
+          <span class="idx-tag">NOTES · 2 FIGS</span>
+          <span class="idx-arrow" aria-hidden="true">OPEN</span>
+        </div>
+      </article>
+    </li>
+    <li data-cat="tool">
+      <article class="idx-row">
+        <div class="idx-meta">
+          <time class="idx-date" datetime="2026-12-15">2026-12-15</time>
+          <span class="idx-kind">互動工具</span>
+        </div>
+        <div class="idx-main">
+          <h2 class="idx-title"><a class="idx-link" href="thsr/">台灣高鐵全天列車行進</a></h2>
+          <p class="idx-desc">依 2026/02/02 時刻表，在南港到左營 12 站的地理軌跡上播放週一至週日班次。可篩選<span class="swiss-phrase">方向與車種</span>，點列車或車站看停靠。</p>
+        </div>
+        <div class="idx-spec">
+          <span class="idx-tag">TOOL · 12 STATIONS</span>
+          <span class="idx-arrow" aria-hidden="true">OPEN</span>
+        </div>
+      </article>
+    </li>
+    <li data-cat="schematic">
+      <article class="idx-row">
+        <div class="idx-meta">
           <time class="idx-date" datetime="2026-12-15">2026-12-15</time>
           <span class="idx-kind">硬體圖解</span>
-        </span>
-        <span class="idx-main">
-          <span class="idx-title">MuseVis 組裝與接線</span>
-          <span class="idx-desc">旋轉與展開 3D 模型，查看透明壓克力疊板、14 欄燈條配線和 Pico H 測試流程。</span>
-        </span>
-        <span class="idx-spec">
-          <span class="idx-tag">3D · SVG</span>
+        </div>
+        <div class="idx-main">
+          <h2 class="idx-title"><a class="idx-link" href="musevis-wiring/">MuseVis 組裝與接線</a></h2>
+          <p class="idx-desc">旋轉與展開 3D 模型，查看透明壓克力疊板、14 欄燈條配線和 Pico H 測試流程。</p>
+        </div>
+        <div class="idx-spec">
+          <span class="idx-tag">SCHEMATIC · 3D &amp; SVG</span>
           <span class="idx-arrow" aria-hidden="true">OPEN</span>
-        </span>
-      </a>
+        </div>
+      </article>
+    </li>
+    <li data-cat="tool">
+      <article class="idx-row">
+        <div class="idx-meta">
+          <time class="idx-date" datetime="2026-12-14">2026-12-14</time>
+          <span class="idx-kind">互動工具</span>
+        </div>
+        <div class="idx-main">
+          <h2 class="idx-title"><a class="idx-link" href="local-llm/">本機 LLM 規劃：M5 Ultra、兩台串聯、M1 Pro 與 3060 Ti</a></h2>
+          <p class="idx-desc">M5 Ultra 512GB 跑本機 LLM 的規劃（benchmark 門檻、候選模型、量化、速度與互動記憶體試算），加上兩台串聯、M1 Pro 32GB 筆電和 RTX 3060 Ti 小機殼能跑什麼。</p>
+        </div>
+        <div class="idx-spec">
+          <span class="idx-tag">TOOL · 4 RIGS</span>
+          <span class="idx-arrow" aria-hidden="true">OPEN</span>
+        </div>
+      </article>
+    </li>
+    <li data-cat="notes">
+      <article class="idx-row">
+        <div class="idx-meta">
+          <time class="idx-date" datetime="2026-12-13">2026-12-13</time>
+          <span class="idx-kind">架構筆記</span>
+        </div>
+        <div class="idx-main">
+          <h2 class="idx-title"><a class="idx-link" href="montage-pipeline/"><span class="swiss-phrase">讓 AI&nbsp;Agent 剪短片：</span>Montage&nbsp;Skill 的管線設計與踩坑紀錄</a></h2>
+          <p class="idx-desc">邊剪 10 部不同風格短片邊整理出來的 Python 工具組：共用算圖混音底層、用 Marker 對齊音畫、全合成音效，以及補 AI 聽不到聲音和漏看邊緣的檢查腳本。</p>
+        </div>
+        <div class="idx-spec">
+          <span class="idx-tag">NOTES · 3 FIGS</span>
+          <span class="idx-arrow" aria-hidden="true">OPEN</span>
+        </div>
+      </article>
+    </li>
+    <li data-cat="notes">
+      <article class="idx-row">
+        <div class="idx-meta">
+          <time class="idx-date" datetime="2026-12-10">2026-12-10</time>
+          <span class="idx-kind">架構筆記</span>
+        </div>
+        <div class="idx-main">
+          <h2 class="idx-title"><a class="idx-link" href="multi-agent-architecture/"><span class="swiss-phrase">同時用 4 個 AI&nbsp;CLI：</span>總機記憶、跨 CLI 派工與多模型會診</a></h2>
+          <p class="idx-desc">本機同時維護十幾個專案時整理出的三層做法：只讀最小集合的總機記憶目錄、跨 CLI 派工規則，以及用 APFS clone 和 OS Sandbox／Tool Gate 隔離的多模型會診腳本。</p>
+        </div>
+        <div class="idx-spec">
+          <span class="idx-tag">NOTES · 3 FIGS</span>
+          <span class="idx-arrow" aria-hidden="true">OPEN</span>
+        </div>
+      </article>
+    </li>
+    <li data-cat="dossier">
+      <article class="idx-row">
+        <div class="idx-meta">
+          <time class="idx-date" datetime="2026-12-05">2026-12-05</time>
+          <span class="idx-kind">調查報告</span>
+        </div>
+        <div class="idx-main">
+          <h2 class="idx-title"><a class="idx-link" href="huang-senate-hearing/">黃仁勳參議院聽證會：完整逐字稿、提問與回應分析</a></h2>
+          <p class="idx-desc">2026-12-03 美國參議院銀行委員會聽證會的中英對照逐字稿、23 位參議員提問手法與時間分配分析、黃仁勳回應與治理檢視、關鍵法案對照、一手事實查證與政治獻金利益揭露。</p>
+        </div>
+        <div class="idx-spec">
+          <span class="idx-tag">DOSSIER · 23 SENATORS</span>
+          <span class="idx-arrow" aria-hidden="true">OPEN</span>
+        </div>
+      </article>
     </li>
   </ul>
 </main>
@@ -479,10 +536,26 @@
 <footer class="swiss-footer">
   <div class="swiss-footer-inner">
     <span>JIMMY-PRIME // PUBLIC ARCHIVE</span>
-    <a class="idx-github" href="https://github.com/Jimmy-Prime/Jimmy-Prime.github.io" rel="noopener">Jimmy-Prime.github.io</a>
-    <a class="idx-github" href="https://github.com/Jimmy-Prime" rel="noopener">GITHUB</a>
+    <a class="idx-github" href="https://github.com/Jimmy-Prime/Jimmy-Prime.github.io" rel="noopener">原始碼（GitHub）</a>
   </div>
 </footer>
-<script src="./assets/prime/prime.js?v=20261214" defer></script>
+<script src="./assets/prime/prime.js?v=20261217" defer></script>
+<script>
+(function(){
+  var buttons=document.querySelectorAll('.idx-filter');
+  var items=document.querySelectorAll('#idxList > li');
+  for(var i=0;i<buttons.length;i++){
+    buttons[i].addEventListener('click',function(){
+      var cat=this.getAttribute('data-filter');
+      for(var j=0;j<buttons.length;j++){
+        buttons[j].setAttribute('aria-pressed',buttons[j]===this?'true':'false');
+      }
+      for(var k=0;k<items.length;k++){
+        items[k].hidden=(cat!=='all'&&items[k].getAttribute('data-cat')!==cat);
+      }
+    });
+  }
+})();
+</script>
 </body>
 </html>

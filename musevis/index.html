@@ -10,8 +10,8 @@
 <script>
 (function(){var r=document.documentElement,c;try{c=localStorage.getItem('prime-color-scheme');if(!c){var o=localStorage.getItem('theme');if(o==='light'||o==='dark'){c=o;localStorage.setItem('prime-color-scheme',c);localStorage.removeItem('theme');}}}catch(e){}if(c!=='light'&&c!=='dark')c='auto';r.dataset.colorSchemeChoice=c;r.dataset.colorScheme=c!=='auto'?c:matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';})();
 </script>
-<link rel="stylesheet" href="../assets/prime/prime.css?v=20261216">
-<link rel="stylesheet" href="../assets/prime/reading.css?v=20261216">
+<link rel="stylesheet" href="../assets/prime/prime.css?v=20261217">
+<link rel="stylesheet" href="../assets/prime/reading.css?v=20261217">
 <link rel="icon" href="../assets/prime/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../assets/prime/apple-touch-icon.png" sizes="180x180">
 <style>
@@ -31,7 +31,7 @@
 
 <header class="swiss-bar has-chapters">
   <div class="swiss-bar-inner">
-    <a class="swiss-brand" href="../" aria-label="Jimmy-Prime 首頁">
+    <a class="swiss-brand" href="../" title="回到 Jimmy-Prime 首頁">
       <span class="swiss-square" aria-hidden="true"></span>
       <span>Jimmy-Prime<span class="swiss-path"> / MuseVis</span></span>
     </a>
@@ -70,8 +70,8 @@
 
 <main id="mainContent" class="swiss-shell">
   <header class="swiss-cover">
-    <h1><span class="swiss-phrase">MuseVis 系統架構：</span><span class="swiss-subtitle">macOS 音訊擷取、<span class="swiss-phrase">14 頻帶 DSP</span> 與 <span class="swiss-phrase">Pico&nbsp;H 燈條協定</span></span></h1>
-    <div class="swiss-spec-table" aria-label="系統規格">
+    <h1><span class="swiss-phrase">MuseVis 系統架構</span><span class="swiss-subtitle">macOS 音訊擷取、<span class="swiss-phrase">14 頻帶 DSP</span> 與 <span class="swiss-phrase">Pico&nbsp;H 燈條協定</span></span></h1>
+    <div role="group" class="swiss-spec-table" aria-label="系統規格">
       <div class="swiss-spec-row"><span class="swiss-spec-key">Category</span><span class="swiss-spec-val is-signal">系統程式 · DSP · 嵌入式韌體</span></div>
       <div class="swiss-spec-row"><span class="swiss-spec-key">Stack</span><span class="swiss-spec-val">C++17 · ObjC++17 · Core Audio · RP2040 PIO</span></div>
       <div class="swiss-spec-row"><span class="swiss-spec-key">Scale</span><span class="swiss-spec-val">3.8k LOC · Zero Third-Party · 20/20 CTest</span></div>
@@ -94,13 +94,13 @@
     <div class="swiss-body">
       <p class="lead-deck">在〈<a href="../musevis-wiring/">MuseVis 組裝與接線</a>〉裡畫了 14 欄 × 20 顆 WS2812B 壓克力疊板和 5 V 供電接線的 3D 圖，這篇整理背後的軟體和韌體怎麼寫。整個專案只用 <strong>Xcode Command Line Tools、不裝第三方套件</strong>，從 macOS 原生的 <strong>Core Audio Process Tap</strong> 抓系統聲音，經過 14 頻帶 Biquad DSP，再以 60 FPS 透過 USB CDC 把畫面送給 <strong>Raspberry Pi Pico H</strong>，由 RP2040 PIO 驅動 280 顆燈珠。</p>
       <div class="companion-strip">
-        <a class="swiss-btn swiss-btn-solid" href="../musevis-wiring/">開啟 3D 組裝與接線圖解 ↗</a>
+        <a class="swiss-btn swiss-btn-solid" href="../musevis-wiring/">開啟 3D 組裝與接線圖解 →</a>
         <a class="swiss-btn" href="https://github.com/Jimmy-Prime/MuseVis" rel="noopener">查看 GitHub 原始碼 ↗</a>
       </div>
-      <div class="kpi-strip" aria-label="系統規模摘要">
+      <div role="group" class="kpi-strip" aria-label="系統規模摘要">
         <div class="kpi-cell"><span class="kpi-val is-signal">0</span><span class="kpi-lbl">Third-Party Deps</span></div>
-        <div class="kpi-cell"><span class="kpi-val">60 FPS</span><span class="kpi-lbl">856B Frame / 51.4 KB/s</span></div>
-        <div class="kpi-cell"><span class="kpi-val">14</span><span class="kpi-lbl">Biquad Bands (40–16kHz)</span></div>
+        <div class="kpi-cell"><span class="kpi-val">60 FPS</span><span class="kpi-lbl">856B Frame / <span class="swiss-phrase">51.4&nbsp;KB/s</span></span></div>
+        <div class="kpi-cell"><span class="kpi-val">14</span><span class="kpi-lbl">Biquad Bands <span class="swiss-phrase">(40–16&nbsp;kHz)</span></span></div>
         <div class="kpi-cell"><span class="kpi-val">20 / 20</span><span class="kpi-lbl">Zero-Warning CTest</span></div>
       </div>
     </div>
@@ -136,7 +136,7 @@
             <g font-family="var(--font-body)">
               <!-- Row 1: Audio & DSP Thread -->
               <rect x="16" y="20" width="176" height="92" rx="2" fill="var(--plate)" stroke="var(--rule-heavy)" stroke-width="1.5"/>
-              <text x="28" y="42" font-family="var(--font-mono)" font-size="10.5" font-weight="600" fill="var(--signal)">01 / AUDIO CAPTURE</text>
+              <text x="28" y="42" font-family="var(--font-mono)" font-size="11.5" font-weight="600" fill="var(--signal)">01 / AUDIO CAPTURE</text>
               <text x="28" y="63" font-size="13" font-weight="600" fill="var(--ink)">Core Audio Process Tap</text>
               <text x="28" y="83" font-size="11.5" fill="var(--ink-muted)">CATapUnmuted 唯讀側錄</text>
               <text x="28" y="99" font-size="11.5" fill="var(--ink-muted)">或 --test-sweep / --test-file</text>
@@ -144,7 +144,7 @@
               <line x1="192" y1="66" x2="218" y2="66" stroke="var(--ink)" stroke-width="1.4" marker-end="url(#mv-arr)"/>
 
               <rect x="222" y="20" width="190" height="92" rx="2" fill="var(--plate)" stroke="var(--rule)" stroke-width="1.5"/>
-              <text x="234" y="42" font-family="var(--font-mono)" font-size="10.5" font-weight="600" fill="var(--signal)">02 / RESAMPLER</text>
+              <text x="234" y="42" font-family="var(--font-mono)" font-size="11.5" font-weight="600" fill="var(--signal)">02 / RESAMPLER</text>
               <text x="234" y="63" font-size="13" font-weight="600" fill="var(--ink)">StereoResampler + Chunk</text>
               <text x="234" y="83" font-size="11.5" fill="var(--ink-muted)">4-pt Catmull-Rom（零配置）</text>
               <text x="234" y="99" font-size="11.5" fill="var(--ink-muted)">統一 44.1 kHz → 1024 frames</text>
@@ -152,7 +152,7 @@
               <line x1="412" y1="66" x2="438" y2="66" stroke="var(--ink)" stroke-width="1.4" marker-end="url(#mv-arr)"/>
 
               <rect x="442" y="20" width="210" height="92" rx="2" fill="var(--plate)" stroke="var(--rule)" stroke-width="1.5"/>
-              <text x="454" y="42" font-family="var(--font-mono)" font-size="10.5" font-weight="600" fill="var(--signal)">03 / 14-BAND DSP</text>
+              <text x="454" y="42" font-family="var(--font-mono)" font-size="11.5" font-weight="600" fill="var(--signal)">03 / 14-BAND DSP</text>
               <text x="454" y="63" font-size="13" font-weight="600" fill="var(--ink)">FilterBankProcessor</text>
               <text x="454" y="83" font-size="11.5" fill="var(--ink-muted)">14 組 Biquad ＋ 4/180ms 包絡</text>
               <text x="454" y="99" font-size="11.5" fill="var(--ink-muted)">AGC 32× 靈敏度 ＋ Quiet Reset</text>
@@ -160,7 +160,7 @@
               <line x1="652" y1="66" x2="678" y2="66" stroke="var(--signal)" stroke-width="1.5" marker-end="url(#mv-arr-sig)"/>
 
               <rect x="682" y="20" width="182" height="92" rx="2" fill="var(--plate)" stroke="var(--signal)" stroke-width="1.6"/>
-              <text x="694" y="42" font-family="var(--font-mono)" font-size="10.5" font-weight="600" fill="var(--signal)">04 / BOUNDARY</text>
+              <text x="694" y="42" font-family="var(--font-mono)" font-size="11.5" font-weight="600" fill="var(--signal)">04 / BOUNDARY</text>
               <text x="694" y="63" font-size="13" font-weight="600" fill="var(--ink)">SharedState 快照</text>
               <text x="694" y="83" font-size="11.5" fill="var(--ink-muted)">值語意複製（56 bytes）</text>
               <text x="694" y="99" font-size="11.5" fill="var(--ink-muted)">單鎖解耦音訊與渲染執行緒</text>
@@ -171,15 +171,15 @@
 
               <!-- Branch A: TUI -->
               <rect x="16" y="176" width="286" height="114" rx="2" fill="var(--plate)" stroke="var(--rule)" stroke-width="1.5"/>
-              <text x="30" y="198" font-family="var(--font-mono)" font-size="10.5" font-weight="600" fill="var(--ink-muted)">BRANCH A // TERMINAL PREVIEW</text>
+              <text x="30" y="198" font-family="var(--font-mono)" font-size="11.5" font-weight="600" fill="var(--ink-muted)">BRANCH A // TERMINAL PREVIEW</text>
               <text x="30" y="219" font-size="13.5" font-weight="600" fill="var(--ink)">musevis-tui（30 FPS 真彩終端）</text>
               <text x="30" y="241" font-size="11.5" fill="var(--ink-muted)">• 獨立平滑與 Peak Hold 頂點指標</text>
               <text x="30" y="259" font-size="11.5" fill="var(--ink-muted)">• 非阻塞寫出，無需硬體即可調校聽感</text>
-              <text x="30" y="277" font-family="var(--font-mono)" font-size="10.5" fill="var(--ink-soft)">--test-sweep / --stats 即時監測</text>
+              <text x="30" y="277" font-family="var(--font-mono)" font-size="11.5" fill="var(--ink-soft)">--test-sweep / --stats 即時監測</text>
 
               <!-- Branch B: LED Render -> USB -> Pico H -->
               <rect x="322" y="176" width="262" height="114" rx="2" fill="var(--plate)" stroke="var(--rule-heavy)" stroke-width="1.5"/>
-              <text x="336" y="198" font-family="var(--font-mono)" font-size="10.5" font-weight="600" fill="var(--signal)">BRANCH B // MAC HOST (60 FPS)</text>
+              <text x="336" y="198" font-family="var(--font-mono)" font-size="11.5" font-weight="600" fill="var(--signal)">BRANCH B // MAC HOST (60 FPS)</text>
               <text x="336" y="219" font-size="13.5" font-weight="600" fill="var(--ink)">RenderEngine ＋ SerialLEDOutput</text>
               <text x="336" y="241" font-size="11.5" fill="var(--ink-muted)">• GCD DISPATCH_TIMER_STRICT (0ns)</text>
               <text x="336" y="259" font-size="11.5" fill="var(--ink-muted)">• Serpentine 280 LED → MVL1 856B</text>
@@ -188,7 +188,7 @@
               <line x1="584" y1="233" x2="610" y2="233" stroke="var(--signal)" stroke-width="1.6" marker-end="url(#mv-arr-sig)"/>
 
               <rect x="614" y="176" width="250" height="114" rx="2" fill="var(--plate)" stroke="var(--signal)" stroke-width="1.6"/>
-              <text x="628" y="198" font-family="var(--font-mono)" font-size="10.5" font-weight="600" fill="var(--signal)">FIRMWARE // RP2040 PICO H</text>
+              <text x="628" y="198" font-family="var(--font-mono)" font-size="11.5" font-weight="600" fill="var(--signal)">FIRMWARE // RP2040 PICO H</text>
               <text x="628" y="219" font-size="13.5" font-weight="600" fill="var(--ink)">FrameController ＋ WS2812 PIO</text>
               <text x="628" y="241" font-size="11.5" fill="var(--ink-muted)">• 12B Header 提早拒絕 ＋ CRC-32</text>
               <text x="628" y="259" font-size="11.5" fill="var(--ink-muted)">• capPixel() 保色相電流限幅</text>
@@ -207,12 +207,14 @@
       <p class="swiss-aside-caption">Core Audio 即時回呼裡不做 malloc，另外用 GCD 嚴格計時器維持 60 FPS。</p>
     </aside>
     <div class="swiss-body">
-      <ul>
-        <li><strong>唯讀側錄與結束清理（<code>AudioCapture.mm</code>）</strong>：用 <code>CATapUnmuted</code> 建立系統音訊 Process Tap 和 private aggregate device，聲音照常送到喇叭、耳機或 USB DAC，不改預設裝置也不動音量鍵。如果用 <code>--output UID</code> 鎖定特定輸出裝置，拔線時會原地等它重連，不會自己跳去別的輸出；程式收到 <code>SIGINT</code>／<code>SIGTERM</code> 結束時會依序停掉 IOProc 並刪掉私有裝置，不會在系統設定留下一堆幽靈音效卡。</li>
-        <li><strong>不配置 heap 的 4 點 Catmull-Rom 重取樣（<code>AudioResampler.h</code>）</strong>：Core Audio 的即時音訊執行緒不能做 heap 記憶體配置。<code>StereoResampler</code> 直接在 stack 上放固定 512-frame 緩衝區和 4 點滑動歷史視窗，把各種取樣率（48 kHz、96 kHz 等）、單聲道／多聲道和 interleaved／planar 排列統一轉成 44.1 kHz interleaved stereo（本來就是的話直接走零複製 fast path），再交給 <code>ChunkAssembler</code> 切成 1,024-frame 一批送進濾波器。</li>
-        <li><strong>擋掉 macOS App Nap 維持 60 Hz（<code>MacActivity</code> ＋ <code>StrictTicker</code>）</strong>：沒有 GUI 視窗的背景 CLI 很容易被 macOS 省電機制拉長 timer leeway，燈條會突然停一下再一次補好幾幀。<code>MacActivity</code> 用 RAII 宣告 <code>NSActivityUserInitiated | NSActivityLatencyCritical</code> 並拉高到 <code>QOS_CLASS_USER_INTERACTIVE</code>，再由 GCD <code>DISPATCH_TIMER_STRICT</code>（<code>0 ns</code> leeway）驅動 <code>RenderEngine</code>，讓每 16.67 ms 穩定送出一幀。</li>
-        <li><strong>不用錄音權限的內建測試訊號源</strong>：加上 <code>--test-sweep</code>（依序掃 14 個頻帶中心頻率的 -12 dBFS 正弦波）或 <code>--test-file PATH</code>（用 AudioToolbox <code>ExtAudioFile</code> 原生解 WAV／FLAC／MP3／M4A／AIFF），不用開「螢幕與系統音訊錄製」權限就能跑完整條 DSP、TUI 和實體燈條。</li>
-      </ul>
+      <h3>Core Audio 唯讀側錄與結束清理（<code>AudioCapture.mm</code>）</h3>
+      <p>用 <code>CATapUnmuted</code> 建立系統音訊 Process Tap 和 private aggregate device，聲音照常送到喇叭、耳機或 USB DAC，不改預設裝置也不動音量鍵。如果用 <code>--output UID</code> 鎖定特定輸出裝置，拔線時會原地等它重連，不會自己跳去別的輸出；程式收到 <code>SIGINT</code>／<code>SIGTERM</code> 結束時會依序停掉 IOProc 並刪掉私有裝置，不會在系統設定留下一堆幽靈音效卡。</p>
+      <h3>零 Heap 配置的 4 點 Catmull-Rom 重取樣（<code>AudioResampler.h</code>）</h3>
+      <p>Core Audio 的即時音訊執行緒不能做 heap 記憶體配置。<code>StereoResampler</code> 直接在 stack 上放固定 512-frame 緩衝區和 4 點滑動歷史視窗，把各種取樣率（48 kHz、96 kHz 等）、單聲道／多聲道和 interleaved／planar 排列統一轉成 44.1 kHz interleaved stereo（本來就是的話直接走零複製 fast path），再交給 <code>ChunkAssembler</code> 切成 1,024-frame 一批送進濾波器。</p>
+      <h3>防 App Nap 維持 60 Hz 嚴格計時（<code>MacActivity</code> ＋ <code>StrictTicker</code>）</h3>
+      <p>沒有 GUI 視窗的背景 CLI 很容易被 macOS 省電機制拉長 timer leeway，燈條會突然停一下再一次補好幾幀。<code>MacActivity</code> 用 RAII 宣告 <code>NSActivityUserInitiated | NSActivityLatencyCritical</code> 並拉高到 <code>QOS_CLASS_USER_INTERACTIVE</code>，再由 GCD <code>DISPATCH_TIMER_STRICT</code>（<code>0 ns</code> leeway）驅動 <code>RenderEngine</code>，讓每 16.67 ms 穩定送出一幀。</p>
+      <h3>免錄音權限的內建測試訊號源</h3>
+      <p>加上 <code>--test-sweep</code>（依序掃 14 個頻帶中心頻率的 -12 dBFS 正弦波）或 <code>--test-file PATH</code>（用 AudioToolbox <code>ExtAudioFile</code> 原生解 WAV／FLAC／MP3／M4A／AIFF），不用開「螢幕與系統音訊錄製」權限就能跑完整條 DSP、TUI 和實體燈條。</p>
     </div>
   </section>
 
@@ -237,98 +239,98 @@
             <g font-family="var(--font-mono)">
               <!-- Horizontal reference lines (Baseline y=196, 1.0x at y=116, 1.7x at y=46) -->
               <line x1="56" y1="46" x2="858" y2="46" stroke="var(--rule)" stroke-dasharray="3 3"/>
-              <text x="48" y="50" text-anchor="end" font-size="10.5" fill="var(--ink-muted)">1.7×</text>
+              <text x="48" y="50" text-anchor="end" font-size="11.5" fill="var(--ink-muted)">1.7×</text>
               <line x1="56" y1="116" x2="858" y2="116" stroke="var(--signal)" stroke-opacity="0.55" stroke-dasharray="4 3"/>
-              <text x="48" y="120" text-anchor="end" font-size="10.5" font-weight="600" fill="var(--signal)">1.0×</text>
+              <text x="48" y="120" text-anchor="end" font-size="11.5" font-weight="600" fill="var(--signal)">1.0×</text>
               <line x1="56" y1="196" x2="858" y2="196" stroke="var(--rule-heavy)" stroke-width="1.4"/>
-              <text x="48" y="200" text-anchor="end" font-size="10.5" fill="var(--ink-muted)">0.2×</text>
+              <text x="48" y="200" text-anchor="end" font-size="11.5" fill="var(--ink-muted)">0.2×</text>
 
               <!-- 14 Bars: x = 70 + i * 56, width = 38; y = 196 - (gain - 0.2) * 100 -->
               <!-- 0: 40Hz, g=1.70, Q=1.10 -> h=150, y=46 -->
               <rect x="70" y="46" width="38" height="150" rx="1" fill="var(--signal)" opacity="0.88"/>
-              <text x="89" y="38" text-anchor="middle" font-size="10" font-weight="600" fill="var(--ink)">1.70</text>
-              <text x="89" y="214" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--ink)">40</text>
-              <text x="89" y="230" text-anchor="middle" font-size="9.5" fill="var(--ink-muted)">Q1.10</text>
+              <text x="89" y="38" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink)">1.70</text>
+              <text x="89" y="214" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink)">40</text>
+              <text x="89" y="230" text-anchor="middle" font-size="11.5" fill="var(--ink-muted)">Q1.10</text>
 
               <!-- 1: 63Hz, g=1.55 -> h=135, y=61 -->
               <rect x="126" y="61" width="38" height="135" rx="1" fill="var(--signal)" opacity="0.78"/>
-              <text x="145" y="53" text-anchor="middle" font-size="10" fill="var(--ink)">1.55</text>
-              <text x="145" y="214" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--ink)">63</text>
-              <text x="145" y="230" text-anchor="middle" font-size="9.5" fill="var(--ink-muted)">Q1.10</text>
+              <text x="145" y="53" text-anchor="middle" font-size="11.5" fill="var(--ink)">1.55</text>
+              <text x="145" y="214" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink)">63</text>
+              <text x="145" y="230" text-anchor="middle" font-size="11.5" fill="var(--ink-muted)">Q1.10</text>
 
               <!-- 2: 100Hz, g=1.35 -> h=115, y=81 -->
               <rect x="182" y="81" width="38" height="115" rx="1" fill="var(--signal)" opacity="0.68"/>
-              <text x="201" y="73" text-anchor="middle" font-size="10" fill="var(--ink)">1.35</text>
-              <text x="201" y="214" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--ink)">100</text>
-              <text x="201" y="230" text-anchor="middle" font-size="9.5" fill="var(--ink-muted)">Q1.10</text>
+              <text x="201" y="73" text-anchor="middle" font-size="11.5" fill="var(--ink)">1.35</text>
+              <text x="201" y="214" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink)">100</text>
+              <text x="201" y="230" text-anchor="middle" font-size="11.5" fill="var(--ink-muted)">Q1.10</text>
 
               <!-- 3: 160Hz, g=1.15 -> h=95, y=101 -->
               <rect x="238" y="101" width="38" height="95" rx="1" fill="var(--ink)" opacity="0.72"/>
-              <text x="257" y="93" text-anchor="middle" font-size="10" fill="var(--ink)">1.15</text>
-              <text x="257" y="214" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--ink)">160</text>
-              <text x="257" y="230" text-anchor="middle" font-size="9.5" fill="var(--ink-muted)">Q1.10</text>
+              <text x="257" y="93" text-anchor="middle" font-size="11.5" fill="var(--ink)">1.15</text>
+              <text x="257" y="214" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink)">160</text>
+              <text x="257" y="230" text-anchor="middle" font-size="11.5" fill="var(--ink-muted)">Q1.10</text>
 
               <!-- 4: 250Hz, g=1.00 -> h=80, y=116 -->
               <rect x="294" y="116" width="38" height="80" rx="1" fill="var(--ink)" opacity="0.62"/>
-              <text x="313" y="108" text-anchor="middle" font-size="10" fill="var(--ink)">1.00</text>
-              <text x="313" y="214" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--ink)">250</text>
-              <text x="313" y="230" text-anchor="middle" font-size="9.5" fill="var(--ink-muted)">Q1.15</text>
+              <text x="313" y="108" text-anchor="middle" font-size="11.5" fill="var(--ink)">1.00</text>
+              <text x="313" y="214" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink)">250</text>
+              <text x="313" y="230" text-anchor="middle" font-size="11.5" fill="var(--ink-muted)">Q1.15</text>
 
               <!-- 5: 400Hz, g=0.95 -> h=75, y=121 -->
               <rect x="350" y="121" width="38" height="75" rx="1" fill="var(--ink)" opacity="0.54"/>
-              <text x="369" y="113" text-anchor="middle" font-size="10" fill="var(--ink)">0.95</text>
-              <text x="369" y="214" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--ink)">400</text>
-              <text x="369" y="230" text-anchor="middle" font-size="9.5" fill="var(--ink-muted)">Q1.15</text>
+              <text x="369" y="111" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink)" paint-order="stroke" stroke="var(--ground)" stroke-width="5" stroke-linejoin="round">0.95</text>
+              <text x="369" y="214" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">400</text>
+              <text x="369" y="232" text-anchor="middle" font-size="11.5" fill="var(--ink-muted)">Q1.15</text>
 
               <!-- 6: 630Hz, g=0.92 -> h=72, y=124 -->
               <rect x="406" y="124" width="38" height="72" rx="1" fill="var(--ink)" opacity="0.50"/>
-              <text x="425" y="116" text-anchor="middle" font-size="10" fill="var(--ink)">0.92</text>
-              <text x="425" y="214" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--ink)">630</text>
-              <text x="425" y="230" text-anchor="middle" font-size="9.5" fill="var(--ink-muted)">Q1.15</text>
+              <text x="425" y="114" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink)" paint-order="stroke" stroke="var(--ground)" stroke-width="5" stroke-linejoin="round">0.92</text>
+              <text x="425" y="214" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">630</text>
+              <text x="425" y="232" text-anchor="middle" font-size="11.5" fill="var(--ink-muted)">Q1.15</text>
 
               <!-- 7: 1.0k, g=0.92 -> h=72, y=124 -->
               <rect x="462" y="124" width="38" height="72" rx="1" fill="var(--ink)" opacity="0.50"/>
-              <text x="481" y="116" text-anchor="middle" font-size="10" fill="var(--ink)">0.92</text>
-              <text x="481" y="214" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--ink)">1.0k</text>
-              <text x="481" y="230" text-anchor="middle" font-size="9.5" fill="var(--ink-muted)">Q1.20</text>
+              <text x="481" y="114" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink)" paint-order="stroke" stroke="var(--ground)" stroke-width="5" stroke-linejoin="round">0.92</text>
+              <text x="481" y="214" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">1.0k</text>
+              <text x="481" y="232" text-anchor="middle" font-size="11.5" fill="var(--ink-muted)">Q1.20</text>
 
               <!-- 8: 1.6k, g=0.95 -> h=75, y=121 -->
               <rect x="518" y="121" width="38" height="75" rx="1" fill="var(--ink)" opacity="0.54"/>
-              <text x="537" y="113" text-anchor="middle" font-size="10" fill="var(--ink)">0.95</text>
-              <text x="537" y="214" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--ink)">1.6k</text>
-              <text x="537" y="230" text-anchor="middle" font-size="9.5" fill="var(--ink-muted)">Q1.20</text>
+              <text x="537" y="111" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink)" paint-order="stroke" stroke="var(--ground)" stroke-width="5" stroke-linejoin="round">0.95</text>
+              <text x="537" y="214" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">1.6k</text>
+              <text x="537" y="232" text-anchor="middle" font-size="11.5" fill="var(--ink-muted)">Q1.20</text>
 
               <!-- 9: 2.5k, g=1.00 -> h=80, y=116 -->
               <rect x="574" y="116" width="38" height="80" rx="1" fill="var(--ink)" opacity="0.62"/>
-              <text x="593" y="108" text-anchor="middle" font-size="10" fill="var(--ink)">1.00</text>
-              <text x="593" y="214" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--ink)">2.5k</text>
-              <text x="593" y="230" text-anchor="middle" font-size="9.5" fill="var(--ink-muted)">Q1.25</text>
+              <text x="593" y="108" text-anchor="middle" font-size="11.5" fill="var(--ink)">1.00</text>
+              <text x="593" y="214" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink)">2.5k</text>
+              <text x="593" y="230" text-anchor="middle" font-size="11.5" fill="var(--ink-muted)">Q1.25</text>
 
               <!-- 10: 4.0k, g=1.05 -> h=85, y=111 -->
               <rect x="630" y="111" width="38" height="85" rx="1" fill="var(--ink)" opacity="0.68"/>
-              <text x="649" y="103" text-anchor="middle" font-size="10" fill="var(--ink)">1.05</text>
-              <text x="649" y="214" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--ink)">4.0k</text>
-              <text x="649" y="230" text-anchor="middle" font-size="9.5" fill="var(--ink-muted)">Q1.25</text>
+              <text x="649" y="103" text-anchor="middle" font-size="11.5" fill="var(--ink)">1.05</text>
+              <text x="649" y="214" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink)">4.0k</text>
+              <text x="649" y="230" text-anchor="middle" font-size="11.5" fill="var(--ink-muted)">Q1.25</text>
 
               <!-- 11: 6.3k, g=1.12 -> h=92, y=104 -->
               <rect x="686" y="104" width="38" height="92" rx="1" fill="var(--ink)" opacity="0.74"/>
-              <text x="705" y="96" text-anchor="middle" font-size="10" fill="var(--ink)">1.12</text>
-              <text x="705" y="214" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--ink)">6.3k</text>
-              <text x="705" y="230" text-anchor="middle" font-size="9.5" fill="var(--ink-muted)">Q1.30</text>
+              <text x="705" y="96" text-anchor="middle" font-size="11.5" fill="var(--ink)">1.12</text>
+              <text x="705" y="214" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink)">6.3k</text>
+              <text x="705" y="230" text-anchor="middle" font-size="11.5" fill="var(--ink-muted)">Q1.30</text>
 
               <!-- 12: 10k, g=1.18 -> h=98, y=98 -->
               <rect x="742" y="98" width="38" height="98" rx="1" fill="var(--signal)" opacity="0.68"/>
-              <text x="761" y="90" text-anchor="middle" font-size="10" fill="var(--ink)">1.18</text>
-              <text x="761" y="214" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--ink)">10k</text>
-              <text x="761" y="230" text-anchor="middle" font-size="9.5" fill="var(--ink-muted)">Q1.30</text>
+              <text x="761" y="90" text-anchor="middle" font-size="11.5" fill="var(--ink)">1.18</text>
+              <text x="761" y="214" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink)">10k</text>
+              <text x="761" y="230" text-anchor="middle" font-size="11.5" fill="var(--ink-muted)">Q1.30</text>
 
               <!-- 13: 16k, g=1.25 -> h=105, y=91 -->
               <rect x="798" y="91" width="38" height="105" rx="1" fill="var(--signal)" opacity="0.80"/>
-              <text x="817" y="83" text-anchor="middle" font-size="10" font-weight="600" fill="var(--ink)">1.25</text>
-              <text x="817" y="214" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--ink)">16k</text>
-              <text x="817" y="230" text-anchor="middle" font-size="9.5" fill="var(--ink-muted)">Q1.30</text>
+              <text x="817" y="83" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink)">1.25</text>
+              <text x="817" y="214" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink)">16k</text>
+              <text x="817" y="230" text-anchor="middle" font-size="11.5" fill="var(--ink-muted)">Q1.30</text>
 
-              <text x="464" y="254" text-anchor="middle" font-size="10.5" fill="var(--ink-muted)">CENTER FREQUENCY (HZ) · ENVELOPE ATTACK 4ms / RELEASE 180ms · AGC 32× SENSITIVITY</text>
+              <text x="464" y="254" text-anchor="middle" font-size="11.5" fill="var(--ink-muted)">CENTER FREQUENCY (HZ) · ENVELOPE ATTACK 4ms / RELEASE 180ms · AGC 32× SENSITIVITY</text>
             </g>
           </svg>
         </div>
@@ -410,6 +412,6 @@
     <a href="../">← 回到全部作品</a>
   </div>
 </footer>
-<script src="../assets/prime/prime.js?v=20261214" defer></script>
+<script src="../assets/prime/prime.js?v=20261217" defer></script>
 </body>
 </html>

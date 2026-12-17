@@ -10,7 +10,7 @@
 <script>
 (function(){var r=document.documentElement,c;try{c=localStorage.getItem('prime-color-scheme');if(!c){var o=localStorage.getItem('theme');if(o==='light'||o==='dark'){c=o;localStorage.setItem('prime-color-scheme',c);localStorage.removeItem('theme');}}}catch(e){}if(c!=='light'&&c!=='dark')c='auto';r.dataset.colorSchemeChoice=c;r.dataset.colorScheme=c!=='auto'?c:matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';})();
 </script>
-<link rel="stylesheet" href="../assets/prime/prime.css?v=20261216">
+<link rel="stylesheet" href="../assets/prime/prime.css?v=20261217">
 <link rel="stylesheet" href="style.css?v=20261216c">
 <link rel="icon" href="../assets/prime/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../assets/prime/apple-touch-icon.png" sizes="180x180">
@@ -20,7 +20,7 @@
 
 <header class="swiss-bar">
   <div class="swiss-bar-inner">
-    <a class="swiss-brand" href="../" aria-label="Jimmy-Prime 首頁">
+    <a class="swiss-brand" href="../" title="回到 Jimmy-Prime 首頁">
       <span class="swiss-square" aria-hidden="true"></span>
       <span>Jimmy-Prime<span class="swiss-path"> / Twin Cat Town</span></span>
     </a>
@@ -59,7 +59,7 @@
   <div class="town-dialog-body">
     <p>一座完全以程式碼在瀏覽器內程序化建構的中世紀蒸氣龐克港城。整座島嶼由六大城區、26 棟可點擊建築與廣場中央的「擎日天儀」太陽儀組成；多棟工坊直接串聯本站已公開的系統架構筆記與互動工具，可在城鎮誌或點選建築後直接前往閱讀。</p>
     <p>場景採用單頁離線可用的 Three.js 管線，包含真實地形高程網格、日夜與暮光天球光影、可調倍速時鐘（0.25× 至 4× 與暫停）、水面鏡像倒影、自動航行船艇與防穿屋頂的鏡頭高度保護；並完整支援 <code>prefers-reduced-motion</code> 與鍵盤操作（<code>Q</code>/<code>E</code> 旋轉、<code>F</code> 切換船艇、<code>Home</code> 回到全景）。</p>
-    <div class="swiss-spec-table" aria-label="場景規格">
+    <div role="group" class="swiss-spec-table" aria-label="場景規格">
       <div class="swiss-spec-row"><span class="swiss-spec-key">Category</span><span class="swiss-spec-val is-signal">3D 互動作品地圖</span></div>
       <div class="swiss-spec-row"><span class="swiss-spec-key">Landmarks</span><span class="swiss-spec-val">6 Districts · 26 Buildings + Orrery</span></div>
       <div class="swiss-spec-row"><span class="swiss-spec-key">Lighting</span><span class="swiss-spec-val">Real-Time Day / Twilight / Night</span></div>
@@ -78,7 +78,7 @@
   </div>
 </footer>
 
-<script src="../assets/prime/prime.js?v=20261214" defer></script>
+<script src="../assets/prime/prime.js?v=20261217" defer></script>
 <script type="module">
   const root = document.getElementById('townScreen');
   const dialog = document.getElementById('townInfoDialog');

@@ -66,10 +66,12 @@ Jimmy-Prime.github.io/
 │   ├── fonts/ibm-plex-{sans,mono}-*.woff2
 │   ├── favicon.svg                   # JP 字標
 │   └── apple-touch-icon.png
-└── tools/check-brand.py              # push 前必跑，檢查靜態規格與色彩對比
+└── tools/
+    ├── check-brand.py                # push 前必跑，檢查靜態規格與色彩對比
+    └── check-usability.py            # 真實 Chromium + axe-core WCAG 2.2 AA、鍵盤、觸控與跨分頁同步
 ```
 
 - 每次發版或改完頁面後，從網站根目錄完成下列檢查。
   1. `uv run --no-project tools/check-brand.py`（必須 `0 error`）
-  2. 執行 `impeccable detect`，目視檢查桌機與手機的深淺色截圖。
-  3. 用瀏覽器實測鍵盤焦點、觸控目標至少 44 px、減少動態、三態外觀及跨分頁同步。另確認相對路徑、離線字型和首屏顯示。靜態檢查無法驗證這些實際互動。
+  2. `uv run tools/check-usability.py`（必須 `0 error`；單頁快測可加 `--pages index,thsr`）
+  3. 執行 `impeccable detect`（大改版加跑 `impeccable critique` 或 `web-design-guidelines`），目視檢查桌機（`1280×800`）與手機（`390×844`）的深淺色首屏截圖，並確認相對路徑與離線字型。

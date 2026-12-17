@@ -10,8 +10,8 @@
 <script>
 (function(){var r=document.documentElement,c;try{c=localStorage.getItem('prime-color-scheme');if(!c){var o=localStorage.getItem('theme');if(o==='light'||o==='dark'){c=o;localStorage.setItem('prime-color-scheme',c);localStorage.removeItem('theme');}}}catch(e){}if(c!=='light'&&c!=='dark')c='auto';r.dataset.colorSchemeChoice=c;r.dataset.colorScheme=c!=='auto'?c:matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';})();
 </script>
-<link rel="stylesheet" href="../assets/prime/prime.css?v=20261216">
-<link rel="stylesheet" href="assets/style.css?v=20261216">
+<link rel="stylesheet" href="../assets/prime/prime.css?v=20261217">
+<link rel="stylesheet" href="assets/style.css?v=20261217">
 <link rel="icon" href="../assets/prime/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../assets/prime/apple-touch-icon.png" sizes="180x180">
 </head>
@@ -20,7 +20,7 @@
 
 <header class="swiss-bar has-chapters">
   <div class="swiss-bar-inner">
-    <a class="swiss-brand" href="../" aria-label="Jimmy-Prime 首頁">
+    <a class="swiss-brand" href="../" title="回到 Jimmy-Prime 首頁">
       <span class="swiss-square" aria-hidden="true"></span>
       <span>Jimmy-Prime<span class="swiss-path"> / Local LLM</span></span>
     </a>
@@ -67,7 +67,7 @@
           <p class="llm-lead">以 <strong>M5 Ultra 512GB</strong> 承接長程 Coding Agent 與 1M 文件分析（主力 <strong>DeepSeek V4.1 Flash 1214</strong> 原精度＋<strong>oMLX 0.8.5／0.8.6rc2</strong>），搭配現有 <strong>M1 Pro 32GB</strong> 隨身開發與 <strong>RTX 3060 Ti</strong> 轉職批次 RAG／OCR；雙機 256GB 串聯與同預算自組 PC 暫不採用。</p>
           <p class="llm-scope-note">本頁收錄現行定案、篩選門檻、即時記憶體試算與到貨執行手冊。標記「推估」的數字待 2027/01 到貨實測驗證；支線拆算與歷次變更詳目留存於本機研究筆記庫。</p>
         </div>
-        <div class="swiss-spec-table" aria-label="規劃檔案規格">
+        <div role="group" class="swiss-spec-table" aria-label="規劃檔案規格">
           <div class="swiss-spec-row"><span class="swiss-spec-key">Updated</span><span class="swiss-spec-val is-signal">2026-12-14</span></div>
           <div class="swiss-spec-row"><span class="swiss-spec-key">Primary Rig</span><span class="swiss-spec-val">M5 Ultra 512GB · NT$805,400</span></div>
           <div class="swiss-spec-row"><span class="swiss-spec-key">Primary Model</span><span class="swiss-spec-val">DeepSeek V4.1 Flash 1214</span></div>
@@ -135,7 +135,7 @@
         </table>
       </div>
 
-      <div class="premise-strip" aria-label="規劃前提">
+      <div role="group" class="premise-strip" aria-label="規劃前提">
         <div class="premise-cell">
           <span class="premise-k">Workload</span>
           <span class="premise-v">單人單 session：長程 Coding Agent（重用 prefix）＋長文件 RAG</span>
@@ -230,10 +230,10 @@
           <span class="plate-sub" id="hero-map-sub"></span>
         </div>
         <div id="hero-map"></div>
-        <div class="multiples-wrap" id="multiples" aria-label="三款主力候選記憶體並排"></div>
+        <div role="group" class="multiples-wrap" id="multiples" aria-label="三款主力候選記憶體並排"></div>
       </div>
 
-      <div class="planner-panel" aria-label="互動記憶體試算器">
+      <div role="group" class="planner-panel" aria-label="互動記憶體試算器">
         <div class="plate-head">
           <span class="plate-title">互動記憶體與冷啟動試算器</span>
           <span class="plate-sub">調整模型、量化、Context 與熱層 Cache 即時重算</span>
@@ -327,7 +327,7 @@
       </div>
       <p class="sec-dek">M5 Ultra 採用單一主力推論堆疊，以原生稀疏 kernel、RAM＋SSD 分層 prompt cache 與 Anthropic Messages API 為核心；以下清單勾選進度自動存於瀏覽器本機。</p>
 
-      <div class="stack-strip" aria-label="主力推論堆疊">
+      <div role="group" class="stack-strip" aria-label="主力推論堆疊">
         <div class="stack-step">
           <span class="stack-num">LAYER 01</span>
           <strong>oMLX 0.8.5／0.8.6rc2</strong>
@@ -423,7 +423,7 @@
           <div>
             <label class="step-title" for="chk-s1">1. 確認並鎖定 480 GiB Wired Limit（LaunchDaemon）</label>
             <p class="step-desc">先查預設值（macOS 27.2 約 480 GB），確認後寫成 LaunchDaemon 避開閒置 2 秒卡頓（#4040）；oMLX 0.8.5 已預設開啟 residency refresh（#5693），不需再手動加環境變數。</p>
-            <pre class="cmd-block">sysctl iogpu.wired_limit_mb
+            <pre class="cmd-block" data-keyboard-scroll role="region" aria-label="指令區塊，可左右捲動">sysctl iogpu.wired_limit_mb
 sudo sysctl iogpu.wired_limit_mb=491520</pre>
           </div>
         </li>
@@ -474,7 +474,7 @@ sudo sysctl iogpu.wired_limit_mb=491520</pre>
           <div>
             <label class="step-title" for="chk-s8">8. 接 Claude Code CLI 並檢查 DSML 安全性</label>
             <p class="step-desc">使用 CLI ≥ 2.1.346（Desktop app 會忽略非 claude 模型 ID）。測試讀取含 <code>&lt;｜DSML｜</code> 字串的檔案不會誤觸發工具呼叫，並確認 parallel tool calling 與失敗工具呼叫不陷入重試迴圈。</p>
-            <pre class="cmd-block">export CLAUDE_CODE_MAX_CONTEXT_TOKENS=1048576
+            <pre class="cmd-block" data-keyboard-scroll role="region" aria-label="指令區塊，可左右捲動">export CLAUDE_CODE_MAX_CONTEXT_TOKENS=1048576
 export CLAUDE_STREAM_IDLE_TIMEOUT_MS=1800000
 export CLAUDE_CODE_AUTO_MODE_SERVER=0</pre>
           </div>
@@ -749,8 +749,8 @@ export CLAUDE_CODE_AUTO_MODE_SERVER=0</pre>
   </div>
 </footer>
 
-<script defer src="../assets/prime/prime.js?v=20261214"></script>
+<script defer src="../assets/prime/prime.js?v=20261217"></script>
 <script src="assets/data.js?v=20261214"></script>
-<script src="assets/app.js?v=20261216"></script>
+<script src="assets/app.js?v=20261217"></script>
 </body>
 </html>

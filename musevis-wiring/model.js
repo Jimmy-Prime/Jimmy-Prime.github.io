@@ -177,54 +177,116 @@
     camera.updateProjectionMatrix();
     renderer.render(scene,camera);
   }
+  const viewIds = ['home','front','rear','top'];
+  function setActiveView(activeId) {
+    for (const id of viewIds) {
+      const btn = byId(id);
+      if (btn) btn.setAttribute('aria-pressed', String(id === activeId));
+    }
+  }
+  function syncHud() {
+    const zEl = byId('zoomVal');
+    if (zEl) zEl.textContent = zoom.toFixed(1) + '×';
+    const minusBtn = byId('minus'), plusBtn = byId('plus');
+    if (minusBtn) minusBtn.disabled = zoom <= 0.701;
+    if (plusBtn) plusBtn.disabled = zoom >= 3.999;
+    const exp = byId('explode');
+    const expVal = byId('explodeVal');
+    if (exp) {
+      const pct = Math.round(Number(exp.value)) + '%';
+      exp.setAttribute('aria-valuetext', pct);
+      if (expVal) expVal.textContent = pct;
+    }
+  }
   function rotate(dx,dy) {
     yaw-=dx*.009;
     tilt=Math.max(-1.55,Math.min(1.55,tilt+dy*.009));
+    setActiveView('');
     draw();
   }
-  function view(angle,elevation) {
+  function pan(dx,dy) {
+    const unit=(camera.right-camera.left)/Math.max(1,canvas.clientWidth);
+    panX-=dx*unit;
+    panY+=dy*unit;
+    setActiveView('');
+    draw();
+  }
+  function view(angle,elevation,id) {
     yaw=angle; tilt=elevation; zoom=1; panX=panY=0;
+    setActiveView(id || '');
+    syncHud();
     draw();
   }
-  byId('home').onclick=()=>{byId('explode').value=0;view(.41,.26)};
-  byId('rear').onclick=()=>view(Math.PI-.28,.22);
-  byId('front').onclick=()=>view(0,0);
-  byId('top').onclick=()=>view(0,1.48);
+  byId('home').onclick=()=>{byId('explode').value=0;view(.41,.26,'home')};
+  byId('rear').onclick=()=>view(Math.PI-.28,.22,'rear');
+  byId('front').onclick=()=>view(0,0,'front');
+  byId('top').onclick=()=>view(0,1.48,'top');
   byId('light').onclick=e=>{
     lights=!lights;
     e.currentTarget.setAttribute('aria-pressed',String(lights));
     draw();
   };
-  byId('explode').oninput=draw;
+  byId('explode').oninput=()=>{syncHud();draw()};
   function scale(factor) {
     zoom=Math.max(.7,Math.min(4,zoom*factor));
     if(zoom<=1) panX=panY=0;
+    syncHud();
     draw();
   }
   byId('plus').onclick=()=>scale(1.22);
   byId('minus').onclick=()=>scale(1/1.22);
   canvas.onkeydown=e=>{
     const delta={ArrowRight:[24,0],ArrowLeft:[-24,0],ArrowUp:[0,24],ArrowDown:[0,-24]}[e.key];
-    if(delta){e.preventDefault();rotate(...delta)}
+    if(delta){
+      e.preventDefault();
+      if(e.shiftKey) pan(delta[0],-delta[1]);
+      else rotate(...delta);
+      return;
+    }
+    if(e.key==='+'||e.key==='='){e.preventDefault();scale(1.22);return;}
+    if(e.key==='-'||e.key==='_'){e.preventDefault();scale(1/1.22);return;}
+    if(e.key==='0'||e.key==='r'||e.key==='R'){e.preventDefault();byId('home').click();}
   };
-  let last;
+  const pointers = new Map();
+  let lastPinchDist = 0;
+  let lastMid = null;
+  function clearPointer(id) {
+    pointers.delete(id);
+    if (pointers.size < 2) { lastPinchDist = 0; lastMid = null; }
+  }
   canvas.onpointerdown=e=>{
-    if(!e.isPrimary)return;
-    canvas.setPointerCapture(e.pointerId);
-    last=e;
+    if (canvas.setPointerCapture) { try { canvas.setPointerCapture(e.pointerId); } catch {} }
+    pointers.set(e.pointerId, {x:e.clientX, y:e.clientY, type:e.pointerType});
+    if (pointers.size === 2) {
+      const [a,b] = Array.from(pointers.values());
+      lastPinchDist = Math.hypot(a.x - b.x, a.y - b.y);
+      lastMid = {x:(a.x+b.x)/2, y:(a.y+b.y)/2};
+    }
   };
   canvas.onpointermove=e=>{
-    if(!last||last.pointerId!==e.pointerId)return;
-    const dx=e.clientX-last.clientX, dy=e.clientY-last.clientY;
-    if(e.shiftKey || (zoom>1 && e.pointerType==='touch')) {
-      const unit=(camera.right-camera.left)/canvas.clientWidth;
-      panX-=dx*unit;
-      panY+=dy*unit;
-      draw();
-    } else rotate(dx,dy);
-    last=e;
+    const prev = pointers.get(e.pointerId);
+    if (!prev) return;
+    const dx = e.clientX - prev.x, dy = e.clientY - prev.y;
+    pointers.set(e.pointerId, {x:e.clientX, y:e.clientY, type:e.pointerType});
+    if (pointers.size === 2) {
+      const [a,b] = Array.from(pointers.values());
+      const dist = Math.hypot(a.x - b.x, a.y - b.y);
+      const mid = {x:(a.x+b.x)/2, y:(a.y+b.y)/2};
+      if (lastPinchDist > 8 && dist > 8) scale(dist / lastPinchDist);
+      if (lastMid) pan(mid.x - lastMid.x, mid.y - lastMid.y);
+      lastPinchDist = dist;
+      lastMid = mid;
+      return;
+    }
+    if (pointers.size === 1) {
+      if (e.shiftKey) pan(dx, dy);
+      else rotate(dx, dy);
+    }
   };
-  canvas.onlostpointercapture=()=>{last=null};
+  canvas.onpointerup=e=>clearPointer(e.pointerId);
+  canvas.onpointercancel=e=>clearPointer(e.pointerId);
+  canvas.onlostpointercapture=e=>clearPointer(e.pointerId);
+  window.addEventListener('blur',()=>{pointers.clear();lastPinchDist=0;lastMid=null;});
   new ResizeObserver(()=>{
     renderer.setPixelRatio(Math.min(devicePixelRatio,2));
     renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);
