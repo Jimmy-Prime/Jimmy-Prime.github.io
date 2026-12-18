@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>同時用 4 個 AI CLI：總機記憶、派工與多模型會診 · Jimmy-Prime</title>
-<meta name="description" content="本機維護十多個個人專案時整理出的多 CLI 協作方式：三層記憶總機目錄、跨 CLI 派工規則，以及用 APFS clone 和 OS Sandbox 隔離的多模型會診腳本。">
+<meta name="description" content="本機維護十多個個人專案時整理出的多 CLI 協作方式：用共用規則與總機目錄記住 repo 之間的關聯、拆成三層控管 Context，再搭跨 CLI 派工與 Sandbox 隔離的多模型會診。">
 <link rel="preload" href="../assets/prime/fonts/ibm-plex-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/prime/fonts/ibm-plex-mono-500-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script>
@@ -42,8 +42,8 @@
   </div>
 </header>
 <div id="chapterMenu" class="prime-popover" role="navigation" aria-label="章節目錄" popover="manual" data-prime-popover data-popover-layout="list">
-  <a href="#sec-1" data-close-popover>一、只開一個 AI 視窗遇到的問題</a>
-  <a href="#sec-2" data-close-popover>二、總機目錄與三層記憶</a>
+  <a href="#sec-1" data-close-popover>一、同時顧十幾個專案遇到的問題</a>
+  <a href="#sec-2" data-close-popover>二、共用規則與總機記憶</a>
   <a href="#sec-3" data-close-popover>三、跨 CLI 派工規則</a>
   <a href="#sec-4" data-close-popover>四、多模型會診與 Sandbox 隔離</a>
   <a href="#sec-5" data-close-popover>五、目前的狀況與維護代價</a>
@@ -61,7 +61,7 @@
     <div role="group" class="swiss-spec-table" aria-label="文章規格">
       <div class="swiss-spec-row"><span class="swiss-spec-key">Category</span><span class="swiss-spec-val is-signal">AI 工作流與系統架構</span></div>
       <div class="swiss-spec-row"><span class="swiss-spec-key">Published</span><span class="swiss-spec-val"><time datetime="2026-12-10">2026-12-10</time></span></div>
-      <div class="swiss-spec-row"><span class="swiss-spec-key">Architecture</span><span class="swiss-spec-val">3 Layers · 3 Figures</span></div>
+      <div class="swiss-spec-row"><span class="swiss-spec-key">Architecture</span><span class="swiss-spec-val">3 Layers · 4 Figures</span></div>
       <div class="swiss-spec-row"><span class="swiss-spec-key">Author</span><span class="swiss-spec-val">Jimmy-Prime</span></div>
     </div>
   </header>
@@ -70,51 +70,73 @@
     <aside class="swiss-aside">
       <div class="swiss-aside-label">Abstract &amp; Contents</div>
       <ul class="swiss-aside-toc">
-        <li><a href="#sec-1"><span>只開一個視窗遇到的問題</span><span>一</span></a></li>
-        <li><a href="#sec-2"><span>總機目錄與三層記憶</span><span>二</span></a></li>
+        <li><a href="#sec-1"><span>同時顧十幾個專案遇到的問題</span><span>一</span></a></li>
+        <li><a href="#sec-2"><span>共用規則與總機記憶</span><span>二</span></a></li>
         <li><a href="#sec-3"><span>跨 CLI 派工規則</span><span>三</span></a></li>
         <li><a href="#sec-4"><span>多模型會診與 Sandbox</span><span>四</span></a></li>
         <li><a href="#sec-5"><span>目前的狀況與維護代價</span><span>五</span></a></li>
       </ul>
     </aside>
     <div class="swiss-body">
-      <p class="lead-deck">本機同時維護十幾個不同技術棧的個人專案，又同時裝了幾家 AI CLI 之後，單純開一個視窗做事很快就會撞到 Context 互相污染、同一個模型審自己抓不到盲點，還有 headless 執行的權限風險。這篇記錄我目前整理出來的三層做法：<strong>總機記憶目錄、跨 CLI 派工規則，以及帶 OS Sandbox 隔離的多模型會診腳本（Agent Council）</strong>。</p>
+      <p class="lead-deck">本機同時顧十幾個不同技術棧的個人專案，又裝了好幾套 AI CLI 之後，最先碰到的麻煩有兩件事：跨專案的規則和習慣散在各處很難同步，而且好幾個 repo 彼此有上下游依賴，只進單一專案開工的 agent 根本看不到這些關聯。這篇記錄我從「共用規則與跨專案記憶」出發，一步步整理出來的三層做法：<strong>共用規則與總機記憶、跨 CLI 派工規則，以及帶 OS Sandbox 隔離的多模型會診腳本（Agent Council）</strong>。</p>
     </div>
   </section>
 
   <section id="sec-1" class="swiss-band">
     <aside class="swiss-aside">
-      <h2 class="swiss-band-title">一、只開一個 AI 視窗遇到的三個問題</h2>
-      <p class="swiss-aside-caption">十幾個不同技術棧的專案跑了幾個月後，靠換更強的模型解不掉的事。</p>
+      <h2 class="swiss-band-title">一、同時顧十幾個專案遇到的問題</h2>
+      <p class="swiss-aside-caption">在各 repo 之間切來切去、又輪流用幾家 CLI 之後，光靠單一 repo 的設定檔撐不住的事。</p>
     </aside>
     <div class="swiss-body">
-      <p>一開始我也是只開一個 AI CLI 處理所有事。但本機同時掛著十幾個不同類型的專案（原生 App、硬體韌體、資料管線、自動化排程、靜態網頁工具），用個兩三個月就遇到三個很明顯的問題：</p>
+      <p>本機同時掛著十幾個不同類型的專案（原生 App、硬體韌體、資料管線、自動化排程、靜態網頁工具），平常也會輪流用不同家的 AI CLI。跑了幾個月之後，陸續冒出幾個單靠各 repo 自己的設定檔解決不了的問題：</p>
       <ol>
-        <li><strong>Context 越塞越大還互相污染</strong>：把所有偏好、歷史決定、專案細節全寫進同一份設定檔，每次開新對話先吃掉幾千 token，更麻煩的是 A 專案的規則常會不小心被套到 B 專案。</li>
-        <li><strong>自己審自己抓不到盲點</strong>：讓同一個模型寫完方案再自己做 code review，它大多會順著原本的假設點頭，很難指出自己漏掉的前提。</li>
-        <li><strong>權限很難拿捏</strong>：想讓 AI 幫忙查 bug 或重現問題，只給 read-only 它沒辦法跑程式驗證；直接開 auto-approve，又怕 headless agent 誤讀 <code>.env</code>、碰到本機憑證，或者順手把原專案改壞。</li>
+        <li><strong>跨 repo 的規則到處重複，改起來漏東漏西</strong>：本機工具鏈怎麼管、哪些不可逆操作一定要先問我、寫作與回報習慣，還有不同家 CLI 怎麼互相呼叫，這些規則大多數專案都共用。以前各自寫在每個 repo 的設定檔裡，改一條習慣或換一套 CLI 就得逐個同步，最後每個專案留下來的版本都不一樣。</li>
+        <li><strong>Agent 記不住 repo 之間的關聯</strong>：很多專案其實彼此相連。例如上游資料管線改了輸出格式，下游儀表板要跟著改；換一個資料集要同步更新四個 repo 的設定；某個工具唯讀共用了另一套系統的檔案庫，或是兩個專案共用同一顆沒有備份的外接碟。只要在單一 repo 裡開工，agent 只看得到眼前那個目錄，改動很容易把相鄰專案撞壞，每次都得靠自己口頭提醒。</li>
+        <li><strong>把記憶收在一起後，反過來膨脹過頭</strong>：後來把跨專案記憶和各 repo 的紀錄都集中到同一個入口管理，檔案很快長到幾千行。每次開場先吃掉大量 token，更麻煩的是 A 專案的舊細節常會跑去干擾 B 專案。</li>
+        <li><strong>自己審自己抓不到盲點，開權限又不放心</strong>：讓同一個模型寫完方案再自己做 code review，它大多會順著原本的假設點頭；但如果想找另一家 CLI 在背景幫忙跑程式重現 bug，只給 read-only 跑不動，直接開 auto-approve 又怕 headless agent 誤讀 <code>.env</code>、碰到本機憑證，或者順手把原專案改壞。</li>
       </ol>
-      <p>這些問題換更強的模型也躲不掉，後來乾脆拆成三層處理：<strong>總機記憶、跨 CLI 派工、隔離會診</strong>。</p>
+      <p>這些問題換更強的模型也躲不掉，後來拆成三層處理：<strong>共用規則與總機記憶、跨 CLI 派工、隔離會診</strong>。</p>
     </div>
   </section>
 
   <section id="sec-2" class="swiss-band">
     <div class="swiss-rail">
       <aside class="swiss-aside">
-        <h2 class="swiss-band-title">二、第一層：總機目錄與三層記憶</h2>
-        <p class="swiss-aside-caption">只放路由和跨專案記憶，不放程式碼也不抄 README，重點是先說清楚什麼不用讀。</p>
+        <h2 class="swiss-band-title">二、第一層：共用規則與總機記憶</h2>
+        <p class="swiss-aside-caption">先把跨專案規則收斂成一份、在總機記住 repo 之間的關聯，膨脹之後再拆成三層按需載入。</p>
       </aside>
     </div>
     <div class="swiss-body">
-      <p>為了解決 Context 爆炸，我多建了一個獨立的「總機」目錄。裡面<strong>不放程式碼也不放業務資料</strong>，只管路由和跨專案記憶，分成三層加上一個封存區：</p>
+      <p>為了同時解「跨 repo 共用規則」和「記住 repo 之間的關聯」，我把本來散在各處的設定拆成兩塊：</p>
+      <ul>
+        <li><strong>一份全域共用規則</strong>：把不綁特定專案的規則（工具鏈管理、互動與確認習慣、派工方式）集中寫進同一份 user-level <code>AGENTS.md</code>，再用 symlink 讓本機裝的幾套 AI CLI 都讀這一份。改一次，全部 repo 和全部 CLI 一起生效。</li>
+        <li><strong>一個獨立的「總機」目錄（<code>Dispatch/</code>）</strong>：裡面<strong>不放程式碼也不放業務資料</strong>，專門當跨專案入口與記憶索引。這裡記錄單一 repo 裝不下的東西：哪類任務該進哪個 repo、一份跨 repo 關聯圖（上下游依賴、改一處要連動的清單、共用磁碟與資料隔離紅線），以及跨專案的歷史決策。</li>
+      </ul>
+    </div>
+    <div class="swiss-body swiss-wide">
+      <figure class="swiss-figure">
+        <div class="swiss-fig-top">
+          <span><strong>FIG. 01</strong> / SHARED RULES &amp; REPO MAP</span>
+          <span>1344 × 756</span>
+        </div>
+        <div class="swiss-figure-scroll" data-keyboard-scroll role="region" aria-label="圖 1，可左右捲動">
+          <img src="assets/fig1-cross-repo-problem.jpg" width="1344" height="756" alt="為什麼需要總機：左為各 repo 規則重複且彼此關聯看不到的困境，右為抽出全域共用規則與總機關聯地圖的解法" loading="lazy" data-light-plate>
+        </div>
+        <figcaption>圖 1｜最初設總機的動機：把各 repo 重複寫的規則抽成一份全域設定，並把專案間的上下游依賴與共用資源集中在總機記下來。</figcaption>
+      </figure>
+    </div>
+    <div class="swiss-body">
+      <p>一開始建總機的時候其實沒有分層，就只是一個主入口檔加十幾份專案紀錄。結果把各 repo 的舊記憶全收進來之後，總機很快就膨脹到三千多行，單一條專案線就能寫到五六百行，每次進場倒進一堆無關細節反而讓 agent 失焦。後來才重構成三層加一個封存區，規定開場只讀最小集合：</p>
 
       <div class="swiss-code">
         <div class="swiss-code-meta">
-          <span>Dispatch/ Directory Spec</span>
-          <span>Routing &amp; Memory Only</span>
+          <span>Global Rules + Dispatch/ Spec</span>
+          <span>Shared Rules, Links &amp; Layered Memory</span>
         </div>
-<pre data-keyboard-scroll><code>Dispatch/（純路由與記憶，不含程式碼）
-├── AGENTS.md        # 第 0 層：總路由表＋跨專案硬紅線（每次自動載入）
+<pre data-keyboard-scroll><code>~/.config/agents/AGENTS.md  # 全域共用規則（symlink 到各家 CLI：工具鏈、互動與派工）
+
+Dispatch/（純路由與跨專案記憶，不含程式碼）
+├── AGENTS.md        # 第 0 層：任務路由表＋跨 repo 關聯圖＋硬紅線（進總機自動載入）
 ├── handoff/         # 第 1 層：薄入口卡（每專案 30–60 行、≤ 2k tokens）
 ├── reference/       # 第 2 層：按需參考（細節與歷史教訓，進場絕不預讀）
 └── archive/         # 冷儲存（除非明確提起，不讀也不主動提案）</code></pre>
@@ -123,26 +145,26 @@
     <div class="swiss-body swiss-wide">
       <figure class="swiss-figure">
         <div class="swiss-fig-top">
-          <span><strong>FIG. 01</strong> / THREE-LAYER HUB</span>
+          <span><strong>FIG. 02</strong> / THREE-LAYER HUB</span>
           <span>1344 × 756</span>
         </div>
-        <div class="swiss-figure-scroll" data-keyboard-scroll role="region" aria-label="圖 1，可左右捲動">
-          <img src="assets/fig1-three-layer-hub.jpg" width="1344" height="756" alt="三層記憶總機架構：傳統單一龐大設定與總機按需載入模式比較" loading="lazy" data-light-plate>
+        <div class="swiss-figure-scroll" data-keyboard-scroll role="region" aria-label="圖 2，可左右捲動">
+          <img src="assets/fig2-three-layer-hub.jpg" width="1344" height="756" alt="三層記憶總機架構：傳統單一龐大設定與總機按需載入模式比較" loading="lazy" data-light-plate>
         </div>
-        <figcaption>圖 1｜把單一大設定拆成三層記憶總機：開場只讀相關的 1–2 張薄卡，避免跨專案互相干擾。</figcaption>
+        <figcaption>圖 2｜記憶集中進總機後很快膨脹，後來拆成三層：開場只讀路由表、跨 repo 關聯與相關的 1–2 張薄卡，避免互相干擾。</figcaption>
       </figure>
     </div>
     <div class="swiss-body">
       <p>平常維護這套目錄主要守這幾件事：</p>
       <ul>
-        <li><strong>入口卡不抄 README</strong>：<code>handoff/</code> 裡每張卡只留四樣東西：路徑、跨專案介面、紅線、任務分流指標。實作細節全部留在各 repo 自己的文件，不然兩邊沒多久就會不同步。</li>
-        <li><strong>用到再讀</strong>：每次開場只讀跟當下任務有關的 1–2 張卡；真的碰到特定細項（像是資料清洗規則或硬體接線規格）才去翻 <code>reference/</code>。</li>
-        <li><strong>跨專案和單專案分開跑</strong>：跨專案排查、看排程留在總機做；如果是單一專案的深度開發，直接進該 repo 開工，吃 repo 自己的規則和工具。</li>
+        <li><strong>跨 repo 關聯集中記在總機</strong>：哪些專案互為上下游、換一個設定要連動哪幾個 repo、哪些硬碟沒有備份或哪條研究線有資料隔離限制，全都記在總機第 0 層和對應的入口卡裡。這樣進場就知道不能只看單一目錄。</li>
+        <li><strong>入口卡不抄 README</strong>：<code>handoff/</code> 裡每張卡只留四樣東西：路徑、跨專案介面、紅線、任務分流指標。只屬於單一 repo 的實作細節全部留在各 repo 自己的文件，不然兩邊沒多久就會不同步。</li>
+        <li><strong>用到再讀，跨專案與單專案分開跑</strong>：每次開場只讀跟當下任務有關的 1–2 張卡，真的碰到特定細項（像是資料清洗規則或硬體接線規格）才去翻 <code>reference/</code>。跨專案排查、看排程留在總機做；單一專案的深度開發直接進該 repo 開工，吃全域共用規則加上 repo 自己的文件。</li>
       </ul>
 
       <div class="swiss-note">
         <div class="swiss-note-tag">Note</div>
-        <div>實務上用下來，AI 表現不穩定很多時候是因為一整包過時或無關的文件全被倒進 context。先界定哪些東西「不用讀、不能讀」，效果比堆更多背景說明明顯得多。</div>
+        <div>把跨專案規則和 repo 關聯收在一起之後，馬上會遇到另一個問題：一整包過時或無關的文件全被倒進 context。先記住專案彼此怎麼相連，再清楚界定哪些東西「不用讀、不能讀」，兩件事一起做才不會越管越亂。</div>
       </div>
     </div>
   </section>
@@ -151,11 +173,11 @@
     <div class="swiss-rail">
       <aside class="swiss-aside">
         <h2 class="swiss-band-title">三、第二層：跨 CLI 派工規則</h2>
-        <p class="swiss-aside-caption">多套 CLI 共用同一份 AGENTS.md，依風險決定什麼能派出去，並鎖住防遞迴限制。</p>
+        <p class="swiss-aside-caption">延續同一份全域 AGENTS.md，依風險決定什麼能派出去，並鎖住防遞迴限制。</p>
       </aside>
     </div>
     <div class="swiss-body">
-      <p>沒有哪一家模型在推理深度、速度、成本和工具生態上永遠都排第一。所以我把跨專案共用的派工規則寫在同一份 <code>AGENTS.md</code>，用 symlink 讓本機裝的多套 CLI（包含不同家族和免費開源模型）全都讀這一份。</p>
+      <p>沒有哪一家模型在推理深度、速度、成本和工具生態上永遠都排第一。既然前面已經用 symlink 讓本機的多套 CLI（包含不同家族和免費開源模型）共用同一份全域 <code>AGENTS.md</code>，我就直接把跨 CLI 的派工規則也寫在裡面，讓每套工具都知道什麼任務適合外派、該怎麼叫別家來跑。</p>
       <p>派工前先看<strong>模糊度和風險</strong>來決定誰做：</p>
       <ul>
         <li><strong>適合派出去的</strong>：需求明確的小改動、補寫或跑測試、重現特定 bug、批次機械式修改，還有找另一家模型給第二意見（例如主力寫完，丟給不同家族的模型 review）。</li>
@@ -165,13 +187,13 @@
     <div class="swiss-body swiss-wide">
       <figure class="swiss-figure">
         <div class="swiss-fig-top">
-          <span><strong>FIG. 02</strong> / DISPATCH BOUNDARY</span>
+          <span><strong>FIG. 03</strong> / DISPATCH BOUNDARY</span>
           <span>1344 × 756</span>
         </div>
-        <div class="swiss-figure-scroll" data-keyboard-scroll role="region" aria-label="圖 2，可左右捲動">
-          <img src="assets/fig2-dispatch-dos-donts.jpg" width="1344" height="756" alt="跨 CLI 分層派工決策圖：適合派給外部 Agent 與必須留在主控處理的任務對照" loading="lazy" data-light-plate>
+        <div class="swiss-figure-scroll" data-keyboard-scroll role="region" aria-label="圖 3，可左右捲動">
+          <img src="assets/fig3-dispatch-dos-donts.jpg" width="1344" height="756" alt="跨 CLI 分層派工決策圖：適合派給外部 Agent 與必須留在主控處理的任務對照" loading="lazy" data-light-plate>
         </div>
-        <figcaption>圖 2｜跨 CLI 派工分流：依任務模糊度與風險切分，派出去做的結果一律由主控驗收。</figcaption>
+        <figcaption>圖 3｜跨 CLI 派工分流：依任務模糊度與風險切分，派出去做的結果一律由主控驗收。</figcaption>
       </figure>
     </div>
     <div class="swiss-body">
@@ -211,13 +233,13 @@
     <div class="swiss-body swiss-wide">
       <figure class="swiss-figure">
         <div class="swiss-fig-top">
-          <span><strong>FIG. 03</strong> / COUNCIL SANDBOX ISOLATION</span>
+          <span><strong>FIG. 04</strong> / COUNCIL SANDBOX ISOLATION</span>
           <span>1344 × 756</span>
         </div>
-        <div class="swiss-figure-scroll" data-keyboard-scroll role="region" aria-label="圖 3，可左右捲動">
-          <img src="assets/fig3-council-sandbox.jpg" width="1344" height="756" alt="多模型獨立會診 Agent Council 與 OS 級 Sandbox 隔離架構圖" loading="lazy" data-light-plate>
+        <div class="swiss-figure-scroll" data-keyboard-scroll role="region" aria-label="圖 4，可左右捲動">
+          <img src="assets/fig4-council-sandbox.jpg" width="1344" height="756" alt="多模型獨立會診 Agent Council 與 OS 級 Sandbox 隔離架構圖" loading="lazy" data-light-plate>
         </div>
-        <figcaption>圖 3｜Agent Council exec 模式的隔離方式：APFS 先複製一份刪掉 .env 的工作區，再依 CLI 搭 OS Sandbox 或 Tool Gate。</figcaption>
+        <figcaption>圖 4｜Agent Council exec 模式的隔離方式：APFS 先複製一份刪掉 .env 的工作區，再依 CLI 搭 OS Sandbox 或 Tool Gate。</figcaption>
       </figure>
     </div>
     <div class="swiss-body">
@@ -240,10 +262,10 @@
       <p class="swiss-aside-caption">實際跑下來覺得有用的地方，以及這套做法自己帶來的成本。</p>
     </aside>
     <div class="swiss-body">
-      <p>這三層合起來用了一陣子，對個人同時顧十幾個專案來說確實比較不會亂，特別是換訂閱時不用整個重頭來，開會診跑實測也能抓到不少單一模型漏看的細節。</p>
+      <p>這套做法跑了一陣子，換 repo 不用一直重教基本規則，跨專案改動也比較不會漏掉上下游；特別是換訂閱時不用整個重頭來，開會診跑實測也能抓到不少單一模型漏看的細節。</p>
       <p>不過它也不是沒有維護成本：</p>
       <ul>
-        <li><strong>記憶卡還是要靠人盯</strong>：專案有大改動時要記得回去更新 <code>handoff/</code>，不然總機進場還是會照舊資訊走。</li>
+        <li><strong>記憶卡和關聯表還是要靠人盯</strong>：專案有大改動或新增上下游依賴時，要記得回去更新總機與 <code>handoff/</code>，不然進場還是會照舊資訊走。</li>
         <li><strong>CLI 改版可能影響隔離腳本</strong>：<code>PreToolUse</code> Hook 和各家 headless flag 都很吃 CLI 的實作細節，工具升版的時候偶爾得跟著修。</li>
         <li><strong>信任前提還是單人本機</strong>：這套是針對自己在本機操作設計的，如果要把同一批 CLI 放進多人共享的聊天室，威脅模型完全不一樣，那部分的做法另外整理在〈<a href="../agent-gateway/">把 3 個 AI CLI 接進共享頻道</a>〉裡。</li>
       </ul>
@@ -254,7 +276,7 @@
 <footer class="swiss-footer">
   <div class="swiss-footer-inner">
     <span>JIMMY-PRIME // MULTI-AGENT ARCHITECTURE</span>
-    <span>UPDATED <time datetime="2026-12-10">2026-12-10</time></span>
+    <span>UPDATED <time datetime="2026-12-18">2026-12-18</time></span>
     <a href="../">← 回到全部作品</a>
   </div>
 </footer>
