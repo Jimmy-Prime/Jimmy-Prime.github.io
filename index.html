@@ -77,7 +77,8 @@
     main:has(.idx-list li:nth-child(8) .idx-row:is(:hover, :focus-within)) .idx-leaf:nth-last-child(8),
     main:has(.idx-list li:nth-child(9) .idx-row:is(:hover, :focus-within)) .idx-leaf:nth-last-child(9),
     main:has(.idx-list li:nth-child(10) .idx-row:is(:hover, :focus-within)) .idx-leaf:nth-last-child(10),
-    main:has(.idx-list li:nth-child(11) .idx-row:is(:hover, :focus-within)) .idx-leaf:nth-last-child(11) {
+    main:has(.idx-list li:nth-child(11) .idx-row:is(:hover, :focus-within)) .idx-leaf:nth-last-child(11),
+    main:has(.idx-list li:nth-child(12) .idx-row:is(:hover, :focus-within)) .idx-leaf:nth-last-child(12) {
       transform: translateY(-18px);
       stroke: var(--signal);
     }
@@ -295,9 +296,9 @@
       <span>都做成單純好讀、能在瀏覽器本機直接打開的靜態頁。</span>
     </p>
     <div class="idx-info">
-      <strong>11 Entries</strong>
+      <strong>12 Entries</strong>
       <span>Notes · Tool · Dossier · Schematic</span>
-      <span>Updated <time datetime="2026-12-17">2026-12-17</time></span>
+      <span>Updated <time datetime="2026-12-18">2026-12-18</time></span>
     </div>
     <svg class="idx-art" viewBox="0 0 400 250" aria-hidden="true" focusable="false">
       <defs>
@@ -315,15 +316,16 @@
       </g>
       <g transform="translate(26 50)">
         <g class="idx-leaf"><use href="#folio" fill="url(#hatch)"/></g>
-        <g class="idx-leaf"><use href="#folio" x="21.6" y="6.912"/></g>
-        <g class="idx-leaf"><use href="#folio" x="43.2" y="13.824"/></g>
-        <g class="idx-leaf"><use href="#folio" x="64.8" y="20.736"/></g>
-        <g class="idx-leaf"><use href="#folio" x="86.4" y="27.648"/></g>
-        <g class="idx-leaf"><use href="#folio" x="108" y="34.56"/></g>
-        <g class="idx-leaf"><use href="#folio" x="129.6" y="41.472"/></g>
-        <g class="idx-leaf"><use href="#folio" x="151.2" y="48.384"/></g>
-        <g class="idx-leaf"><use href="#folio" x="172.8" y="55.296"/></g>
-        <g class="idx-leaf"><use href="#folio" x="194.4" y="62.208"/></g>
+        <g class="idx-leaf"><use href="#folio" x="19.636" y="6.284"/></g>
+        <g class="idx-leaf"><use href="#folio" x="39.273" y="12.567"/></g>
+        <g class="idx-leaf"><use href="#folio" x="58.909" y="18.851"/></g>
+        <g class="idx-leaf"><use href="#folio" x="78.545" y="25.135"/></g>
+        <g class="idx-leaf"><use href="#folio" x="98.182" y="31.418"/></g>
+        <g class="idx-leaf"><use href="#folio" x="117.818" y="37.702"/></g>
+        <g class="idx-leaf"><use href="#folio" x="137.455" y="43.985"/></g>
+        <g class="idx-leaf"><use href="#folio" x="157.091" y="50.269"/></g>
+        <g class="idx-leaf"><use href="#folio" x="176.727" y="56.553"/></g>
+        <g class="idx-leaf"><use href="#folio" x="196.364" y="62.836"/></g>
         <g class="idx-leaf idx-face">
           <use href="#folio" x="216" y="69.12"/>
           <!-- JP monogram on the front folder. -->
@@ -340,10 +342,10 @@
   </header>
 
   <div class="idx-filters" role="group" aria-label="作品分類篩選">
-    <button type="button" class="idx-filter" data-filter="all" aria-pressed="true">全部 <span>11</span></button>
+    <button type="button" class="idx-filter" data-filter="all" aria-pressed="true">全部 <span>12</span></button>
     <button type="button" class="idx-filter" data-filter="notes" aria-pressed="false">架構筆記 <span>5</span></button>
     <button type="button" class="idx-filter" data-filter="tool" aria-pressed="false">互動工具 <span>4</span></button>
-    <button type="button" class="idx-filter" data-filter="dossier" aria-pressed="false">調查報告 <span>1</span></button>
+    <button type="button" class="idx-filter" data-filter="dossier" aria-pressed="false">調查報告 <span>2</span></button>
     <button type="button" class="idx-filter" data-filter="schematic" aria-pressed="false">硬體圖解 <span>1</span></button>
   </div>
 
@@ -354,6 +356,22 @@
   </div>
 
   <ul class="idx-list" id="idxList">
+    <li data-cat="dossier">
+      <article class="idx-row">
+        <div class="idx-meta">
+          <time class="idx-date" datetime="2026-12-18">2026-12-18</time>
+          <span class="idx-kind">調查報告</span>
+        </div>
+        <div class="idx-main">
+          <h2 class="idx-title"><a class="idx-link" href="lutnick-senate-hearing/">盧特尼克參議院聽證會：完整逐字稿、執法爭點與雙向分析</a></h2>
+          <p class="idx-desc">2026-12-17 美國參議院銀行委員會商務部長 Howard Lutnick 聽證會的中英對照逐字稿、全體 24 位參議員提問手法與時間分配分析、BIS 執法與法規事實查證，以及 Cantor Fitzgerald 與委員會利益揭露。</p>
+        </div>
+        <div class="idx-spec">
+          <span class="idx-tag">DOSSIER · 24 SENATORS</span>
+          <span class="idx-arrow" aria-hidden="true">OPEN</span>
+        </div>
+      </article>
+    </li>
     <li data-cat="notes">
       <article class="idx-row">
         <div class="idx-meta">
@@ -553,6 +571,11 @@
       for(var k=0;k<items.length;k++){
         items[k].hidden=(cat!=='all'&&items[k].getAttribute('data-cat')!==cat);
       }
+    });
+  }
+  if(location.protocol==='file:'){
+    document.querySelectorAll('a[href$="/"]').forEach(function(a){
+      var h=a.getAttribute('href');if(h&&!/^https?:/.test(h))a.setAttribute('href',h+'index.html');
     });
   }
 })();
