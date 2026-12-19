@@ -16,8 +16,10 @@
   const KEY_GATE_MODELS = new Set([
     'DeepSeek V4.1 Flash 1214',
     'MiniMax M3.1 Flash',
+    'Mistral 5 Flash Preview（12/17）',
     'ERNIE 5.5 Flash Preview（11/23）',
-    'Amazon Ergo（12/01）',
+    'Muse Glimmer 1.5 30B（12/18）',
+    'Amazon Ergo 1.0（12/01）',
     'GLM-5.3-Flash',
     'Qwen4-35B-A3B（12/04）',
     'Qwen3.8-Flash-Next',
@@ -200,6 +202,7 @@
   function shortLicense(lic) {
     if (!lic) return '';
     if (lic.includes('非商用')) return '社群授權（預設非商用）';
+    if (lic.includes('Mistral 5 Ecosystem')) return 'Mistral 5（年收 <$1B 商用）';
     return lic.split(/[：:（(]/)[0].trim();
   }
 
@@ -208,14 +211,16 @@
     if (!box) return;
     P.models.forEach((m, idx) => {
       const { q, b } = recBudget(m);
-      const rank = idx === 0 ? '#1 主力' : idx === 1 ? '#2 第二候選' : '#3 第三候選（Preview）';
+      const rank = m.rankLabel || (idx === 0 ? '#1 主力' : '#' + (idx + 1) + ' 候選');
+      const isPending = m.tier === 'pending' || m.status === 'pending';
       const metaParts = [
         'RAM ' + fmtGiB(b.total) + ' GiB',
         b.ssdGiB > 0 ? 'SSD ' + fmtGiB(b.ssdGiB) + ' GiB' : null,
         'Prefill ' + range(q.prefill.lo, q.prefill.hi),
         'Decode ' + range(q.decode.lo, q.decode.hi) + ' tok/s',
       ].filter(Boolean).join(' · ');
-      box.append(el('article', { class: 'candidate-plate' + (m.id === P.primary ? ' is-primary' : '') }, [
+      const plateCls = 'candidate-plate' + (m.id === P.primary ? ' is-primary' : '') + (isPending ? ' is-pending' : '');
+      box.append(el('article', { class: plateCls }, [
         el('div', { class: 'cand-head' }, [
           el('span', { class: 'cand-rank', text: rank }),
           el('span', { class: 'tag-chip', text: shortLicense(m.license) }),
@@ -255,11 +260,14 @@
   }
 
   const GATE_SHORT_WHY = {
-    'DeepSeek V4.1 Flash 1214': '主力首選 · 12/14 升級',
+    'DeepSeek V4.1 Flash 1214': '主力首選 · 三榜全過',
     'MiniMax M3.1 Flash': '第二候選 · 非商用',
-    'ERNIE 5.5 Flash Preview（11/23）': '第三候選 · Preview',
-    'Amazon Ergo（12/01）': '放不下 · 626 GB',
+    'Mistral 5 Flash Preview（12/17）': '缺非 AA 評測 · 進試算',
+    'ERNIE 5.5 Flash Preview（11/23）': '缺 Vals/TB · 進試算',
+    'Muse Glimmer 1.5 30B（12/18）': 'SWE 74.1 · 缺第三方',
+    'Amazon Ergo 1.0（12/01）': '放不下 · 626 GB',
     'Kimi K3.1 Pro（11/25）': '放不下 · 2.78T',
+    'MiniMax M4（12/03）': '放不下 · 未釋出權重',
     'GLM-5.3-Flash': '第一備援 · SWE 未過',
     'Qwen4-35B-A3B（12/04）': '高速輔助 · SWE 61.8',
     'Qwen3.8-Flash-Next': '已由 Qwen4 取代',
@@ -279,9 +287,14 @@
       .replace(/（583 GiB）|（568 GiB）/g, '')
       .replace('官方 MXFP4 ', '')
       .replace('官方 NVFP4 ', '')
-      .replace('原精度（官方 NVFP4）', '原精度 NVFP4')
-      .replace('原精度（FP8）', '原精度 FP8')
-      .replace('只放得下約 4.6 bpw，1M 放不下', '1M 放不下')
+      .replace('原精度（官方 NVFP4 252.4 GB）', '原精度 NVFP4 252 GB')
+      .replace('原精度（FP8 343 GB）', '原精度 FP8 343 GB')
+      .replace('原精度（510.3 GB，SSD Engram）', '原精度 510 GB (SSD)')
+      .replace('原精度（MXFP4 258.3 GB／oQ4e 242.9 GB）', '原精度 243–258 GB')
+      .replace('原精度（FP4 165.9 GB／FP8 301.9 GB）', '原精度 166 / 302 GB')
+      .replace('原精度（BF16 59.6 GB／INT4 16.0 GB）', '原精度 60 GB (INT4 16)')
+      .replace('原精度（BF16 113.7 GB／FP8 60.2 GB）', '原精度 60–114 GB')
+      .replace('FP8 786 GB，1M 放不下', '786 GB 放不下')
       .replace('626 GB放不下', '626 GB 放不下')
       .replace('610 GB放不下', '610 GB 放不下')
       .replace('4-bit 約 496 GiB 放不下', '496 GiB 放不下')
@@ -289,22 +302,12 @@
   }
 
   function compactTb41(tb41) {
-    if (!tb41 || tb41 === '—') return null;
+    if (!tb41 || tb41 === '—') return '—';
     return tb41
       .replace('（Claude Code, max）', ' (CC)')
+      .replace('（mini-swe-agent, max）', ' (max)')
       .replace('（mini-swe-agent, xhigh）', ' (xhigh)')
       .replace('（mini-swe-agent, effort: none）', ' (無推理)');
-  }
-
-  function compactAA(aa) {
-    if (!aa || aa === '—') return ['—', null];
-    const idxMatch = aa.match(/Index\s+([\d.]+)/);
-    const main = aa
-      .replace(/（[^）]*）/g, '')
-      .replace(/；.*$/, '')
-      .replace('／', ' · ')
-      .trim();
-    return [main, idxMatch ? 'Index ' + idxMatch[1] : null];
   }
 
   let showAllGate = false;
@@ -312,7 +315,7 @@
     const t = document.getElementById('gate-table');
     if (!t) return;
     t.replaceChildren();
-    const cols = ['模型', '480 GiB', 'DeepSWE v1.1', 'Terminal-Bench', 'Artificial Analysis', '判定'];
+    const cols = ['模型', '480 GiB', 'DeepSWE v1.1', 'Vals TB4.1', 'tbench.ai TB4.1', '判定'];
     t.append(el('thead', null, el('tr', null, cols.map((h) => el('th', { scope: 'col', text: h })))));
     const tb = el('tbody');
     const rows = showAllGate ? P.gate.rows : P.gate.rows.filter((r) => KEY_GATE_MODELS.has(r.name));
@@ -320,10 +323,16 @@
       const [v, label] = GATE_RESULT[r.result];
       const fitCls = r.fit.ok === true ? 'y' : r.fit.ok === false ? 'n' : '';
       const dsCls = r.deepswe.ok === true ? 'y' : r.deepswe.ok === false ? 'n' : '';
-      const hasVals = r.vals && r.vals.v && r.vals.v !== '—';
-      const tb41Short = compactTb41(r.tb41);
-      const tbCls = r.vals && r.vals.ok === false ? 'n' : (r.vals && r.vals.ok === true ? 'y' : '');
-      const [aaMain, aaSub] = compactAA(r.aa);
+      const dsPrefix = r.deepswe.ok === true ? '✓ ' : (r.deepswe.ok === false ? '✕ ' : '');
+      const valsObj = r.valsTb41 || { ok: null, v: '—' };
+      const valsCls = valsObj.ok === true ? 'y' : valsObj.ok === false ? 'n' : '';
+      const valsPrefix = valsObj.ok === true ? '✓ ' : (valsObj.ok === false ? '✕ ' : '');
+      const valsSub = [];
+      if (r.vibeCode && r.vibeCode !== '—') valsSub.push('Vibe ' + r.vibeCode);
+      if (r.valsIndex && r.valsIndex !== '—') valsSub.push('Idx ' + r.valsIndex);
+      const tbObj = (typeof r.tb41 === 'object' && r.tb41) ? r.tb41 : { ok: null, v: r.tb41 || '—' };
+      const tbCls = tbObj.ok === true ? 'y' : tbObj.ok === false ? 'n' : '';
+      const tbPrefix = tbObj.ok === true ? '✓ ' : (tbObj.ok === false ? '✕ ' : '');
       const shortWhy = GATE_SHORT_WHY[r.name] || (r.why ? r.why.slice(0, 18) : '');
 
       const verdictCell = el('td', { class: 'gate-verdict-cell' }, [
@@ -341,17 +350,14 @@
         el('th', { scope: 'row', text: r.name }),
         el('td', { class: 'num ' + fitCls, text: (r.fit.ok ? '✓ ' : '✕ ') + compactFit(r.fit.text) }),
         el('td', { class: 'num ' + dsCls }, [
-          (r.deepswe.ok ? '✓ ' : '✕ ') + r.deepswe.v,
-          r.mercor && r.mercor !== '—' ? el('small', { text: 'Mercor ' + r.mercor.replace('（舊版，見註）', ' (舊版)') }) : null,
+          dsPrefix + r.deepswe.v,
+          r.mercor && r.mercor !== '—' ? el('small', { text: 'Mercor ' + r.mercor }) : null,
         ]),
-        el('td', { class: 'num ' + tbCls }, [
-          hasVals ? 'Vals ' + r.vals.v : (tb41Short ? 'TB4.1 ' + tb41Short : '—'),
-          hasVals && tb41Short ? el('small', { text: 'TB4.1 ' + tb41Short }) : null,
+        el('td', { class: 'num ' + valsCls }, [
+          valsPrefix + valsObj.v,
+          valsSub.length ? el('small', { text: valsSub.join(' · ') }) : null,
         ]),
-        el('td', { class: 'num' }, [
-          aaMain,
-          aaSub ? el('small', { text: aaSub }) : null,
-        ]),
+        el('td', { class: 'num ' + tbCls, text: tbObj.v === '—' ? '—' : tbPrefix + compactTb41(tbObj.v) }),
         verdictCell,
       ]));
     });

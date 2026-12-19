@@ -11,7 +11,7 @@
 (function(){var r=document.documentElement,c;try{c=localStorage.getItem('prime-color-scheme');if(!c){var o=localStorage.getItem('theme');if(o==='light'||o==='dark'){c=o;localStorage.setItem('prime-color-scheme',c);localStorage.removeItem('theme');}}}catch(e){}if(c!=='light'&&c!=='dark')c='auto';r.dataset.colorSchemeChoice=c;r.dataset.colorScheme=c!=='auto'?c:matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';})();
 </script>
 <link rel="stylesheet" href="../assets/prime/prime.css?v=20261217">
-<link rel="stylesheet" href="assets/style.css?v=20261217">
+<link rel="stylesheet" href="assets/style.css?v=20261219">
 <link rel="icon" href="../assets/prime/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../assets/prime/apple-touch-icon.png" sizes="180x180">
 </head>
@@ -64,14 +64,14 @@
       <div class="swiss-cover">
         <div>
           <h1>本機 LLM 硬體與模型規劃</h1>
-          <p class="llm-lead">以 <strong>M5 Ultra 512GB</strong> 承接長程 Coding Agent 與 1M 文件分析（主力 <strong>DeepSeek V4.1 Flash 1214</strong> 原精度＋<strong>oMLX 0.8.5／0.8.6rc2</strong>），搭配現有 <strong>M1 Pro 32GB</strong> 隨身開發與 <strong>RTX 3060 Ti</strong> 轉職批次 RAG／OCR；雙機 256GB 串聯與同預算自組 PC 暫不採用。</p>
-          <p class="llm-scope-note">本頁收錄現行定案、篩選門檻、即時記憶體試算與到貨執行手冊。標記「推估」的數字待 2027/01 到貨實測驗證；支線拆算與歷次變更詳目留存於本機研究筆記庫。</p>
+          <p class="llm-lead">以 <strong>M5 Ultra 512GB</strong> 承接長程 Coding Agent 與 1M 文件分析（主力 <strong>DeepSeek V4.1 Flash 1214</strong> 原精度＋<strong>oMLX 0.8.7 正式版</strong>），搭配現有 <strong>M1 Pro 32GB</strong> 隨身開發與 <strong>RTX 3060 Ti</strong> 轉職批次 RAG／OCR；雙機 256GB 串聯與同預算自組 PC 暫不採用。</p>
+          <p class="llm-scope-note">本頁收錄現行定案、篩選門檻（已移除 Artificial Analysis，改採 Vals TB4.1 與 tbench.ai TB4.1）、即時記憶體試算與到貨執行手冊。標記「推估」的數字待 2027/01 到貨實測驗證；支線拆算與歷次變更詳目留存於本機研究筆記庫。</p>
         </div>
         <div role="group" class="swiss-spec-table" aria-label="規劃檔案規格">
-          <div class="swiss-spec-row"><span class="swiss-spec-key">Updated</span><span class="swiss-spec-val is-signal">2026-12-14</span></div>
+          <div class="swiss-spec-row"><span class="swiss-spec-key">Updated</span><span class="swiss-spec-val is-signal">2026-12-19</span></div>
           <div class="swiss-spec-row"><span class="swiss-spec-key">Primary Rig</span><span class="swiss-spec-val">M5 Ultra 512GB · NT$805,400</span></div>
           <div class="swiss-spec-row"><span class="swiss-spec-key">Primary Model</span><span class="swiss-spec-val">DeepSeek V4.1 Flash 1214</span></div>
-          <div class="swiss-spec-row"><span class="swiss-spec-key">Runtime Stack</span><span class="swiss-spec-val">oMLX 0.8.5（0.8.6rc2）· CED + DSpark</span></div>
+          <div class="swiss-spec-row"><span class="swiss-spec-key">Runtime Stack</span><span class="swiss-spec-val">oMLX 0.8.7 · CED + DSpark</span></div>
           <div class="swiss-spec-row"><span class="swiss-spec-key">Delivery ETA</span><span class="swiss-spec-val">2027-01（2TB SSD）</span></div>
         </div>
       </div>
@@ -102,24 +102,24 @@
             <tr class="pick">
               <th scope="row">M5 Ultra 512GB<small>NT$805,400 · 1.2 TB/s · 2027/01</small></th>
               <td><span class="tag-chip is-primary">主力定案</span></td>
-              <td><strong>DeepSeek V4.1 Flash 1214</strong><small>oQ4e-ngram-mtp（待 1214 量化上架）· Engram 放 SSD · 原生 1M</small></td>
-              <td>oMLX 0.8.5／0.8.6rc2（CED 開、DSpark 開、A8 關、64 GiB 熱 cache）</td>
+              <td><strong>DeepSeek V4.1 Flash 1214</strong><small>1214 oQ4e-ngram-mtp（已上架）· Engram 放 SSD · 原生 1M</small></td>
+              <td>oMLX 0.8.7（必升修 #6571/#6467；CED 開、DSpark 開、A8 關、64 GiB 熱 cache）</td>
               <td class="num">3,000–4,050 / 60–90 <span class="conf" data-c="r">社群回報</span></td>
-              <td>長程 Claude Code 主後端與 1M 文件分析；12/14 同架構升級（TB4.1 61.1）。</td>
+              <td>長程 Claude Code 主後端與 1M 文件分析（tbench 57.0 / Vals TB4.1 45.0）。</td>
             </tr>
             <tr>
               <th scope="row"><button type="button" class="inline-link" data-jump-rig="m1p">M1 Pro 32GB</button><small>公司筆電 · 200 GB/s · 現用中</small></th>
               <td><span class="tag-chip is-ok">日常隨身</span></td>
-              <td><strong>Qwen4-35B-A3B</strong><small>oQ3e-mtp（0.8.6 升 oQ3h-mtp）· RAM 18.1 GB + SSD Offload · 64K</small></td>
-              <td>oMLX 0.8.5（FP16 Activations）；0.8.6rc2 可開 oQh 與 DFlash2</td>
-              <td class="num">250–400 / 22–38 <span class="conf" data-c="e">推估</span></td>
+              <td><strong>Qwen4-35B-A3B</strong><small>oQ3h-mtp（trellis v2，RAM 17 GiB）+ DFlash2 · 觀察 Muse Glimmer 1.5</small></td>
+              <td>oMLX 0.8.7 正式版（FP16 Activations、SSD Offload、免開 Trust Remote Code）</td>
+              <td class="num">250–400 / 28–45 <span class="conf" data-c="e">推估</span></td>
               <td>離線／隨身輕量開發；M5 到貨後轉為純 client。</td>
             </tr>
             <tr>
               <th scope="row"><button type="button" class="inline-link" data-jump-rig="sff">RTX 3060 Ti 8GB</button><small>Windows 小機殼 · 16GB DDR4</small></th>
               <td><span class="tag-chip is-ok">過渡 → 輔助</span></td>
               <td>到貨前：Qwen4 <code>UD-IQ2_S</code> / Qwen3.6 <code>UD-IQ3_XXS</code><small>到貨後：Qwen3-Embedding + PaddleOCR-VL</small></td>
-              <td>llama.cpp b13264+（關 Sysmem Fallback、NVMe mmap）</td>
+              <td>llama.cpp b13517+（關 Sysmem Fallback、NVMe mmap）</td>
               <td class="num">300–850 / 16–24 <span class="conf" data-c="e">推估</span></td>
               <td>到貨前過渡測試；到貨後專跑批次 OCR、切塊與大量 embedding。</td>
             </tr>
@@ -162,12 +162,12 @@
       <div class="sec-head">
         <h2>主力選型與門檻（M5 Ultra 512GB）</h2>
       </div>
-      <p class="sec-dek">所有 512GB 主力候選必須先過三道硬門檻，避免追逐「放不下」或「自報很高、換第三方評測就腰斬」的模型。截至 2026-12-14 共有三個過關候選（主力 DeepSeek 12/14 升級 1214 版）。</p>
+      <p class="sec-dek">所有 512GB 主力候選必須先過三道硬門檻。2026-12-19 起<strong>全面移除 Artificial Analysis</strong>（評測 harness 不支援 compact，首次超出 context 即判 0 分），改以 <strong>Vals TB4.1</strong>（12/17 更新）與 <strong>tbench.ai TB4.1</strong> 驗證。目前正式通過三關的主力候選為 <strong>2 款</strong>（DeepSeek 1214、MiniMax M3.1）；下方並一併收錄 <strong>2 款待定預覽模型</strong>（Mistral 5 Flash、ERNIE 5.5）進試算器方便預估記憶體。</p>
 
       <ol class="rules-strip">
         <li><strong>關卡 1 · 放得下原精度</strong>480 GiB 內至少 4-bit（官方原精度優先），且至少支援 256K context 並留有 prompt cache 空間。</li>
-        <li><strong>關卡 2 · DeepSWE v1.1 自報 ≥ 70</strong>沿用 1017 領先線 77.0 減 7 分為粗篩線（1214 同架構已達 ~83.2；已知 Epoch AI 評該榜含瑕疵題，只做初篩）。</li>
-        <li><strong>關卡 3 · 第三方 ≥ 領先者一半</strong>比對 Vals TB4.0（≥ 20）或 tbench.ai / Artificial Analysis TB4.1（≥ 19），過濾單榜過擬合模型。</li>
+        <li><strong>關卡 2 · DeepSWE v1.1 自報 ≥ 70</strong>維持 70 分粗篩線（DeepSeek 1214 已達 ~83.2；Epoch AI 評該榜有 20.3% 瑕疵題，只做初篩）。</li>
+        <li><strong>關卡 3 · 第三方 TB4.1 ≥ 領先者一半</strong>以 Vals TB4.1（≥ 22.5）或 tbench.ai TB4.1（≥ 28.5）核驗（以 480 GiB 領先者 DeepSeek 1214 的 44.95／56.97 一半計）；已移除 Artificial Analysis，缺兩榜數字者列「待定」。</li>
       </ol>
 
       <div class="candidate-grid" id="model-cards"></div>
@@ -175,38 +175,38 @@
       <div class="toolbar-row">
         <h3>Benchmark 門檻評分表</h3>
         <div class="seg-group" role="group" aria-label="門檻表篩選">
-          <button type="button" data-gate-filter="key" aria-pressed="true">重點 8 款</button>
-          <button type="button" data-gate-filter="all" aria-pressed="false">全部 16 款</button>
+          <button type="button" data-gate-filter="key" aria-pressed="true">重點 10 款</button>
+          <button type="button" data-gate-filter="all" aria-pressed="false">全部 19 款</button>
         </div>
       </div>
 
       <div class="table-wrap" data-keyboard-scroll>
         <table class="spec-table" id="gate-table"></table>
       </div>
-      <p class="note">註：將游標移至任一「判定」標籤可查看完整評析；Epoch AI 評 DeepSWE v1.1 與 Terminal-Bench 4.0 皆含驗證器瑕疵題，各家自報 harness 與 effort 不同，故採多榜交叉判讀。</p>
+      <p class="note">註：將游標移至任一「判定」標籤可查看完整評析；Vals TB4.1 欄下附註 Vals Vibe Code v1.1.1（Vibe）與 Vals Index（Idx）作為輔助參考。2026-12-19 起不再採計 Artificial Analysis（無 compact、超 context 直接判 0 分）。</p>
 
       <h3>四款關鍵淘汰／輔助模型定案</h3>
       <div class="rejected-grid">
         <div class="rejected-item">
-          <div class="rejected-head"><strong>Amazon Ergo（1.1T / 55B active）</strong><span class="tag-chip is-out">本機不可行</span></div>
-          <p>美國開源最強（AA TB4.1 49.0、Index 38.0），但官方 MXFP4 達 626 GB 超出上限 103 GiB，且每 token 須讀 59.8 GB（M5 理論上限僅 16.9 tok/s）。資料可出本機時直接走 Amazon Bedrock。</p>
+          <div class="rejected-head"><strong>Amazon Ergo 1.0（1.1T / 55B active）</strong><span class="tag-chip is-out">本機不可行</span></div>
+          <p>Vals TB4.1 達 49.0（tbench.ai 33.9、Vals Index 57.5），但官方 MXFP4 達 626 GB 超出上限 103 GiB，且每 token 須讀 59.8 GB（M5 理論上限僅 16.9 tok/s）。資料可出本機時直接走 Amazon Bedrock。</p>
         </div>
         <div class="rejected-item">
           <div class="rejected-head"><strong>GLM-5.3-Flash（FP8 343 GB）</strong><span class="tag-chip is-warn">第一緊急備援</span></div>
-          <p>DeepSWE 63.4 未過線，但 Terminal-Bench 與 Claude Code 實戰（AA CA v2.1 38.9）與 DeepSeek 同級且工具鏈最齊。當主力 runtime 出問題時優先頂替。</p>
+          <p>DeepSWE 63.4 未過線且 Vibe Code 偏弱（19.4），但 Vals TB4.1（37.4）與 tbench.ai TB4.1（37.0）皆強過 MiniMax 且工具鏈最齊。當主力 runtime 出問題時優先頂替。</p>
         </div>
         <div class="rejected-item">
           <div class="rejected-head"><strong>Qwen4-35B-A3B（Apache-2.0）</strong><span class="tag-chip is-ok">最強高速輔助</span></div>
-          <p>DeepSWE 61.8 未達 512GB 主力線，但 oMLX 0.8.5 實測 prefill 達 10,640–11,071、decode 247–278 tok/s 且支援視覺影片，取代 Flash-Next 當高速輔助（亦升任 M1 Pro 新主力）。</p>
+          <p>DeepSWE 61.8 未達 512GB 主力線，但 oMLX 實測 prefill 達 10,640–11,071、decode 247–278 tok/s 且支援視覺影片，為 512GB 高速輔助與 M1 Pro 主力；同步關注剛釋出、DeepSWE 74.1 的 Meta Muse Glimmer 1.5（30B Dense）。</p>
         </div>
         <div class="rejected-item">
           <div class="rejected-head"><strong>Inkling 2 Small（594B / 17B）</strong><span class="tag-chip is-out">移出觀察名單</span></div>
-          <p>雖放得下且 DeepSWE 72.1，但三個 Terminal-Bench 榜全崩到 12.6–13.6（DeepSeek 的 1/3），M5 Ultra prefill 更只有 545–1,310 tok/s，冷讀 1M 需約 2 小時。</p>
+          <p>雖放得下且 DeepSWE 72.1，但 Vals TB4.1（12.1）與 tbench.ai（13.0）僅 DeepSeek 1214 的約 1/4，M5 Ultra prefill 更只有 545–1,310 tok/s，冷讀 1M 需約 2 小時。</p>
         </div>
       </div>
 
       <details class="swiss-fold">
-        <summary>展開三款過關候選的詳細架構與規格表<span class="fold-meta">Repo · KV Bytes · 全部官方跑分</span></summary>
+        <summary>展開試算器收錄模型的詳細架構與規格表<span class="fold-meta">4 模型（2 主力 + 2 待定預覽）· Repo · KV Bytes</span></summary>
         <div class="fold-body">
           <div class="table-wrap" data-keyboard-scroll>
             <table class="spec-table" id="model-table"></table>
@@ -222,15 +222,15 @@
       <div class="sec-head">
         <h2>記憶體地圖、互動試算與速度</h2>
       </div>
-      <p class="sec-dek">所有條圖與試算即時由 <code>data.js</code> 計算：單位區分權重檔案（十進位 GB）與記憶體預算（GiB），以 480 GiB 為 GPU 上限紅線。</p>
+      <p class="sec-dek">所有條圖與試算即時由 <code>data.js</code> 計算：單位區分權重檔案（十進位 GB）與記憶體預算（GiB），以 480 GiB 為 GPU 上限紅線。並排圖同時納入 2 款正式主力與 2 款待定預覽方便預估空間。</p>
 
       <div class="plate-box is-top-heavy">
         <div class="plate-head">
-          <span class="plate-title">主力配置記憶體地圖（DeepSeek V4.1 Flash 1214，同 1017 架構）</span>
+          <span class="plate-title">主力配置記憶體地圖（DeepSeek V4.1 Flash 1214）</span>
           <span class="plate-sub" id="hero-map-sub"></span>
         </div>
         <div id="hero-map"></div>
-        <div role="group" class="multiples-wrap" id="multiples" aria-label="三款主力候選記憶體並排"></div>
+        <div role="group" class="multiples-wrap" id="multiples" aria-label="四款試算模型記憶體並排"></div>
       </div>
 
       <div role="group" class="planner-panel" aria-label="互動記憶體試算器">
@@ -241,7 +241,7 @@
         <div class="planner-grid">
           <div class="planner-controls">
             <fieldset class="ctrl-group">
-              <legend>候選模型</legend>
+              <legend>模型（2 主力 + 2 待定預覽）</legend>
               <div class="radio-strip" id="p-model"></div>
             </fieldset>
             <fieldset class="ctrl-group">
@@ -290,7 +290,7 @@
         <figure class="chart-plate" id="chart-ttft">
           <figcaption>
             <strong>256K 冷啟動首字耗時（秒，無 Cache 命中）</strong>
-            <span>依 Prefill 範圍換算；DeepSeek 32K–195K 社群上傳分快慢兩群（3,000–4,050）</span>
+            <span>依 Prefill 範圍換算；DeepSeek 32K–195K A8 關分快慢兩群（3,000–4,050）</span>
           </figcaption>
           <div class="chart-body"></div>
           <details class="tv"><summary>檢視表格數據</summary></details>
@@ -300,16 +300,16 @@
       <div class="quant-rules">
         <div class="quant-box">
           <h3>量化原則：維持官方原精度，不重壓</h3>
-          <p>三個過關候選的官方權重原生就是 MXFP4／NVFP4 experts。DeepSeek 選 <code>oQ4e-ngram-mtp</code> 並將 203 GB FP8 Engram 放 SSD（RAM 僅佔 288 GiB）；MiniMax 與 ERNIE 直接載入官方 QAT 檔，無須再做有損重壓。</p>
+          <p>四款試算模型的官方權重原生皆為 MXFP4／NVFP4 experts。DeepSeek 1214 選 <code>oQ4e-ngram-mtp</code> 並將 203 GB FP8 Engram 放 SSD（RAM 僅佔 288 GiB，12/19 實測 195K 峰值 292 GB）；MiniMax、Mistral 5 Flash 與 ERNIE 5.5 皆保持原生 experts 精度。</p>
         </div>
         <div class="quant-box is-warn">
-          <h3>為何不用 Unsloth Dynamic v3.1 當主力</h3>
-          <p>Unsloth 高精度檔以非官方 type 43 存 MXFP8 Engram，主線 <code>llama.cpp</code> b12000 起會靜默輸出亂碼（#31385），且 #30944 prompt cache bug 尚未在 Metal 驗證；低 bit 版雖平均分接近，但逐 token 偏差大，512GB 沒理由犧牲精度。</p>
+          <h3>為何不用 Unsloth GGUF 當主力</h3>
+          <p>Unsloth 12/15 上架的 1214 GGUF 雖已把 <code>UD-Q4_K_XL</code>／<code>Q8_0</code> Engram 改為標準 <code>Q8_0</code>（208.9 GB），但 <code>UD-Q8_K_XL</code> 原檔仍用非官方 type 43 MXFP8（主線亂碼 #31385），且 <code>llama.cpp #30944</code> prompt cache 錯字 bug 至 12/19 仍未在 Metal 驗證。</p>
         </div>
       </div>
 
       <details class="swiss-fold">
-        <summary>展開全部量化方案細表（RAM / SSD / Runtime / 速度）<span class="fold-meta">3 模型 · 11 種方案</span></summary>
+        <summary>展開全部量化方案細表（RAM / SSD / Runtime / 速度）<span class="fold-meta">4 模型 · 13 種方案</span></summary>
         <div class="fold-body">
           <div class="table-wrap" data-keyboard-scroll>
             <table class="spec-table" id="quant-table"></table>
@@ -330,13 +330,13 @@
       <div role="group" class="stack-strip" aria-label="主力推論堆疊">
         <div class="stack-step">
           <span class="stack-num">LAYER 01</span>
-          <strong>oMLX 0.8.5／0.8.6rc2</strong>
-          <p>三款主力與 Qwen4 全原生支援、內建 MLX 0.32.5 與 #5693；0.8.6rc2 新增 oQh trellis 量化與動態驗證 DFlash。</p>
+          <strong>oMLX 0.8.7 正式版</strong>
+          <p>必升版本：修 1214 短 prompt BOS-sink 崩潰（#6571）、並發 subagent 共享 prefix（#6465）、3 項安全修補，並原生支援 NemoChonk、oQh v2 與 DFlash。</p>
         </div>
         <div class="stack-step">
           <span class="stack-num">LAYER 02</span>
           <strong>CED Prefill 開 · A8 關</strong>
-          <p>0.8.0 起 CED 預設開啟（後 20 層尾端 128 token）；lossy 的 A8 prefill 維持關閉。</p>
+          <p>0.8.6+ 修掉 CED 跨 chunk 累積誤差（#6467）且把 28K SSD snapshot 從 393 MiB 壓到 31 MiB（#6477）；lossy 的 A8 prefill 維持關閉。</p>
         </div>
         <div class="stack-step">
           <span class="stack-num">LAYER 03</span>
@@ -355,7 +355,7 @@
           <thead>
             <tr>
               <th scope="col">Server</th>
-              <th scope="col">三主力支援</th>
+              <th scope="col">四模型支援</th>
               <th scope="col">SSD Cache</th>
               <th scope="col">Anthropic API</th>
               <th scope="col">定位與取捨</th>
@@ -363,46 +363,46 @@
           </thead>
           <tbody>
             <tr class="pick">
-              <th scope="row">oMLX<small>0.8.5 正式 / 0.8.6rc2 · Apache-2.0</small></th>
+              <th scope="row">oMLX<small>v0.8.7（12/18）· Apache-2.0</small></th>
               <td class="y">✓ 全支援</td>
               <td class="y">✓ RAM＋SSD</td>
               <td class="y">✓ 含 WebSearch</td>
-              <td><strong>主力。</strong>支援 DeepSeek、MiniMax、ERNIE 5.5 與 Qwen4；0.8.6rc2 新增 oQh trellis v2（KL 降 ~40%）與動態 DFlash 加速。</td>
+              <td><strong>主力。</strong>DeepSeek 1214、MiniMax、Mistral 5 NemoChonk、ERNIE 5.5 與 Qwen4 全原生支援；0.8.7 必升修 #6571/#6467/#6605，且 Qwen4／ERNIE 5.5 已免開 Trust Remote Code（#6458）。</td>
             </tr>
             <tr>
-              <th scope="row">Ollama MLX<small>v0.40.22（12/05）· MIT</small></th>
-              <td class="p">△ 僅 DeepSeek</td>
+              <th scope="row">Ollama MLX<small>v0.40.24 / 0.40.25-rc0 · MIT</small></th>
+              <td class="p">△ DS + NemoChonk</td>
               <td class="y">✓ 自動分頁</td>
-              <td class="y">✓ <code>launch claude</code></td>
-              <td><strong>新開箱備案。</strong>原生 Apple Silicon MLX 跑 <code>deepseek-v4.1-flash</code>（建議 512GB，目前標籤 1017-mxfp8）並自動將不活躍對話分頁到 SSD；微調控制少於 oMLX。</td>
+              <td class="y">✓ <code>launch claude/pi</code></td>
+              <td><strong>開箱備案。</strong>已上架 <code>deepseek-v4.1-flash:763b-a16b-1214-mxfp8</code>（511 GB MLX）並自動 SSD 對話分頁；0.40.25-rc0 補進 MLX NemoChonk 與 Muse Glimmer 1.5。微調控制少於 oMLX。</td>
             </tr>
             <tr>
-              <th scope="row">DwarfStar ds4<small>antirez main · MIT</small></th>
-              <td class="p">△ 僅 DeepSeek</td>
+              <th scope="row">TensorFold<small>v1.4.6（12/18）+ Mac App</small></th>
+              <td class="p">△ DS + NemoChonk</td>
+              <td class="p">△ 基本</td>
+              <td class="n">✕ 或未驗</td>
+              <td><strong>精度對照新備案。</strong>1.4.5 正式在 macOS 發行檔內建 <code>tensorfold-dsv41</code> 並可直讀 raw safetensors NVMe Engram；1.4.6 加 Metal 4 bit-exact NemoChonk 與 Auto-Tuner HUD。</td>
+            </tr>
+            <tr>
+              <th scope="row">DwarfStar ds4<small>antirez main（12/19）· MIT</small></th>
+              <td class="p">△ DS + NemoChonk</td>
               <td class="y">✓ <code>--kv-disk-dir</code></td>
               <td class="y">✓</td>
-              <td><strong>DeepSeek 備案。</strong>DSML 工具呼叫逐 byte 重播最穩；需加 <code>--mtp-exact-sampling</code>，prefill 慢於 oMLX。</td>
+              <td><strong>DeepSeek 備案。</strong>DSML 工具呼叫逐 byte 重播最穩（12/18–19 新增 Mistral 5）；需加 <code>--mtp-exact-sampling</code>，prefill 慢於 oMLX 且 1214 打包未上架。</td>
             </tr>
             <tr>
-              <th scope="row">llama.cpp<small>b13264（12/14）· MIT</small></th>
+              <th scope="row">llama.cpp<small>b13517（12/19）· MIT</small></th>
               <td class="p">△ 皆有缺口</td>
               <td class="p">△ 手動 slot</td>
               <td class="p">△ <code>id_slot</code></td>
-              <td><strong>對照基準（也是 3060 Ti 主力）。</strong>DeepSeek #30944 cache bug 與 ERNIE #31925 仍開著、#30357 以 not_planned 關閉、MiniMax Metal NVFP4 尚無實測。</td>
+              <td><strong>對照基準（3060 Ti 主力）。</strong>已支援 NemoChonk 與 Muse Glimmer 1.5；但 DeepSeek #30944 cache bug、#26157 MXFP8 CPU 與 ERNIE #31925 至 12/19 仍開著。</td>
             </tr>
             <tr>
-              <th scope="row">mlx-vlm server<small>0.8.4（12/07）· MIT</small></th>
-              <td class="p">△ MiniMax 為主</td>
-              <td class="y">✓</td>
-              <td class="y">✓</td>
-              <td><strong>觀察。</strong>MiniMax／Qwen4／Ergo 正式支援，DeepSeek 全尺寸 DSML 尚無人驗證，ERNIE PR 已關閉未合併。</td>
-            </tr>
-            <tr>
-              <th scope="row">TensorFold / Splash / Strata<small>1.4.2+App / 1.8.1 / 0.2.31</small></th>
-              <td class="p">△ 實驗或受限</td>
+              <th scope="row">Splash / mlx-vlm / Strata<small>1.8.2 / 0.8.5 / 0.2.35</small></th>
+              <td class="p">△ 缺 DS 或受限</td>
               <td class="p">△ Splash 強</td>
-              <td class="n">✕ 或未驗</td>
-              <td><strong>暫不作 512GB 主力。</strong>TensorFold 1.4.2 加 Metal 4 NAX 與 Mac App 1.0.2（DeepSeek 仍實驗）；Splash 1.8.1 跑 Qwen4 極快且有 NVFP4 KV／Runtime LoRA，但 DeepSeek PR #619 未合併；Strata 0.2.31 Mac 版 DeepSeek 仍限 ≤ 2-bit。</td>
+              <td class="p">△ 依工具</td>
+              <td><strong>暫不作 512GB 主力。</strong>Splash 1.8.2 支援 Qwen4 <code>oQh v2</code> 且長 context host 開銷降 90%，但 DeepSeek PR #619 仍未合併；mlx-vlm 0.8.5 未驗全尺寸 DSML；Strata 0.2.35 加 NemoChonk Nano，Mac DeepSeek 仍限 ≤ 2-bit。</td>
             </tr>
           </tbody>
         </table>
@@ -422,7 +422,7 @@
           <input class="step-check" type="checkbox" id="chk-s1">
           <div>
             <label class="step-title" for="chk-s1">1. 確認並鎖定 480 GiB Wired Limit（LaunchDaemon）</label>
-            <p class="step-desc">先查預設值（macOS 27.2 約 480 GB），確認後寫成 LaunchDaemon 避開閒置 2 秒卡頓（#4040）；oMLX 0.8.5 已預設開啟 residency refresh（#5693），不需再手動加環境變數。</p>
+            <p class="step-desc">先查預設值（macOS 27.2 約 480 GB），確認後寫成 LaunchDaemon 避開閒置 2 秒卡頓（#4040）；oMLX ≥ 0.8.5 已預設開啟 residency refresh（#5693），不需再手動加環境變數。</p>
             <pre class="cmd-block" data-keyboard-scroll role="region" aria-label="指令區塊，可左右捲動">sysctl iogpu.wired_limit_mb
 sudo sysctl iogpu.wired_limit_mb=491520</pre>
           </div>
@@ -431,21 +431,21 @@ sudo sysctl iogpu.wired_limit_mb=491520</pre>
           <input class="step-check" type="checkbox" id="chk-s2">
           <div>
             <label class="step-title" for="chk-s2">2. 確認 Neural Accelerator（NAX）已啟用</label>
-            <p class="step-desc">確認 MLX ≥ 0.32.5（oMLX 0.8.5 內建）；若跑 llama.cpp 對照，須 b10733 以上且 log 出現 <code>has tensor = true</code>。</p>
+            <p class="step-desc">確認 oMLX 內建 MLX ≥ 0.32.5（MLX 0.33.0 已釋出，含 Int8 NAX 路徑）；若跑 llama.cpp 對照，須 log 出現 <code>has tensor = true</code>。</p>
           </div>
         </li>
         <li data-step-id="s3">
           <input class="step-check" type="checkbox" id="chk-s3">
           <div>
             <label class="step-title" for="chk-s3">3. 規劃 2TB 內建 SSD 空間</label>
-            <p class="step-desc">三主力合計約 930 GB（DeepSeek 512 + MiniMax 252 + ERNIE FP4 166 GB），再留 100–200 GB 給 SSD prompt cache 與 GLM 備援（343 GB）。冷備份放外接 TB5 SSD，不要直接從外接碟跑模型。</p>
+            <p class="step-desc">兩款正式主力合計約 765 GB（DeepSeek 1214 512 GB + MiniMax 252 GB）；若再放 Mistral 5 Flash（243 GB）、ERNIE 5.5 FP4（166 GB）與 GLM 備援（343 GB）合計約 1.52 TB，另留 150–250 GB 給 SSD prompt cache（oMLX 0.8.7 #6477 已大幅瘦身 CED snapshot）。冷備份放外接 TB5 SSD，不要直接從外接碟跑模型。</p>
           </div>
         </li>
         <li data-step-id="s4">
           <input class="step-check" type="checkbox" id="chk-s4">
           <div>
-            <label class="step-title" for="chk-s4">4. 安裝 oMLX ≥ 0.8.5（或 0.8.6 正式版）並啟動 DeepSeek 1214 主力配置</label>
-            <p class="step-desc">優先載入 <code>1214</code> 版 <code>oQ4e-ngram-mtp</code>（或同精度 <code>oQh</code>；若尚未上架先用 <code>1017</code> 驗機），開 Engram SSD offload、DSpark 預設深度 5、熱層 cache 64 GiB、CED 開且確認 log 印出 <code>CED prefill enabled: decoder tail 128</code>、A8 維持關閉，並調長 Keep GPU Awake After Requests。</p>
+            <label class="step-title" for="chk-s4">4. 安裝 oMLX ≥ 0.8.7 並啟動 DeepSeek 1214 主力配置</label>
+            <p class="step-desc">直接載入 <code>mlx-community/DeepSeek-V4.1-Flash-1214-oQ4e-ngram-mtp</code>（務必用 0.8.7 以上以含 #6571 BOS-sink 與 #6467 CED 修正），開 Engram SSD offload、DSpark 預設深度 5、熱層 cache 64 GiB、CED 開、A8 維持關閉，並調長 Keep GPU Awake After Requests。</p>
           </div>
         </li>
         <li data-step-id="s5">
@@ -458,22 +458,22 @@ sudo sysctl iogpu.wired_limit_mb=491520</pre>
         <li data-step-id="s6">
           <input class="step-check" type="checkbox" id="chk-s6">
           <div>
-            <label class="step-title" for="chk-s6">6. 換第二／三候選與 ds4 跑同一組 Trace</label>
-            <p class="step-desc">依序跑 MiniMax M3.1 Flash 官方權重、ERNIE 5.5 Flash Preview 官方 FP4（開 Trust Remote Code）與 GLM-5.3-Flash 8-bit 備援，並用 ds4 跑一次 DeepSeek MXFP4 GGUF 對照。</p>
+            <label class="step-title" for="chk-s6">6. 換第二候選、待定預覽與備援跑同一組 Trace</label>
+            <p class="step-desc">依序跑 MiniMax M3.1 Flash 官方權重、Mistral 5 Flash <code>oQ4e-mtp</code>（開 Memory Saving 省視覺 3.3 GB）、ERNIE 5.5 Flash Preview 官方 FP4（0.8.7 起免開 Trust Remote Code）與 GLM-5.3-Flash 8-bit 備援，並用 TensorFold 1.4.6 或 Ollama MLX 做一次精度對照。</p>
           </div>
         </li>
         <li data-step-id="s7">
           <input class="step-check" type="checkbox" id="chk-s7">
           <div>
             <label class="step-title" for="chk-s7">7. 驗證 256K 與 1M 長 Context 正確性</label>
-            <p class="step-desc">做多文件檢索與 needle 測試，對照官方 API 輸出，確認 CED 與長 context 沒有掉細節。</p>
+            <p class="step-desc">做多文件檢索與 needle 測試，對照官方 API 輸出，確認 0.8.7 修正後的 CED 與長 context 沒有掉細節。</p>
           </div>
         </li>
         <li data-step-id="s8">
           <input class="step-check" type="checkbox" id="chk-s8">
           <div>
             <label class="step-title" for="chk-s8">8. 接 Claude Code CLI 並檢查 DSML 安全性</label>
-            <p class="step-desc">使用 CLI ≥ 2.1.346（Desktop app 會忽略非 claude 模型 ID）。測試讀取含 <code>&lt;｜DSML｜</code> 字串的檔案不會誤觸發工具呼叫，並確認 parallel tool calling 與失敗工具呼叫不陷入重試迴圈。</p>
+            <p class="step-desc">使用 CLI ≥ 2.1.353（Desktop app 會忽略非 claude 模型 ID）。測試讀取含 <code>&lt;｜DSML｜</code> 與 <code>&lt;/think&gt;</code> 字串的檔案不會誤觸發工具或截斷（0.8.7 #6553），並確認 parallel tool calling 與多 subagent 共享 prefix（#6465）運作正常。</p>
             <pre class="cmd-block" data-keyboard-scroll role="region" aria-label="指令區塊，可左右捲動">export CLAUDE_CODE_MAX_CONTEXT_TOKENS=1048576
 export CLAUDE_STREAM_IDLE_TIMEOUT_MS=1800000
 export CLAUDE_CODE_AUTO_MODE_SERVER=0</pre>
@@ -483,7 +483,7 @@ export CLAUDE_CODE_AUTO_MODE_SERVER=0</pre>
           <input class="step-check" type="checkbox" id="chk-s9">
           <div>
             <label class="step-title" for="chk-s9">9. 補回 M5 Ultra 512GB 實測數據到 data.js</label>
-            <p class="step-desc">尤其補齊 MiniMax 官方權重 M5 實測與 DeepSeek 256K+ prefill，查明 32K–195K 快慢兩群成因，並把 <code>data.js</code> 信心標記改為實測（<code>m</code>）。</p>
+            <p class="step-desc">補齊 DeepSeek 1214 A8 關的 256K+ prefill、MiniMax 官方權重首筆 M5 實測與 Mistral 5 Flash M5 實測，查明 32K–195K 快慢兩群成因，並把 <code>data.js</code> 信心標記改為實測（<code>m</code>）。</p>
           </div>
         </li>
         <li data-step-id="s10">
@@ -509,7 +509,7 @@ export CLAUDE_CODE_AUTO_MODE_SERVER=0</pre>
         <button type="button" role="tab" id="rt-m1p" data-rig-tab="m1p" aria-controls="rp-m1p" aria-selected="true" tabindex="0">
           <span class="rt-k">Company Laptop · 現用</span>
           <span class="rt-t">M1 Pro 32GB</span>
-          <span class="rt-s">Qwen4-35B-A3B oQ3e / oQ3h</span>
+          <span class="rt-s">Qwen4 oQ3h + DFlash2 / 觀察 Glimmer 1.5</span>
         </button>
         <button type="button" role="tab" id="rt-sff" data-rig-tab="sff" aria-controls="rp-sff" aria-selected="false" tabindex="-1">
           <span class="rt-k">Windows SFF · 過渡 → 輔助</span>
@@ -526,7 +526,7 @@ export CLAUDE_CODE_AUTO_MODE_SERVER=0</pre>
       <!-- Panel 1: M1 Pro 32GB -->
       <div class="rig-panel" id="rp-m1p" role="tabpanel" aria-labelledby="rt-m1p" data-rig-panel="m1p">
         <h3>M1 Pro 32GB：日常輕量主力（開 IDE 壓在 20–22 GB）</h3>
-        <p class="sec-dek">瓶頸在算力（200 GB/s、無 NAX、無原生 bf16）而非容量。在 oMLX 務必開啟 <strong>Float16 Activations</strong>（實測 prefill 42 → 70–74 tok/s）；macOS 15 以前若預設 21.3 GiB 過緊，可下 <code>sudo sysctl iogpu.wired_limit_mb=24576</code>。</p>
+        <p class="sec-dek">瓶頸在算力與頻寬（200 GB/s、無 NAX、無原生 bf16）而非容量。在 oMLX 務必開啟 <strong>Float16 Activations</strong>（12/19 M1 Max 24c 實測開 FP16 prefill 由 472–512 拉升至 697–741 tok/s）；macOS 15 以前若預設 21.3 GiB 過緊，可下 <code>sudo sysctl iogpu.wired_limit_mb=24576</code>。</p>
 
         <div class="table-wrap" data-keyboard-scroll>
           <table class="spec-table">
@@ -534,18 +534,25 @@ export CLAUDE_CODE_AUTO_MODE_SERVER=0</pre>
               <tr>
                 <th scope="col">模型與量化</th>
                 <th scope="col">RAM / SSD</th>
-                <th scope="col">關鍵分數</th>
+                <th scope="col">關鍵分數（非 AA）</th>
                 <th scope="col">預估速度（tok/s）</th>
                 <th scope="col">角色</th>
               </tr>
             </thead>
             <tbody>
               <tr class="pick">
-                <th scope="row">Qwen4-35B-A3B<small>oQ3e-mtp（0.8.6 升 oQ3h-mtp）· Apache-2.0</small></th>
-                <td class="num">18.1 GB RAM<small>+12.8 GB SSD PLE · oQ3h 不含 n-gram 16.94 GiB（KL 降 38–43%）</small></td>
-                <td>DeepSWE <strong>61.8</strong> · AA TB4.1 <strong>21.2</strong> · FC2 16.1</td>
-                <td class="num">P 250–400 / D 22–38+ <span class="conf" data-c="e">推估</span></td>
-                <td><span class="verdict" data-v="rec">新日常主力</span></td>
+                <th scope="row">Qwen4-35B-A3B<small>oQ3h-mtp（trellis v2）+ DFlash2 · Apache-2.0</small></th>
+                <td class="num">16.9 GiB RAM<small>+12.8 GB SSD PLE；KL 比 oQ3e 降 38–43% 逼近 oQ4e</small></td>
+                <td>DeepSWE <strong>61.8</strong>（Meta 表重測 63.0）· NL2Repo <strong>51.7</strong></td>
+                <td class="num">P 250–400 / D 28–45 <span class="conf" data-c="e">推估</span></td>
+                <td><span class="verdict" data-v="rec">日常主力</span></td>
+              </tr>
+              <tr>
+                <th scope="row">Meta Muse-Glimmer-1.5-30B<small>官方 QAD INT4 / Q4_K + DFlash2 · 12/18 · Apache-2.0</small></th>
+                <td class="num">~17.6 GB RAM<small>主幹 15.7 GB + DFlash2 1.88 GB；64K BF16 KV 僅 0.81 GiB</small></td>
+                <td>DeepSWE <strong>74.1</strong> · ALE <strong>39.7</strong> · OSWorld <strong>32.1</strong>（缺第三方）</td>
+                <td class="num">無 draft 10–12 / 開 DFlash 待測 <span class="conf" data-c="e">推估</span></td>
+                <td><span class="verdict" data-v="watch">強勁觀察對手</span></td>
               </tr>
               <tr>
                 <th scope="row">Qwen3.6-35B-A3B<small>oQ3.5e-mtp · Apache-2.0</small></th>
@@ -557,7 +564,7 @@ export CLAUDE_CODE_AUTO_MODE_SERVER=0</pre>
               <tr>
                 <th scope="row">Qwen3.8-27B Dense<small>MLX 4-bit</small></th>
                 <td class="num">~16 GB RAM<small>僅限 ≤ 8K 問答</small></td>
-                <td>AA TB4.1 5.6（與 Inkling 2 Mini 已被 Qwen4 超越）</td>
+                <td>DeepSWE 49.1（已被 Qwen4 與 Muse Glimmer 1.5 全面超越）</td>
                 <td class="num">P 52–74 / D 10–11 <span class="conf" data-c="r">社群回報</span></td>
                 <td><span class="verdict" data-v="no">不適合作主力</span></td>
               </tr>
@@ -567,16 +574,17 @@ export CLAUDE_CODE_AUTO_MODE_SERVER=0</pre>
 
         <h4>上機與接 Claude Code 要點</h4>
         <ul class="bullet-list">
-          <li><strong>先確認公司政策與權限：</strong>確認 GPU 核數（14/16）、macOS 版本、IT 是否允許裝 oMLX 0.8.5（或 0.8.6rc2）與下載約 31 GB 權重。</li>
-          <li><strong>oMLX 載入開關與 0.8.6 升級：</strong>正式版 0.8.5 跑 <code>Qwen4-35B-A3B-oQ3e-mtp</code> 打開 <strong>Trust Remote Code</strong>、<strong>SSD N-gram Offload</strong> 與 <strong>Float16 Activations</strong>（勿裝 <code>oQ4e</code>，開 IDE 易進 swap）。<strong>0.8.6rc2 起</strong>可直上 <code>Jundot/Qwen4-35B-A3B-oQ3h-mtp</code>（trellis v2 同大小 KL 降 38–43% 逼近 <code>oQ4e</code>）並改掛 <code>RadixArk/Qwen4-35B-A3B-Dflash2</code>（decode 比 0.8.5 MTP 最高快 44%+16%）。</li>
-          <li><strong>Claude Code 設定：</strong>鎖定 <code>CLAUDE_CODE_MAX_CONTEXT_TOKENS=65536</code>（快滿手動 <code>/compact</code>）；Qwen4 已修掉中途 <code>system</code> 報錯免換模板，短任務可調 <code>reasoning_effort: low</code> 或 <code>off</code> 省 decode 時間。</li>
+          <li><strong>先確認公司政策與權限：</strong>確認 GPU 核數（14/16）、macOS 版本、IT 是否允許裝 oMLX 0.8.7 與下載約 30 GB 權重。</li>
+          <li><strong>oMLX 0.8.7 正式版直上 <code>oQ3h</code> + DFlash2：</strong>下載 <code>Jundot/Qwen4-35B-A3B-oQ3h-mtp</code> 並搭配 <code>RadixArk/Qwen4-35B-A3B-Dflash2</code>（decode 比 0.8.5 MTP 最高快 44%+16%），打開 <strong>SSD N-gram Offload</strong> 與 <strong>Float16 Activations</strong>；0.8.7 起（#6458）已透過 hash pin 載入 tokenizer，<strong>不再需要手動開啟 Trust Remote Code</strong>（勿裝 <code>oQ4e</code>，開 IDE 易進 swap）。</li>
+          <li><strong>何時換測 Muse Glimmer 1.5：</strong>若偏重複雜程式除錯（DeepSWE 74.1 vs Qwen4 61.8）且不在意 dense 模型較慢的 prefill，待 oMLX 補上 <code>muse_glimmer</code> 1.5 支援（目前 llama.cpp b13517 與 Ollama 0.40.25-rc0 先行）並實測 DFlash2 在 M1 Pro 上可否站上 ≥ 20 tok/s 後再評估切換。</li>
+          <li><strong>Claude Code 設定：</strong>鎖定 <code>CLAUDE_CODE_MAX_CONTEXT_TOKENS=65536</code>（CLI 自動壓縮門檻最低 100K，64K 情境快滿須手動 <code>/compact</code>）；短任務可調 <code>reasoning_effort: low</code> 或 <code>off</code> 省 decode 時間。</li>
         </ul>
       </div>
 
       <!-- Panel 2: RTX 3060 Ti 8GB -->
       <div class="rig-panel" id="rp-sff" role="tabpanel" aria-labelledby="rt-sff" data-rig-panel="sff" hidden>
         <h3>RTX 3060 Ti 8GB 小機殼：兩階段分工（過渡編碼 → 批次 RAG／OCR）</h3>
-        <p class="sec-dek">Ryzen 5 3600X ＋ 16GB DDR4 ＋ RTX 3060 Ti（CUDA 可用 7,838 MiB）。務必在 NVIDIA 控制面板對 <code>llama-server.exe</code> 設定 <strong>Prefer No Sysmem Fallback</strong>，避免溢位靜默降速 3–6 倍；執行時關瀏覽器。</p>
+        <p class="sec-dek">Ryzen 5 3600X ＋ 16GB DDR4 ＋ RTX 3060 Ti（CUDA 可用 7,838 MiB）。務必在 NVIDIA 控制面板對 <code>llama-server.exe</code> 設定 <strong>Prefer No Sysmem Fallback</strong>，避免溢位靜默降速 3–6 倍；執行時關瀏覽器（下載 release 時同時抓 <code>win-cpu</code> 與 <code>win-cuda</code> 兩包才會有 <code>llama-server.exe</code>）。</p>
 
         <div class="table-wrap" data-keyboard-scroll>
           <table class="spec-table">
@@ -592,13 +600,13 @@ export CLAUDE_CODE_AUTO_MODE_SERVER=0</pre>
               <tr class="pick">
                 <th scope="row">到貨前 · 編碼首測</th>
                 <td><strong>Qwen4-35B-A3B</strong> <code>UD-IQ2_S</code>（或 <code>XS</code>）</td>
-                <td>llama.cpp b13264+：11.52 GB Engram 放 NVMe SSD，主幹 14.0 GB 進 RAM＋VRAM，免換模板（12/07 官方已更新 MTP 權重）</td>
+                <td>llama.cpp b13517+：11.52 GB Engram 放 NVMe SSD，主幹 14.0 GB 進 RAM＋VRAM，免換模板（含 12/08 更新 MTP）</td>
                 <td class="num">P 300–850 / D 16–24 <span class="conf" data-c="e">推估</span></td>
               </tr>
               <tr>
                 <th scope="row">到貨前 · 免 SSD 對照</th>
                 <td><strong>Qwen3.6-35B-A3B</strong> <code>UD-IQ3_XXS</code>（13.21 GB）</td>
-                <td>llama.cpp b13264+：~10 層 experts 放 VRAM，其餘 RAM（若 SSD 非 NVMe 則選這支）</td>
+                <td>llama.cpp b13517+：~10 層 experts 放 VRAM，其餘 RAM（若 SSD 非 NVMe 則選這支）</td>
                 <td class="num">P 350–1,000 / D 16–26 <span class="conf" data-c="e">推估</span></td>
               </tr>
               <tr class="pick">
@@ -617,20 +625,20 @@ export CLAUDE_CODE_AUTO_MODE_SERVER=0</pre>
           </table>
         </div>
 
-        <h4>llama.cpp b13264+ 啟動指令（Qwen4-35B-A3B）</h4>
+        <h4>llama.cpp b13517+ 啟動指令（Qwen4-35B-A3B）</h4>
         <pre class="cmd-block">llama-server -m Qwen4-35B-A3B-UD-IQ2_S-00001-of-00002.gguf --alias qwen4-35b-a3b \
   --host 0.0.0.0 --port 8080 --api-key &lt;自訂&gt; -ngl 99 --n-cpu-moe 32 \
   --load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU \
   --spec-type draft-mtp --spec-draft-n-max 2 -c 65536 -ctk q8_0 -ctv q8_0 \
   -np 1 -b 2048 -ub 1024 --ctx-checkpoints 12 --cache-ram 2048 \
   --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0</pre>
-        <p class="note">註：不適用 oMLX Prefill Accelerator（7.65 GiB 扣 6 GiB 保留後放不進 1 層 DeepSeek）。不追蹤已停止更新的 Betelgeuse（需 12GB VRAM）與需全進 VRAM 的 TensorFold。</p>
+        <p class="note">註：剛釋出的 Muse Glimmer 1.5（30B Dense，Q4 15.7 GB）需全參讀 DDR4，在 8GB VRAM + 16GB RAM 上速度遠遜於 3B active 的 Qwen4 MoE，故不納入此機。另不適用 oMLX Prefill Accelerator（7.65 GiB 扣保留後放不進 1 層 DeepSeek），也不追蹤 Betelgeuse 與 TensorFold。</p>
       </div>
 
       <!-- Panel 3: 2x M5 Ultra 256GB -->
       <div class="rig-panel" id="rp-duo" role="tabpanel" aria-labelledby="rt-duo" data-rig-panel="duo" hidden>
         <h3>兩台 M5 Ultra 256GB 串聯：暫不採用（維持單機 512GB）</h3>
-        <p class="sec-dek">雖然兩台總價只多 NT$4,780（雙倍 160 GPU 核），但三款主力候選全放得進單台 512GB，而雙機在主力 DeepSeek 的 decode 幾乎沒加速、且穩定性與 cache 驗證仍不足。</p>
+        <p class="sec-dek">雖然兩台總價只多 NT$4,780（雙倍 160 GPU 核），但主力與待定預覽模型全放得進單台 512GB，而雙機在主力 DeepSeek 的 decode 幾乎沒加速、且穩定性與 cache 驗證仍不足。</p>
 
         <div class="table-wrap" data-keyboard-scroll>
           <table class="spec-table">
@@ -669,11 +677,11 @@ export CLAUDE_CODE_AUTO_MODE_SERVER=0</pre>
         <h4>何時重新評估（任一成立即重看）</h4>
         <ul class="bullet-list">
           <li><strong>實測速度過線：</strong>兩台 M5 Ultra 走 JACCL 跑 DeepSeek 實測 decode ≥ 1.3× 單機，且確認 CED 在叢集有效。</li>
-          <li><strong>叢集穩定性到位：</strong>oMLX #5221（TP 啟動 GPU timeout）修好、對端行程被殺不卡死（#3910），並有兩台 256GB 長時間實跑回報。</li>
+          <li><strong>叢集穩定性到位：</strong>oMLX #5221（TP 啟動 GPU timeout）修好，並有兩台 256GB 長時間實跑回報。</li>
           <li><strong>Prefill Accelerator 成熟：</strong>單台 512GB 外加一台 Mac 輔助機（不碰叢集斷線），實測 DeepSeek 64K prefill ≥ 1.3× 加速。</li>
           <li><strong>Apple／Claris Harbor 公開：</strong>同時具備 Anthropic API、多格＋SSD prompt cache、自訂 checkpoint 與斷線自動恢復。</li>
         </ul>
-        <p class="note">完整 2× TB5 RDMA 串聯步驟保留於本機 <code>reports/兩台 M5 Ultra 256GB 串聯.md</code>。另同預算全新自組 PC（12/01 納入 <code>05yuki/yuzuri</code> 重評後）因台灣全新保固 DDR5 價位與頻寬限制，維持不考慮。</p>
+        <p class="note">完整 2× TB5 RDMA 串聯步驟留存於本機研究報告。另同預算全新自組 PC（12/01 重評後）因台灣全新保固 DDR5 價位與頻寬限制，維持不考慮。</p>
       </div>
     </div>
   </section>
@@ -684,31 +692,31 @@ export CLAUDE_CODE_AUTO_MODE_SERVER=0</pre>
       <div class="sec-head">
         <h2>追蹤雷達與近期更新</h2>
       </div>
-      <p class="sec-dek">整理四台硬體還沒驗證完的項目、上游 issue 與重評條件；歷史 14 次完整變更日誌留存於本機研究筆記。</p>
+      <p class="sec-dek">整理四台硬體還沒驗證完的項目、上游 issue 與重評條件；歷次完整變更日誌留存於本機研究筆記。</p>
 
       <div class="radar-grid">
         <div class="radar-col">
           <h3>待實機驗證</h3>
           <ul>
-            <li><strong>M5 Ultra 512GB：</strong>待 <code>DeepSeek-V4.1-Flash-1214</code> 社群量化檔上架；到貨後補 256K+ prefill 實測、32K–195K 快慢兩群原因、MiniMax 官方權重首筆 M5 實測與 480 GiB wired limit。</li>
-            <li><strong>M1 Pro 32GB：</strong>Qwen4-35B-A3B 在 M1 上開 FP16＋SSD offload 實測（比較 0.8.5 <code>oQ3e-mtp</code> vs 0.8.6 <code>oQ3h</code> + DFlash2）；確認公司 IT 政策。</li>
-            <li><strong>RTX 3060 Ti：</strong>確認 SSD 是否為 NVMe、Windows 版本與 RAM 速度；並測 Qwen4 <code>UD-IQ2_S</code> vs Qwen3.6 <code>UD-IQ3_XXS</code>。</li>
+            <li><strong>M5 Ultra 512GB：</strong>到貨後補 DeepSeek 1214（A8 關）256K+ prefill 與快慢兩群成因、MiniMax 官方原檔與 Mistral 5 Flash 首筆 M5 實測，並確認 480 GiB wired limit。</li>
+            <li><strong>M1 Pro 32GB：</strong>實測 oMLX 0.8.7 跑 Qwen4 <code>oQ3h-mtp</code> + DFlash2（FP16＋SSD offload），並追蹤 Muse Glimmer 1.5 30B 的 DFlash2 實測速度；確認公司 IT 政策。</li>
+            <li><strong>RTX 3060 Ti：</strong>確認 SSD 是否為 NVMe、Windows 版本與 RAM 速度；用 b13517+ 並排測 Qwen4 <code>UD-IQ2_S</code> vs Qwen3.6 <code>UD-IQ3_XXS</code>。</li>
           </ul>
         </div>
         <div class="radar-col">
           <h3>追蹤上游 Issue</h3>
           <ul>
-            <li><strong>oMLX 0.8.6 &amp; #4981：</strong>追蹤 0.8.6 正式版（<code>oQh</code> trellis v2、動態 DFlash、#6241 sparse KV SSD paging），並於 512GB 實機確認 #5693 解決 #4981 watchdog panic。</li>
-            <li><strong>llama.cpp #30944 / #26157：</strong>DeepSeek 重用 prompt cache 錯字與 MXFP8 CPU 仍開著、Metal 未驗證；#30357 已以 not_planned 關閉，#24055/#25592 仍開著。</li>
-            <li><strong>Splash #619 / oMLX #5221：</strong>Splash DeepSeek 支援尚未合併；雙機 TP 啟動 GPU timeout（#5221）未解。</li>
+            <li><strong>oMLX #4981 / #5221 / #6241：</strong>實機確認 #5693 解決 #4981 watchdog panic；追蹤雙機 TP timeout（#5221）、sparse KV SSD paging（#6241）與 NemoChonk tool name bug（#6647）。</li>
+            <li><strong>llama.cpp #30944 / #26157：</strong>DeepSeek cache 錯字與 MXFP8 CPU 至 12/19 仍開著、Metal 未驗證；ERNIE #31925 與 hybrid checkpoint #24055/#25592 仍開著。</li>
+            <li><strong>Splash #619 / oMLX Glimmer：</strong>Splash DeepSeek PR #619 12/17 有更新但仍未合併；追蹤 oMLX 何時補上 Muse Glimmer 1.5 支援。</li>
           </ul>
         </div>
         <div class="radar-col">
-          <h3>模型與授權觀察</h3>
+          <h3>待定模型與新家族觀察</h3>
           <ul>
-            <li><strong>DeepSeek 1214 第三方榜：</strong>追蹤 Artificial Analysis、tbench.ai、Vals 補測 1214 分數，與 <code>mlx-community</code>／Unsloth 1214 量化檔。</li>
-            <li><strong>ERNIE 5.5 Flash：</strong>目前仍為 Preview（12/07 小更新），追蹤正式版權重與 Vals／tbench.ai 跑分。</li>
-            <li><strong>Qwen4 家族：</strong>若釋出 100B–400B 級 MoE 且原精度 ≤ 480 GiB，立刻重評 512GB 主力（Kimi K3.1 Pro 2.78T 與 MiniMax M4 2.74T 皆放不下）。</li>
+            <li><strong>Mistral 5 Flash（NemoChonk 422B）：</strong>已收入試算器，待登上 Vals TB4.1／tbench.ai（或官方補非 AA 評測）再決定是否正式晉升主力。</li>
+            <li><strong>ERNIE 5.5 Flash &amp; Muse Glimmer 1.5：</strong>移除 AA 後皆缺 Vals／tbench.ai 跑分；追蹤 ERNIE 正式版與 Muse Glimmer 1.5 獨立評測。</li>
+            <li><strong>Qwen4 更大尺寸與 GLM-5.4：</strong>追蹤 Qwen4 100B–400B 級 MoE 或 GLM-5.4 釋出開源權重（Kimi K3.1 Pro 2.78T 與 MiniMax M4 2.74T 皆遠超 512GB）。</li>
           </ul>
         </div>
       </div>
@@ -716,16 +724,16 @@ export CLAUDE_CODE_AUTO_MODE_SERVER=0</pre>
       <h3>最近三次重點更新</h3>
       <ul class="changelog-list">
         <li>
+          <time datetime="2026-12-19">2026-12-19</time>
+          <div><strong>全面移除 Artificial Analysis、收錄 Mistral 5 Flash 試算與 oMLX 0.8.7 升級：</strong>因 AA 評測 harness 不會 compact 且首次超 context 即判 0 分，全面移出改採 Vals TB4.1（12/17 更新）與 tbench.ai TB4.1。DeepSeek 1214 第三方全補齊（tbench 57.0、Vals TB4.1 45.0、Vals Index 61.5）且 <code>oQ4e-ngram-mtp</code> 與 Ollama <code>1214-mxfp8</code> 已上架；ERNIE 5.5 與 12/17 新發佈的 <strong>Mistral 5 Flash（NemoChonk 422B）</strong> 因缺非 AA 評測改列「待定」並納入互動試算器；12/18 <strong>Meta Muse Glimmer 1.5 30B</strong>（DeepSWE 74.1）列入觀察；工具全面升至 <strong>oMLX 0.8.7</strong>（必升修 1214 BOS-sink #6571 與 CED 累積誤差 #6467）、MLX 0.33.0、TensorFold 1.4.6、Ollama 0.40.24/25-rc0、Splash 1.8.2、Strata 0.2.35 與 llama.cpp b13517。</div>
+        </li>
+        <li>
           <time datetime="2026-12-14">2026-12-14</time>
-          <div><strong>DeepSeek V4.1 Flash 1214 升級與工具大巡查：</strong>DeepSeek 1214 同架構（0-byte config 差異、510.3 GB）將 TB4.1 推升至 61.1（+21.9）、DeepSWE High ~83.2 並加入 parallel tool calling；oMLX 0.8.6rc2 推出 <code>oQh</code> trellis v2（Qwen4 oQ3h KL 降 38–43%）與動態 DFlash 加速；Ollama v0.40.22 正式原生 MLX 支援 DeepSeek＋SSD conversation paging；Splash 1.8.1、TensorFold 1.4.2+Mac App、Strata 0.2.31 與 llama.cpp b13264 同步納入。</div>
+          <div><strong>DeepSeek V4.1 Flash 1214 升級與工具巡查：</strong>DeepSeek 1214 同架構（0-byte config 差異、510.3 GB）大幅推升 coding agent 表現並加入 parallel tool calling；oMLX 0.8.6rc2 推出 <code>oQh</code> trellis v2 與動態 DFlash；Ollama v0.40.22 正式原生 MLX 支援 DeepSeek＋SSD conversation paging。</div>
         </li>
         <li>
           <time datetime="2026-12-04">2026-12-04</time>
-          <div><strong>Qwen4-35B-A3B 與 oMLX 0.8.5 正式版：</strong>Qwen4-35B-A3B（DeepSWE 61.8、AA TB4.1 21.2）升任 M1 Pro 新日常主力、512GB 最強高速輔助與 3060 Ti 優先實測首選；oMLX 0.8.5 正式納入 ERNIE 5.5、Qwen4 與 #5693 修正；llama.cpp b12973 合併 Qwen4 原生支援。</div>
-        </li>
-        <li>
-          <time datetime="2026-12-02">2026-12-02</time>
-          <div><strong>Amazon Ergo 出局、ERNIE 5.5 過門檻：</strong>核對 Amazon Ergo（1.1T / 55B）626 GB 放不下且每 token 讀 59.8 GB 移出本機規劃；ERNIE 5.5 Flash Preview 憑 AA 獨立跑分勝過 MiniMax 且 165.9 GB 過關升為第三候選。</div>
+          <div><strong>Qwen4-35B-A3B 與 oMLX 0.8.5 正式版：</strong>Qwen4-35B-A3B（DeepSWE 61.8、NL2Repo 51.7）升任 M1 Pro 日常主力、512GB 最強高速輔助與 3060 Ti 優先實測首選；oMLX 0.8.5 正式納入 ERNIE 5.5、Qwen4 與 #5693 修正；llama.cpp 合併 Qwen4 原生支援。</div>
         </li>
       </ul>
 
@@ -744,13 +752,13 @@ export CLAUDE_CODE_AUTO_MODE_SERVER=0</pre>
 <footer class="swiss-footer">
   <div class="swiss-footer-inner">
     <span>JIMMY-PRIME // LOCAL LLM</span>
-    <span>UPDATED <time datetime="2026-12-14">2026-12-14</time></span>
+    <span>UPDATED <time datetime="2026-12-19">2026-12-19</time></span>
     <a href="../">← 回到全部作品</a>
   </div>
 </footer>
 
 <script defer src="../assets/prime/prime.js?v=20261217"></script>
-<script src="assets/data.js?v=20261214"></script>
-<script src="assets/app.js?v=20261217"></script>
+<script src="assets/data.js?v=20261219"></script>
+<script src="assets/app.js?v=20261219"></script>
 </body>
 </html>
