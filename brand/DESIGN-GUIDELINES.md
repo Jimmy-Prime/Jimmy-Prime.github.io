@@ -27,11 +27,11 @@
 1. **雙模式紙面與展板**：
    - **淺色（預設 · 礦物灰白）**：底色 `--ground: #f2f3f0`、展板 `--plate: #ffffff`、微底 `--tint: #e7e9e4`、細線 `--rule: #cdd1cb`、主結構線 `--rule-heavy: #111312`、墨字 `--ink: #111312`／`--ink-body: #232725`。
    - **深色（暗房石墨）**：底色 `--ground: #111312`、展板 `--plate: #171a18`、微底 `--tint: #202422`、細線 `--rule: #2a2f2c`、主結構線 `--rule-heavy: #dfe4dd`、墨白 `--ink: #f1f3ef`／`--ink-body: #cfd4cd`。
-2. **單一國際橘紅重點色**：淺色 `--signal: #c93d18`（反白深底上 `--signal-on-inv: #ff8c69`）；深色 `--signal: #e66843`（反白亮底上 `--signal-on-inv: #b5320f`）。僅用於品牌小方塊、重點數字、連結、active 指標與關鍵標籤，不濫用。
+2. **單一古銅黃銅重點色（對齊 Dashboard Prime Vault）**：淺色 `--signal: #8a631f`（反白深底上 `--signal-on-inv: #e5c57f`）；深色 `--signal: #d4b36f`（反白亮底上 `--signal-on-inv: #785517`）。僅用於品牌小方塊、重點數字、連結、active 指標與關鍵標籤，不濫用。警示狀態 `--status-warning` 改採暖陶土橘（淺 `#b54b1b`／深 `#e88958`），與主色和危險紅拉開區隔。
 3. **字型體系**：自架 `IBM Plex Sans`（variable 400–700，39 KB）＋ `IBM Plex Mono`（400/500/600，各 ~10 KB），中文落到系統黑體（`PingFang TC`、`Noto Sans TC`、`Microsoft JhengHei`）。禁止外部 Google Fonts、禁止文字漸層（`background-clip: text`）、禁止全站斜體。
 4. **銳利建築幾何**：容器與展板採 `2px–4px` 銳利圓角（`--radius-xs: 2px`、`--radius-sm: 4px`）；以 `1px solid var(--rule)` 與 `2px solid var(--rule-heavy)` 取代模糊大陰影與肥厚圓角卡片；禁止卡片左側單邊粗色條（`border-left >= 2.5px`）。
 5. **去裝飾誠實排版**：除非順序本身承載必要資訊（如施工步驟、排行榜名次），否則**不在作品目錄或章節前硬加無意義的 `01 / 02 / 03` 編號**，也不在標題上疊加無意義眉標（eyebrow）。
-6. **統一頂列與頁尾**：全寬 `50px` 黏性頂列 `.swiss-bar`（左端`26px` 石墨底 JP 字標，J 上方保留橘紅方塊＋站名路徑，右端精簡導覽＋外觀 popover 鈕；全頁最多 1 層 sticky 頂列）；頁尾 `.swiss-footer` 以 `2px solid var(--rule-heavy)` 收尾。
+6. **統一頂列與頁尾**：全寬 `50px` 黏性頂列 `.swiss-bar`（左端`26px` 石墨底 JP 字標，J 上方保留香檳黃銅方塊＋站名路徑，右端精簡導覽＋外觀 popover 鈕；全頁最多 1 層 sticky 頂列）；頁尾 `.swiss-footer` 以 `2px solid var(--rule-heavy)` 收尾。
 
 ---
 
