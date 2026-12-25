@@ -104,35 +104,99 @@
     mesh(rods,hex,steel,x,-1.5,-20);
     mesh(rods,cap,steel,x,1,-20);
   });
-  // Proposed base: open back for the harness, two drilled rails and removable feet.
+  // Slim wall-hugging 2040+2020 aluminum extrusion base (660 x 110 x 80 mm) + 8 mm acrylic adapter plate.
   const base = new T.Group();
   frame.add(base);
-  const shell = new T.MeshPhongMaterial({color:0x637484,shininess:20});
-  const deck = new T.Shape();
-  deck.moveTo(-323,-75);
-  deck.lineTo(323,-75);
-  deck.lineTo(323,30);
-  for(const x of [...columns].reverse()){
-    deck.lineTo(x+7,30);
-    deck.lineTo(x+7,14);
-    deck.lineTo(x-7,14);
-    deck.lineTo(x-7,30);
+  const alu = new T.MeshPhongMaterial({color:0x272e35, specular:0x8fa1b3, shininess:45});
+  const slotMat = new T.MeshPhongMaterial({color:0x12161a, shininess:10});
+  const bracketMat = new T.MeshPhongMaterial({color:0x667482, specular:0xd8e2ec, shininess:35});
+  const padMat = new T.MeshPhongMaterial({color:0x15181b, shininess:8});
+  const adapterMat = new T.MeshPhongMaterial({color:0xb5d7e1, transparent:true, opacity:.34, depthWrite:false,
+    specular:0xffffff, shininess:70, side:T.DoubleSide});
+
+  // 8 mm acrylic adapter plate: 660 x 72 mm (Z in [-30, +42] -> shape Y in [-42, +30]), 14 open rear notches (R3).
+  const adp = new T.Shape();
+  adp.moveTo(-326,-42);
+  adp.lineTo(326,-42);
+  adp.absarc(326,-38,4,-Math.PI/2,0,false);
+  adp.lineTo(330,26);
+  adp.absarc(326,26,4,0,Math.PI/2,false);
+  for (const x of [...columns].reverse()) {
+    adp.lineTo(x+7,30);
+    adp.lineTo(x+7,17);
+    adp.absarc(x+4,17,3,0,-Math.PI/2,true);
+    adp.lineTo(x-4,14);
+    adp.absarc(x-4,17,3,-Math.PI/2,-Math.PI,true);
+    adp.lineTo(x-7,30);
   }
-  deck.lineTo(-323,30);
-  deck.closePath();
-  for(const x of holes){
+  adp.lineTo(-326,30);
+  adp.absarc(-326,26,4,Math.PI/2,Math.PI,false);
+  adp.lineTo(-330,-38);
+  adp.absarc(-326,-38,4,Math.PI,Math.PI*1.5,false);
+  adp.closePath();
+  for (const x of holes) {
     const bore = new T.Path();
     bore.absarc(x,20,3,0,Math.PI*2,true);
-    deck.holes.push(bore);
+    adp.holes.push(bore);
   }
-  const rail = new T.ExtrudeGeometry(deck,{depth:10,bevelEnabled:false}).rotateX(-Math.PI/2);
-  mesh(base,rail,shell,0,-10,0);
-  mesh(base,rail,shell,0,-63,0);
-  mesh(base,new T.BoxGeometry(646,43,10),board,0,-31.5,70);
-  for(const x of [-329,329]) mesh(base,new T.BoxGeometry(12,80,150),shell,x,-40,0);
-  for(const x of holes) {
-    mesh(base,hex,steel,x,-66.5,-20);
-    mesh(base,new T.CylinderGeometry(5.5,5.5,1,20),steel,x,-63.5,-20);
+  const mountPts = [[-320,32],[-180,32],[0,32],[180,32],[320,32],[-320,12],[320,12]];
+  for (const [x,z] of mountPts) {
+    const mh = new T.Path();
+    mh.absarc(x,-z,2.75,0,Math.PI*2,true);
+    adp.holes.push(mh);
+  }
+  const adpGeo = new T.ExtrudeGeometry(adp,{depth:8,curveSegments:12,bevelEnabled:false}).rotateX(-Math.PI/2);
+  mesh(base,adpGeo,adapterMat,0,-8,0);
+
+  // 13x OD16 fender washers + M5 nyloc nuts directly underneath the 8 mm adapter plate (zero pinch).
+  const fender = new T.CylinderGeometry(8,8,1.5,20);
+  for (const x of holes) {
+    mesh(base,fender,steel,x,-8.75,-20);
+    mesh(base,hex,steel,x,-12,-20);
+  }
+
+  // 7x M5x14 socket-head bolts + washers fastening the adapter plate outside the stack footprint.
+  const m5Washer = new T.CylinderGeometry(5,5,1,16);
+  const m5Head = new T.CylinderGeometry(4.25,4.25,3,16);
+  for (const [x,z] of mountPts) {
+    mesh(base,m5Washer,steel,x,0.5,z);
+    mesh(base,m5Head,steel,x,2.5,z);
+  }
+
+  // 2040 flat top beam (660 x 20 x 40 mm), 2x 2040 posts (40 mm), 2020 bottom tie rail (620 mm), 2x 2020 feet (110 mm).
+  mesh(base,new T.BoxGeometry(660,20,40),alu,0,-18,22);
+  mesh(base,new T.BoxGeometry(660,5,0.6),slotMat,0,-18,42.1);
+  mesh(base,new T.BoxGeometry(660,5,0.6),slotMat,0,-18,1.9);
+  mesh(base,new T.BoxGeometry(620,20,20),alu,0,-78,32);
+  mesh(base,new T.BoxGeometry(620,5,0.6),slotMat,0,-78,42.1);
+  for (const sx of [-1,1]) {
+    const xPost = sx*320;
+    mesh(base,new T.BoxGeometry(20,40,40),alu,xPost,-48,22);
+    mesh(base,new T.BoxGeometry(20,20,110),alu,xPost,-78,15);
+    mesh(base,new T.BoxGeometry(0.6,5,110),slotMat,sx*330.1,-78,15);
+    mesh(base,new T.BoxGeometry(18,2,18),padMat,xPost,-89,-29);
+    mesh(base,new T.BoxGeometry(18,2,18),padMat,xPost,-89,59);
+  }
+
+  // 12x 2020 cast aluminum L-brackets (20 x 20 x 18 mm gussets).
+  const tri = new T.Shape();
+  tri.moveTo(0,0); tri.lineTo(20,0); tri.lineTo(0,20); tri.closePath();
+  const gussetGeo = new T.ExtrudeGeometry(tri,{depth:18,bevelEnabled:false}).translate(0,0,-9);
+  function addGusset(x,y,z,rx,ry,rz) {
+    const g = mesh(base,gussetGeo,bracketMat,x,y,z);
+    g.rotation.set(rx,ry,rz);
+  }
+  for (const sx of [-1,1]) {
+    // 4x top beam <-> vertical posts (inner X face, front & rear T-slots)
+    for (const z of [12,32]) {
+      addGusset(sx*310,-28,z,0,sx<0?0:Math.PI,-Math.PI/2);
+    }
+    // 4x vertical posts <-> bottom feet (front & rear Z faces)
+    addGusset(sx*320,-68,42,0,-Math.PI/2,0);
+    addGusset(sx*320,-68,2,0,Math.PI/2,0);
+    // 4x bottom front tie rail <-> bottom feet (horizontal X-Z plane)
+    addGusset(sx*310,-78,42,Math.PI/2,sx<0?0:Math.PI,0);
+    addGusset(sx*310,-78,22,-Math.PI/2,sx<0?0:Math.PI,0);
   }
   byId('base').onclick=e=>{
     base.visible=!base.visible;
@@ -154,7 +218,7 @@
     });
     rods.position.y=top+4+gap;
     base.position.y=-top-gap;
-    frame.position.y=base.visible ? 36 : Math.max(0,32-2*gap);
+    frame.position.y=base.visible ? 42 : Math.max(0,32-2*gap);
     bars.forEach(bar=>bar.position.set(bar.position.x,plate/2+9.5*pitch-height/2,-24.5-gap*3));
     for(const {pane,pixel,beam,c,r} of leds) {
       const on = lights && r<levels[c];
@@ -167,10 +231,10 @@
     const aspect = canvas.clientWidth/canvas.clientHeight;
     // Fit the projected envelope at every orientation, even when the stack is open.
     const sin=Math.abs(Math.sin(yaw)), cos=Math.abs(Math.cos(yaw));
-    const depth=Math.max(base.visible ? 150 : 50,50+gap*6);
-    const projectedHeight=(2*top+86+2*gap)*Math.cos(tilt)
-      +(670*sin+depth*cos)*Math.abs(Math.sin(tilt));
-    const w = 1.1*Math.max(670*cos+depth*sin,projectedHeight*aspect,480)/zoom;
+    const depth=Math.max(base.visible ? 110 : 50,50+gap*6);
+    const projectedHeight=(2*top+96+2*gap)*Math.cos(tilt)
+      +(660*sin+depth*cos)*Math.abs(Math.sin(tilt));
+    const w = 1.1*Math.max(660*cos+depth*sin,projectedHeight*aspect,480)/zoom;
     Object.assign(camera,{left:panX-w/2,right:panX+w/2,top:panY+w/2/aspect,bottom:panY-w/2/aspect});
     camera.position.set(Math.sin(yaw)*Math.cos(tilt)*1200,Math.sin(tilt)*1200,Math.cos(yaw)*Math.cos(tilt)*1200);
     camera.lookAt(0,0,0);

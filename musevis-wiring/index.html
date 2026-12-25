@@ -151,6 +151,11 @@
 .sheet svg .res-body { fill: #d8c29a; stroke: var(--fg); stroke-width: 1.5 }
 .sheet svg .rb-yellow { fill: #d4ae28 } .sheet svg .rb-violet { fill: #7d3fae } .sheet svg .rb-brown { fill: #7b4a22 } .sheet svg .rb-gold { fill: #b38b2d }
 .sheet svg .cap-band { fill: #c3cdd3; stroke: none } .sheet svg text.cap-mark { fill: #2c3338; font-weight: 600 }
+.sheet table.base-bom { min-width: 540px }
+.sheet table.base-bom :is(th, td):first-child { width: 26% }
+.sheet table.base-bom :is(th, td):nth-child(3) { width: 12%; text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums }
+.sheet table.base-bom :is(th, td):last-child { width: 30% }
+details .table-scroll { margin-top: 16px }
 @media (max-width: 960px) {
   #build .step { grid-template-columns: minmax(0,1fr) }
   #layout, #checklist { padding-block: 30px }
@@ -255,7 +260,7 @@ details p+p {margin-top:16px}
 <div class="controls">
 <div class="ctl-group" role="group" aria-label="視角"><span class="ctl-lbl">視角</span><button type="button" class="swiss-btn" id="home" aria-pressed="true">復位</button><button type="button" class="swiss-btn" id="front" aria-pressed="false">正面</button><button type="button" class="swiss-btn" id="rear" aria-pressed="false">背面</button><button type="button" class="swiss-btn" id="top" aria-pressed="false">俯視</button></div>
 <div class="ctl-group" role="group" aria-label="縮放"><span class="ctl-lbl">縮放</span><button type="button" class="swiss-btn" id="minus" aria-label="縮小">−</button><span id="zoomVal" class="zoom-val" aria-live="polite">1.0×</span><button type="button" class="swiss-btn" id="plus" aria-label="放大">＋</button></div>
-<div class="ctl-group" role="group" aria-label="顯示"><span class="ctl-lbl">顯示</span><button type="button" class="swiss-btn" id="light" aria-pressed="true">模擬燈光</button><button type="button" class="swiss-btn" id="base" aria-pressed="true">底座草案</button></div>
+<div class="ctl-group" role="group" aria-label="顯示"><span class="ctl-lbl">顯示</span><button type="button" class="swiss-btn" id="light" aria-pressed="true">模擬燈光</button><button type="button" class="swiss-btn" id="base" aria-pressed="true">鋁擠型底座</button></div>
 <label>展開板層 <input type="range" id="explode" min="0" max="100" value="0" aria-label="展開板層" aria-valuetext="0%"><output id="explodeVal" for="explode">0%</output></label>
 </div></div>
 <p id="fallback" hidden>瀏覽器未啟用 WebGL，請參考下方疊板尺寸、接線總圖與 10 步驟施工圖解。</p>
@@ -270,10 +275,20 @@ details p+p {margin-top:16px}
 <p class="hint">深底代表背光板，淺底代表間隔板，單位 mm。相鄰兩輪共用交界的背光板。</p>
 <p>19 個間隙排六輪，最後再墊 4＋5 mm。共需 <strong>8 mm 背光板 20 片、4 mm 間隔板 25 片、5 mm 間隔板 13 片</strong>，總高 325 mm。兩張間隔板圖合計只有 19 片，雷切時須依板厚重新排版。</p>
 <p>以第一顆 LED 對準最下層中心，理論最大偏差為 0.33 mm。先量實際板厚並乾疊試光，確認最上層仍對準再固定。每段燈條長約 333.3 mm，上下端要留出焊墊空間。</p>
-<details open><summary>雷切輪廓與底座草案</summary>
-<p>背光板 625 × 50 mm，前緣開 13 道 5 × 40 mm 長槽。間隔板 595 × 10 mm，置中貼齊後緣。背面 14 道 10 × 2.5 mm 凹槽相距 45 mm，燈珠朝前，燈條背面朝外。</p>
-<p>13 支 400 mm 螺條穿過 Ø6 mm 孔，頂端鎖圓蓋螺母。模型暫用 M5，頂端預留 4 mm，底下剩 71 mm。底座外形暫定 670 × 150 × 80 mm，後方開放，兩層橫板避開燈條，下橫板底面距板疊 63 mm，留 8 mm 裝墊片和螺母。</p>
-<p>底座尚未打樣。加工前要核對螺紋咬合、燈條厚度、接頭淨空和抗傾倒穩定性。鎖緊時避免壓裂壓克力。模型省略跳線與電源線束。</p></details>
+<details open><summary>雷切輪廓與靠牆鋁擠型底座</summary>
+<p>背光板 625 × 50 mm，前緣開 13 道 5 × 40 mm 長槽。間隔板 595 × 10 mm，置中貼齊後緣。背面 14 道 10 × 2.5 mm 凹槽相距 45 mm，燈珠朝前，燈條背面朝外。20 層背光板、38 片間隔板與 13 支 400 mm 鋼螺條總重約 <strong>7.2–7.6 kg</strong>，重心略偏後。</p>
+<p>底座改採<strong>歐標 2040＋2020 黑陽極鋁擠型框架</strong>（660 × 110 × 80 mm）配 1 片 <strong>8 mm 壓克力轉接板</strong>（660 × 72 mm），加 2 mm 止滑墊共高 90 mm。單支 660 mm 2040 平放頂梁直接托住燈柱，跨距變形僅約 0.26 mm，免除全壓克力底座長期潛變與鎖緊夾裂的風險。靠牆配置背面只凸出燈柱 15 mm 留線距、正面凸出 45 mm，前方傾倒角約 18.2°。</p>
+<p>13 支 400 mm 螺條穿過 Ø6 mm 孔，頂端鎖圓蓋螺母，底部改用 <strong>OD16 大平墊片＋尼龍防鬆螺母直鎖轉接板底面</strong>，不須裁切螺條，底端懸空距桌面約 20 mm。轉接板後方開 14 道 14 × 16 mm（R3）開放槽讓 LED 燈條與 JST 2P 插頭直落，並以 7 顆 M5 × 14 mm 螺絲於板疊投影外鎖上 2040 頂梁（免沉頭）。模型省略跳線與電源線束。</p>
+<div class="table-scroll" data-keyboard-scroll role="region" aria-label="靠牆鋁擠型底座裁切與五金清單，可左右捲動"><table class="base-bom"><caption>底座裁切與五金清單（1 套）</caption><thead><tr><th scope="col">項目</th><th scope="col">規格／尺寸</th><th scope="col">數量</th><th scope="col">備註</th></tr></thead><tbody>
+<tr><td>2040 頂梁（平放）</td><td>歐標 2040 黑陽極，長 660 mm</td><td>1 支</td><td>40 寬 × 20 高，免攻牙</td></tr>
+<tr><td>2040 左右立柱</td><td>歐標 2040 黑陽極，長 40 mm</td><td>2 支</td><td>與頂梁齊寬，鋁框總高 80 mm</td></tr>
+<tr><td>2020 底部前拉桿</td><td>歐標 2020 黑陽極，長 620 mm</td><td>1 支</td><td>抗左右搖晃，兼固定 Pico／線束</td></tr>
+<tr><td>2020 左右腳座</td><td>歐標 2020 黑陽極，長 110 mm</td><td>2 支</td><td>後凸 15 mm 靠牆、前凸 45 mm</td></tr>
+<tr><td>雷切轉接板</td><td>8 mm 澆鑄壓克力 660 × 72 mm</td><td>1 片</td><td>14 道開放後槽（R3）、13 螺孔、7 固定孔</td></tr>
+<tr><td>2020 L 型角碼與滑塊</td><td>20×20 mm 角碼 12 顆＋M5 T 型螺母 31 顆＋M5×8 螺絲 24 支</td><td>1 組</td><td>建議角碼買 15 顆、螺母買 40 顆備用</td></tr>
+<tr><td>轉接板與螺條緊固件</td><td>M5×14 內六角＋墊片 7 組；OD16 大墊片＋防鬆螺母 13 組</td><td>1 組</td><td>5 mm 轉接板改 M5×10；螺條螺母依 M5／M6 選</td></tr>
+<tr><td>端蓋與止滑墊</td><td>2040 端蓋 2＋2020 端蓋 4＋2 mm 矽膠墊 4</td><td>1 組</td><td>貼腳座底面防刮並增高 2 mm</td></tr>
+</tbody></table></div></details>
 </div></section>
 <section id="layout">
 <div class="swiss-band">
@@ -389,13 +404,13 @@ details p+p {margin-top:16px}
 <footer class="swiss-footer">
   <div class="swiss-footer-inner">
     <span>JIMMY-PRIME // MUSEVIS FULL SCHEMATIC</span>
-    <span>UPDATED <time datetime="2026-12-15">2026-12-15</time></span>
+    <span>UPDATED <time datetime="2026-12-25">2026-12-25</time></span>
     <a href="../">← 回到全部作品</a>
   </div>
 </footer>
 <script src="../assets/prime/prime.js?v=20261217" defer></script>
 <script defer src="three.min.js"></script>
-<script defer src="model.js?v=20261217"></script>
+<script defer src="model.js?v=20261225"></script>
 <script>
 (function(){
   var KEY='musevis-wiring-steps';
