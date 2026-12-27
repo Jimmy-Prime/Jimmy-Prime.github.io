@@ -507,6 +507,15 @@ def check_page(html_path: Path, site_root: Path, errors: list[str], warnings: li
     if not parser.has_footer or not parser.footer_has_link:
         warnings.append(f"[{rel}] B16: missing .swiss-footer/.prime-footer or link inside footer")
 
+    if rel == "index.html":
+        rows = len(re.findall(r'class="[^"]*\bidx-row\b', text))
+        leaves = len(re.findall(r'class="[^"]*\bidx-leaf\b', text))
+        has_rules = len(re.findall(r'main:has\(\.idx-list\s+li:nth-child\(\d+\)', text))
+        if rows != leaves or rows != has_rules:
+            errors.append(
+                f"[{rel}] B17: homepage catalogue mismatch (idx-row={rows}, idx-leaf={leaves}, :has={has_rules})"
+            )
+
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)

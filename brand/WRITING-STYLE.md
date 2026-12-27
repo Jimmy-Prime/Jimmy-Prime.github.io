@@ -55,7 +55,7 @@
 
 - **技術文章（`reading`）**：全面套用本規範（`musevis/`、`wristscape/`、`agent-gateway/`、`montage-pipeline/`、`multi-agent-architecture/`）。
 - **施工圖與工具頁（`schematic` / `instrument`）**：維持精簡直接的操作與規格說明即可（參考 `musevis-wiring/`、`thsr/`）。
-- **調查報告（`huang-senate-hearing/`）**：屬查證與評論專題，維持中立查證體，不套用個人筆記口氣。
+- **調查報告（`huang-senate-hearing/`、`lutnick-senate-hearing/`、`ai-lab-controversies/`）**：屬查證與評論專題，維持中立查證體，不套用個人筆記口氣。
 
 ---
 

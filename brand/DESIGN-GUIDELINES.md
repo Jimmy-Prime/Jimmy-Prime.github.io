@@ -42,7 +42,7 @@
 | 原型 | 對應頁面 | 專屬版面結構 | 正文行高與欄寬 |
 | --- | --- | --- | --- |
 | **`index`**（檔案總目） | `index.html` | 左側站名與索引摘要、右側 JP 字標 檔案夾圖。下方三欄：日期與分類、標題與摘要、格式與 `OPEN ↗`。`≤800px` 改單欄。 | 摘要 `15 / 1.75`，`max-width: 74ch` |
-| **`reading`**（深度閱讀／調查報告） | `musevis/`、`wristscape/`、`agent-gateway/`、`montage-pipeline/`、`multi-agent-architecture/`、`huang-senate-hearing/` | 封面雙欄規格表，長標題可在同一 `h1` 內用 `.swiss-subtitle` 分主副標。左欄章節標題寬 `280px`，右欄正文最寬 `680px`。寬圖表與雙欄逐字稿可占滿版心。 | 正文 `16 / 1.84`、`letter-spacing: 0.01em` |
+| **`reading`**（深度閱讀／調查報告） | `musevis/`、`wristscape/`、`agent-gateway/`、`montage-pipeline/`、`multi-agent-architecture/`、`huang-senate-hearing/`、`lutnick-senate-hearing/`、`ai-lab-controversies/`（`anthropic-controversies/` 保留舊網址轉址） | 封面雙欄規格表，長標題可在同一 `h1` 內用 `.swiss-subtitle` 分主副標。左欄章節標題寬 `280px`，右欄正文最寬 `680px`。寬圖表與雙欄逐字稿可占滿版心。 | 正文 `16 / 1.84`、`letter-spacing: 0.01em` |
 | **`schematic`**（硬體施工圖） | `musevis-wiring/`（`wiring.html` 保留舊網址轉址） | 封面規格與安全說明、3D 組裝模型、全寬 SVG 施工圖與故障排除表。 | 正文 `16 / 1.84`，表格與標號 `tabular-nums` |
 | **`instrument`**（瀏覽器工具） | `melvor-idle-2/`、`local-llm/`、`thsr/`、`twin-cat-town/` | 篩選列、數據表和地圖沿版心對齊。雙貓城保留滿版 3D 場景與黃銅色操作區，頂列、說明視窗及頁尾沿用全站樣式。 | 數據用 `tabular-nums`，操作目標至少 `44px` |
 
