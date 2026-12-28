@@ -195,11 +195,12 @@
   <div class="wrap">
     <div class="imp-box">
       <h2>匯入遊戲存檔，即時計算全技能路線</h2>
-      <p class="imp-hint">在遊戲主選單或設定裡點選匯出存檔（Export Save）複製整段 Base64 字串貼在下方，或直接選取 <code>.sav</code> 檔。解碼、計算都在瀏覽器內完成，<strong>不會傳出存檔</strong>。瀏覽器允許時，會在 <code>localStorage</code> 留存規劃所需的資料，供下次開啟時載入。</p>
+      <p class="imp-hint">可選取 <code>.sav</code>、<code>.bak</code> 或含匯出字串的 <code>.txt</code>。在 iPad 上，按「選取存檔」後從「檔案」挑選。也可以在遊戲裡點「匯出存檔」（Export Save），將整段 Base64 字串貼在下方。解碼和計算都在瀏覽器內完成，<strong>不會傳出存檔</strong>。瀏覽器允許時，會在本機留存規劃所需的資料，供下次開啟時載入。</p>
       <textarea id="saveInput" aria-label="遊戲匯出的 Base64 角色字串" placeholder="貼上遊戲匯出的 Base64 角色字串…"></textarea>
       <div class="imp-actions">
         <button type="button" class="btn pri" id="btnApplySave">解析並更新路線</button>
-        <label class="btn file-lbl">選取 .sav 檔<input type="file" id="fileInput" accept=".sav,.bak,.txt"></label>
+        <!-- WebKit can map only .txt and disable .sav in Files. Validate the file contents after selection. -->
+        <label class="btn file-lbl">選取存檔<input type="file" id="fileInput"></label>
         <button type="button" class="btn" id="btnClearLocal">清除已存紀錄</button>
       </div>
       <label class="imp-hint" id="resumeLabel" hidden><input type="checkbox" id="resumeChecklist"> 這次匯入與上次是同一角色，保留勾選並比較進度</label>
