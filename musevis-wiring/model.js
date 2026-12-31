@@ -229,12 +229,11 @@
       pixel.position.y=plate/2+r*pitch-centers[r]+(9.5-r)*gap;
     }
     const aspect = canvas.clientWidth/canvas.clientHeight;
-    // Fit the projected envelope at every orientation, even when the stack is open.
-    const sin=Math.abs(Math.sin(yaw)), cos=Math.abs(Math.cos(yaw));
-    const depth=Math.max(base.visible ? 110 : 50,50+gap*6);
-    const projectedHeight=(2*top+96+2*gap)*Math.cos(tilt)
-      +(660*sin+depth*cos)*Math.abs(Math.sin(tilt));
-    const w = 1.1*Math.max(660*cos+depth*sin,projectedHeight*aspect,480)/zoom;
+    // Keep a constant scale across all orientations; only explode and zoom change framing.
+    const depth = Math.max(110, 50+gap*6);
+    const spanW = Math.hypot(660, depth);
+    const spanH = (2*top+96+2*gap)*1.18;
+    const w = 1.1*Math.max(spanW, spanH*aspect, 480)/zoom;
     Object.assign(camera,{left:panX-w/2,right:panX+w/2,top:panY+w/2/aspect,bottom:panY-w/2/aspect});
     camera.position.set(Math.sin(yaw)*Math.cos(tilt)*1200,Math.sin(tilt)*1200,Math.cos(yaw)*Math.cos(tilt)*1200);
     camera.lookAt(0,0,0);
