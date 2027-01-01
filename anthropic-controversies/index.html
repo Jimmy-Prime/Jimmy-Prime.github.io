@@ -13,7 +13,9 @@
 <link rel="stylesheet" href="../assets/prime/prime.css?v=20261225">
 <link rel="icon" href="../assets/prime/favicon.svg?v=20261225" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../assets/prime/apple-touch-icon.png?v=20261225" sizes="180x180">
-<script>location.replace("../ai-lab-controversies/?company=anthropic"+location.hash)</script>
+<script>
+location.replace("../ai-lab-controversies/" + (location.protocol === "file:" ? "index.html" : "") + "?company=anthropic" + location.hash);
+</script>
 </head>
 <body>
 <a class="skip-link" href="#mainContent">跳至主要內容</a>
