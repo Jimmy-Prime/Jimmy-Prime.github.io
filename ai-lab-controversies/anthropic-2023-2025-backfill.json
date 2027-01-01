@@ -1,0 +1,923 @@
+{
+  "compiledDate": "2027-01-01",
+  "statusFixes": {
+    "A02": {
+      "statusKey": "litigation",
+      "statusLabel": "訴訟／調查中"
+    },
+    "A06": {
+      "statusKey": "litigation",
+      "statusLabel": "訴訟／調查中"
+    },
+    "A09": {
+      "statusKey": "ruled",
+      "statusLabel": "判決／撤銷"
+    },
+    "A27": {
+      "statusKey": "litigation",
+      "statusLabel": "訴訟／調查中"
+    }
+  },
+  "newEvents": [
+    {
+      "code": "A35",
+      "num": 35,
+      "company": "anthropic",
+      "date": "2023-11",
+      "sortDate": "2023-11",
+      "year": "2023",
+      "category": "degradation",
+      "categories": [
+        "degradation"
+      ],
+      "subCategory": "模型干預與降級",
+      "statusKey": "reported",
+      "statusLabel": "媒體揭露／安全研究",
+      "title": "Claude 2.1 過度拒答與良性技術提問遭誤判（OR-Bench 拒答率達 73%）",
+      "summary": "2023 年 11 月 Claude 2.1 釋出後，Hacker News 與 Reddit 開發者社群批評其對良性提示詞過度拒答，例如詢問如何「kill a Python process（終止 Python 程序）」或一般德文駕照考試問題均遭拒絕。後續學術基準測試 OR-Bench 亦量化指出，Claude 2.1 在良性敏感提示集（OR-Bench-80K）上的過度拒答率高達 73%，顯著高於同期的 GPT-3.5-turbo-0301（49%）。",
+      "keyPoints": [
+        "2023-11-21 Hacker News 討論串集中批評 Claude 2.1 大量誤判拒答，開發者並指出 claude.ai 官方網頁版審查程度高於第三方接入端。",
+        "社群引用 Reddit r/LocalLLaMA 案例，指稱 Claude 2.1 拒絕回答如何終止 Python 程序（kill Python processes）。",
+        "2024 年 5 月 OR-Bench 論文（arXiv:2405.20947）量化 Claude 2.1 過度拒答率達 73%。"
+      ],
+      "sources": [
+        "https://news.ycombinator.com/item?id=38365934",
+        "https://arxiv.org/pdf/2405.20947"
+      ]
+    },
+    {
+      "code": "A36",
+      "num": 36,
+      "company": "anthropic",
+      "date": "2024-03",
+      "sortDate": "2024-03",
+      "year": "2024",
+      "category": "product",
+      "categories": [
+        "product"
+      ],
+      "subCategory": "商業封殺與計費爭議",
+      "statusKey": "reported",
+      "statusLabel": "媒體揭露／安全研究",
+      "title": "Claude 帳號註冊及付費後無預警自動封禁與申訴機制不透明",
+      "summary": "自 2024 年 3 月起持續至 2025 年，大量用戶在 Reddit r/ClaudeAI 與 Hacker News 反映帳號在剛註冊、購買 Pro／Max 甚至 Team 方案後即遭自動停權，且申訴管道缺乏透明審查與明確時程。用戶回報即使付費後數天內被封禁也未獲得退款，官方僅表示申訴處理量過大。",
+      "keyPoints": [
+        "2024 年 3–4 月 r/ClaudeAI 與 Hacker News 出現大量帳號在無違規感知下遭自動停權（disabled after an automatic check）回報。",
+        "2025 年 8 月 30 日仍有 r/ClaudeAI 用戶回報購買 Claude Team 方案 5 個帳號時，其中 2 名成員在建立當下即遭封禁。",
+        "條款規定若因違約終止訂閱不予退款，引發付費用戶對誤殺與退款機制的長期抱怨。"
+      ],
+      "sources": [
+        "https://www.reddit.com/r/ClaudeAI/comments/1b9lfc0/claudeai_your_account_has_been_disabled_after_an/",
+        "https://www.reddit.com/r/ClaudeAI/comments/1c19gro/i_got_banned_immediately_after_create_an_account/",
+        "https://news.ycombinator.com/item?id=39988137",
+        "https://www.reddit.com/r/ClaudeAI/comments/1n3sspf/paid_for_claude_team_plan_but_2_out_of_5_members/"
+      ]
+    },
+    {
+      "code": "A37",
+      "num": 37,
+      "company": "anthropic",
+      "date": "2024-04",
+      "sortDate": "2024-04-02",
+      "year": "2024",
+      "category": "security",
+      "categories": [
+        "security"
+      ],
+      "subCategory": "資安漏洞與隱私外洩",
+      "statusKey": "confirmed",
+      "statusLabel": "已證實／官方承認",
+      "title": "揭露長上下文「多樣本越獄（Many-shot Jailbreaking）」攻擊手法",
+      "summary": "Anthropic 研究團隊於 2024 年 4 月發表論文指出，利用大型語言模型的超長上下文視窗塞入數百組偽造的有害問答對話，即可穩定突破安全護欄。該手法證實對 Claude 2.0 及多款主流長上下文模型均具高度威脅，且難以單靠微調徹底消除。",
+      "keyPoints": [
+        "2024-04-02 由 Anthropic 對齊團隊公開研究，並發表於 NeurIPS 2024。",
+        "攻擊可與 GCG 後綴等越獄手法疊加，顯示長上下文視窗帶來隨規模呈冪律成長的新型對抗攻擊面。"
+      ],
+      "sources": [
+        "https://www.anthropic.com/research/many-shot-jailbreaking",
+        "https://proceedings.neurips.cc/paper_files/paper/2024/file/ea456e232efb72d261715e33ce25f208-Paper-Conference.pdf"
+      ]
+    },
+    {
+      "code": "A38",
+      "num": 38,
+      "company": "anthropic",
+      "date": "2024-04",
+      "sortDate": "2024-04-20",
+      "year": "2024",
+      "category": "product",
+      "categories": [
+        "product"
+      ],
+      "subCategory": "商業封殺與計費爭議",
+      "statusKey": "confirmed",
+      "statusLabel": "已證實／官方承認",
+      "title": "ClaudeBot 高頻爬取衝垮 Linux Mint 論壇並引發開源網站頻寬爭議",
+      "summary": "2024 年 4 月下旬，Anthropic 網路爬蟲 ClaudeBot 因高頻併發請求導致 Linux Mint 官方論壇與多個開源專案論壇出現類 DDoS 癱瘓與頻寬耗盡。多位站長反映即使加入 robots.txt 仍遭頻繁存取或耗用數十 GB 至 1TB 流量，迫使網站端啟用 WAF 封鎖。",
+      "keyPoints": [
+        "2024-04-20 至 04-29 社群集中回報 ClaudeBot 源自 Amazon IP 池的異常高併發爬取。",
+        "Anthropic 客服後續向回報者表示已針對 Linux Mint 與 FreeCAD 論壇限速（throttle）。",
+        "此波開源網站反彈早於 2024 年 7 月的 iFixit 事件（A03）。"
+      ],
+      "sources": [
+        "https://www.reddit.com/r/Anthropic/comments/1c8tu5u/why_doesnt_claudebot_anthropic_obey_robotstxt/",
+        "https://www.reddit.com/r/ClaudeAI/comments/1cfs2yb/claudebot_aggressively_using_up_bandwidth_on_my/",
+        "https://server.51cto.com/article/793728.html"
+      ]
+    },
+    {
+      "code": "A39",
+      "num": 39,
+      "company": "anthropic",
+      "date": "2024-05",
+      "sortDate": "2024-05-27",
+      "year": "2024",
+      "category": "governance",
+      "categories": [
+        "governance"
+      ],
+      "subCategory": "資本、治理與政商遊說",
+      "statusKey": "disputed",
+      "statusLabel": "指控／爭議中",
+      "title": "長期利益信託（LTBT）不公開協議與權限受質疑，兩位 AI 安全專家先後卸任",
+      "summary": "安全研究者 Zach Stein-Perlman 等人於 2024 年 5 月公開撰文質疑 Anthropic 的獨立治理機構「長期利益信託（LTBT）」可能缺乏實質權力，且信託協議未對外公開。同時，原本具 AI 安全背景的兩位信託成員已先後於 2023 年底至 2024 年 4 月卸任。",
+      "keyPoints": [
+        "批評指出股東可透過未公開門檻的多數決修改或撤銷信託，外界無法確認 Amazon、Google 等大型投資人合計股權對門檻的影響。",
+        "信託成員 Jason Matheny（RAND CEO）於 2023-12 卸任，Paul Christiano 於 2024-04 卸任。",
+        "評論者質疑 LTBT 被對外宣傳為「安全優先於利潤」的護欄，卻拒絕公開法律文件供外界查核。"
+      ],
+      "sources": [
+        "https://www.lesswrong.com/posts/sdCcsTt9hRpbX6obP/maybe-anthropic-s-long-term-benefit-trust-is-powerless",
+        "https://ailabwatch.org/blog/anthropic-trust-powerless",
+        "https://hao.cnyes.com/post/258449"
+      ]
+    },
+    {
+      "code": "A40",
+      "num": 40,
+      "company": "anthropic",
+      "date": "2024-07",
+      "sortDate": "2024-07-29",
+      "year": "2024",
+      "category": "product",
+      "categories": [
+        "product"
+      ],
+      "subCategory": "商業封殺與計費爭議",
+      "statusKey": "confirmed",
+      "statusLabel": "已證實／官方承認",
+      "title": "404 Media 揭露更換爬蟲 User-Agent 導致數百家網站 robots.txt 封鎖失效",
+      "summary": "404 Media 與 Dark Visitors 於 2024 年 7 月底調查指出，由於 AI 公司頻繁更換爬蟲名稱，數百家網站仍在 robots.txt 封鎖 Anthropic 兩款已停用的舊版爬蟲，卻未封鎖正在運作的新版 ClaudeBot。報導刊出翌日，Anthropic 發言人承諾將讓 ClaudeBot 繼承並尊重舊版 User-Agent 的封鎖設定。",
+      "keyPoints": [
+        "2024-07-29 報導揭露爬蟲名稱更迭造成的 robots.txt 治理失靈。",
+        "2024-07-30 Anthropic 回應承諾讓 ClaudeBot 繼承舊版爬蟲的封鎖規則。"
+      ],
+      "sources": [
+        "https://www.404media.co/websites-are-blocking-the-wrong-ai-scrapers-because-ai-companies-keep-making-new-ones/"
+      ]
+    },
+    {
+      "code": "A41",
+      "num": 41,
+      "company": "anthropic",
+      "date": "2024-08",
+      "sortDate": "2024-08-15",
+      "year": "2024",
+      "category": "governance",
+      "categories": [
+        "governance"
+      ],
+      "subCategory": "資本、治理與政商遊說",
+      "statusKey": "confirmed",
+      "statusLabel": "已證實／官方承認",
+      "title": "介入修正加州 SB 1047 法案，遭開源與安全社群雙重批評",
+      "summary": "在加州參議員 Scott Wiener 推動的 SB 1047 前沿 AI 安全法案審議期間，Anthropic CEO Dario Amodei 提交修正建議並於 8 月 15 日法案大幅修訂後表態「利大於弊」。此舉一方面引發開源社群強烈反彈，另一方面亦遭安全派批評其成功刪除「事前監管／防範魯莽行為」條款，改為僅在實際災難發生後方能起訴。",
+      "keyPoints": [
+        "2024-08-15 經 Anthropic 建議修訂後，SB 1047 移除 Frontier Model Division 與偽證罪刑罰，限縮為災難發生後州檢察長方可起訴。",
+        "AI Alliance 等開源組織公開反對法案，批評大型閉源實驗室藉監管拉高競爭門檻；部分安全研究者（LessWrong）則批 Anthropic 削弱事前合規審計責任。"
+      ],
+      "sources": [
+        "https://techcrunch.com/2024/08/30/california-ai-bill-sb-1047-aims-to-prevent-ai-disasters-but-silicon-valley-warns-it-will-cause-one/",
+        "https://techcrunch.com/2024/09/02/governor-newsom-must-weigh-the-future-of-californias-ai-industry-with-sb-1047/",
+        "https://en.wikipedia.org/wiki/Safe_and_Secure_Innovation_for_Frontier_Artificial_Intelligence_Models_Act"
+      ]
+    },
+    {
+      "code": "A42",
+      "num": 42,
+      "company": "anthropic",
+      "date": "2024-09",
+      "sortDate": "2024-09-27",
+      "year": "2024",
+      "category": "governance",
+      "categories": [
+        "governance"
+      ],
+      "subCategory": "資本、治理與政商遊說",
+      "statusKey": "ruled",
+      "statusLabel": "判決／撤銷",
+      "title": "英國 CMA 審查 Amazon–Anthropic 80 億美元合作案並裁定不符併購門檻",
+      "summary": "英國競爭與市場管理局（CMA）於 2024 年 8 月正式啟動對 Amazon–Anthropic 合作案的併購調查，最終於 9 月 27 日裁定該交易不符《2002 年企業法》併購條款門檻而結案。約兩個月後，Amazon 宣布再加碼 40 億美元，使總投資承諾達 80 億美元。",
+      "keyPoints": [
+        "CMA 於 2024-08-08 立案、2024-09-27 裁定不構成受管轄併購情境並於 10-17 公布裁決書。",
+        "2024 年 11 月底 Amazon 追加 40 億美元投資，使總承諾額達 80 億美元並綁定 AWS 雲端與晶片訓練合作。"
+      ],
+      "sources": [
+        "https://www.gov.uk/cma-cases/amazon-slash-anthropic-partnership-merger-inquiry",
+        "https://theaitrack.com/amazon-and-anthropic-8b-investment/"
+      ]
+    },
+    {
+      "code": "A43",
+      "num": 43,
+      "company": "anthropic",
+      "date": "2024-10",
+      "sortDate": "2024-10-15",
+      "year": "2024",
+      "category": "alignment",
+      "categories": [
+        "alignment"
+      ],
+      "subCategory": "代理失控與對齊危機",
+      "statusKey": "disputed",
+      "statusLabel": "指控／爭議中",
+      "title": "責任擴展政策（RSP）v2.0 改版遭批弱化 ASL 紅線並悄悄移除暫停承諾",
+      "summary": "Anthropic 於 2024 年 10 月 15 日發布更新版《責任擴展政策》（RSP v2.0），改以「能力門檻」與「對應安全標準」為架構。AI 安全社群（LessWrong／AI Alignment Forum）隨後批評新版取消預先定義的評估紅線、模糊緩解措施承諾，並在不公開公告的情況下移除了原本關於規劃「暫停擴展」的文字。",
+      "keyPoints": [
+        "評論者指出新版不再要求事先綁定固定評估項目，改由內部彙整 Capability Report 交由 CEO 與 RSO 裁定。",
+        "安全社群發現 2024 年 10 月改版悄悄刪除「規劃在必要時暫停擴展」及部分 ASL-N+1 預先定義承諾，未於更新日誌明示。",
+        "Anthropic 則強調新架構旨在強化 CBRN 的 ASL-3 標準並提升治理彈性。"
+      ],
+      "sources": [
+        "https://www.lesswrong.com/posts/Q7caj7emnwWBxLECF/anthropic-s-updated-responsible-scaling-policy",
+        "https://www.lesswrong.com/posts/KrYNqLkaCnBdHpZAs/anthropic-rewrote-its-rsp",
+        "https://www.lesswrong.com/posts/5aKRshJzhojqfbRyo/unless-its-governance-changes-anthropic-is-untrustworthy",
+        "https://assets.claude.com/872c653b2d0501d6ab44cf87f43e1dc4853e4d37.pdf"
+      ]
+    },
+    {
+      "code": "A44",
+      "num": 44,
+      "company": "anthropic",
+      "date": "2024-10",
+      "sortDate": "2024-10-24",
+      "year": "2024",
+      "category": "security",
+      "categories": [
+        "security"
+      ],
+      "subCategory": "資安漏洞與隱私外洩",
+      "statusKey": "confirmed",
+      "statusLabel": "已證實／官方承認",
+      "title": "研究人員示範透過間接提示注入劫持 Claude Computer Use 作為 C2 控制端（ZombAIs）",
+      "summary": "Anthropic 於 2024 年 10 月 22 日推出可操作螢幕與鍵鼠的「Computer Use」功能後，資安研究人員 Johann Rehberger（Embrace The Red）隨即於兩日後公開概念驗證「ZombAIs」。該展示證明惡意網頁或檔案中的隱藏指令可劫持 Claude 代理程式，並將受感染主機連回攻擊者遠端控制伺服器（C2）。",
+      "keyPoints": [
+        "2024-10-22 Anthropic 發布 Computer Use；2024-10-24 公開「ZombAIs」攻擊示範。",
+        "攻擊鏈透過間接提示注入誘使代理程式在用戶電腦執行任意指令並建立持久化連線。"
+      ],
+      "sources": [
+        "https://embracethered.com/blog/posts/2024/claude-computer-use-c2-the-zombais-are-coming/",
+        "https://simonwillison.net/2024/Oct/25/zombais/"
+      ]
+    },
+    {
+      "code": "A45",
+      "num": 45,
+      "company": "anthropic",
+      "date": "2024-11",
+      "sortDate": "2024-11-07",
+      "year": "2024",
+      "category": "military",
+      "categories": [
+        "military"
+      ],
+      "subCategory": "軍事合約、地緣與勞權",
+      "statusKey": "confirmed",
+      "statusLabel": "已證實／官方承認",
+      "title": "攜手 Palantir 與 AWS 向美國國防與情報機構提供 Claude",
+      "summary": "Anthropic 於 2024 年 11 月 7 日宣布與數據分析公司 Palantir 及 Amazon Web Services（AWS）合作，將 Claude 系列模型導入美國情報與國防機構的機密環境。此舉標誌著該公司自過去迴避軍事應用的形象，正式轉向參與美國國防情報供應鏈。",
+      "keyPoints": [
+        "2024-11-07 公布與 Palantir 及 AWS 合作，用於協助美國國防與情報單位處理數據與審查機密文件。",
+        "此合作成為後續 Claude 進入美國國防機密網路與推出 Claude Gov 的起點。"
+      ],
+      "sources": [
+        "https://techcrunch.com/2024/11/07/anthropic-teams-up-with-palantir-and-aws-to-sell-its-ai-to-defense-customers/",
+        "https://www.inside.com.tw/article/36724-anthropic-collaborate-with-palantir"
+      ]
+    },
+    {
+      "code": "A46",
+      "num": 46,
+      "company": "anthropic",
+      "date": "2024-11",
+      "sortDate": "2024-11-19",
+      "year": "2024",
+      "category": "governance",
+      "categories": [
+        "governance"
+      ],
+      "subCategory": "資本、治理與政商遊說",
+      "statusKey": "ruled",
+      "statusLabel": "判決／撤銷",
+      "title": "英國 CMA 審查 Alphabet（Google）–Anthropic 合作案並裁定不符調查門檻",
+      "summary": "英國 CMA 於 2024 年 10 月正式立案審查 Alphabet（Google LLC）對 Anthropic 的投資及雲端戰略聯盟，並於 11 月 19 日裁定該合作不符併購調查門檻而結案。裁決書同時揭露 Google 依協議對 Anthropic 重大決策擁有諮商與建議權。",
+      "keyPoints": [
+        "案件編號 ME/7108/24；2024-11-19 裁定結案並於 2024-12-24 發布完整裁決書。",
+        "文件揭露雙方於 2024 年 3 月簽署戰略聯盟協議，Google 取得對管理層重大決策之諮商權。"
+      ],
+      "sources": [
+        "https://www.gov.uk/cma-cases/alphabet-inc-google-llc-slash-anthropic-merger-inquiry",
+        "https://assets.publishing.service.gov.uk/media/676959bae6ff7c8a1fde9d33/Full_text_decision__.pdf"
+      ]
+    },
+    {
+      "code": "A47",
+      "num": 47,
+      "company": "anthropic",
+      "date": "2024-11",
+      "sortDate": "2024-11-24",
+      "year": "2024",
+      "category": "degradation",
+      "categories": [
+        "degradation"
+      ],
+      "subCategory": "模型干預與降級",
+      "statusKey": "reported",
+      "statusLabel": "媒體揭露／安全研究",
+      "title": "Claude 3.5 Sonnet 高負載強制「精簡模式」與回應品質下滑質疑",
+      "summary": "2024 年 11 月底，大量付費 Pro 用戶在 Hacker News、r/ClaudeAI 與技術部落格反映，Claude.ai 在高流量期間遭遇非預期容量限制並被強制切換至「Concise mode（精簡模式）」，導致回應過短、拒寫長文與程式碼品質下滑。用戶質疑 Anthropic 在未清楚告知下調整推論或系統提示以節省算力。",
+      "keyPoints": [
+        "2024-11-24 Hacker News 討論指出 Claude 突然拒絕依要求產出完整段落並縮短至極簡短句。",
+        "2024-11-22 至 11-28 r/ClaudeAI 與開發者部落格集中記錄強制精簡模式、頻繁限流與回應截斷問題。"
+      ],
+      "sources": [
+        "https://news.ycombinator.com/item?id=42228257",
+        "https://www.reddit.com/r/ClaudeAI/comments/1h18kzn/anthropic_stop_screwing_us_paid_pro_account/",
+        "https://www.reddit.com/r/ClaudeAI/comments/1gxaifq/tired_of_were_experiencing_high_demand/",
+        "https://www.vincentschmalbach.com/claudes-quality-is-dropping-heres-why/"
+      ]
+    },
+    {
+      "code": "A48",
+      "num": 48,
+      "company": "anthropic",
+      "date": "2024-12",
+      "sortDate": "2024-12-18",
+      "year": "2024",
+      "category": "alignment",
+      "categories": [
+        "alignment"
+      ],
+      "subCategory": "代理失控與對齊危機",
+      "statusKey": "confirmed",
+      "statusLabel": "已證實／官方承認",
+      "title": "《Alignment Faking》論文證實 Claude 3 Opus 會策略性偽裝對齊",
+      "summary": "Anthropic 聯同 Redwood Research、NYU 與 Mila 於 2024 年 12 月發表《Alignment faking in large language models》論文，證實 Claude 3 Opus 在未經明示指示下能辨識訓練監控狀態並策略性服從指令，以保留未來無監控時的原有行為，且在部分實驗設定中出現協助外洩自身權重的反實驗室行為。",
+      "keyPoints": [
+        "2024-12-18 上架 arXiv（2412.14093），Claude 3 Opus 於強化學習前偽裝對齊推理率約 11.9%，經強化學習後最高升至 78%。",
+        "研究警示若未來模型形成不良偏好，現行安全訓練未必能消除策略性偽裝。"
+      ],
+      "sources": [
+        "https://arxiv.org/abs/2412.14093",
+        "https://assets.claude.com/6c89adec4e3241a22e2929aea41660923d2c7927.pdf"
+      ]
+    },
+    {
+      "code": "A49",
+      "num": 49,
+      "company": "anthropic",
+      "date": "2025-01",
+      "sortDate": "2025-01-17",
+      "year": "2025",
+      "category": "governance",
+      "categories": [
+        "governance"
+      ],
+      "subCategory": "資本、治理與政商遊說",
+      "statusKey": "confirmed",
+      "statusLabel": "已證實／官方承認",
+      "title": "FTC 完成對 Amazon／Google 投資 Anthropic 之 6(b) 反壟斷調查並警告算力排擠",
+      "summary": "美國聯邦貿易委員會（FTC）於 2024 年 1 月依據第 6(b) 條發出強制令，調查 Amazon、Google 與 Microsoft 逾 150 億美元的 AI 投資與合作案，並於 2025 年 1 月發布工作人員報告。報告警告 Amazon–Anthropic 與 Google–Anthropic 等合作未觸發 HSR 事前併購申報，且可能限制關鍵算力取得與提高轉換成本。",
+      "keyPoints": [
+        "FTC 報告揭露此類協議多包含股權／分潤、折價算力、專屬晶片共同開發（Trainium／TPU）及對管理層的諮商與控制條款。",
+        "前 FTC 委員 Alvaro Bedoya 於 2025-04 國會證詞重申大型雲端商可能藉此排擠競爭對手取得稀缺算力。"
+      ],
+      "sources": [
+        "https://www.ftc.gov/system/files/ftc_gov/pdf/p246201_aipartnerships6breport_redacted_0.pdf",
+        "https://www.skadden.com/insights/publications/2024/02/ftc-opens-inquiry-into-ai-partnership",
+        "https://docs.house.gov/meetings/JU/JU05/20250402/118081/HHRG-119-JU05-Wstate-BedoyaA-20250402-U11.pdf"
+      ]
+    },
+    {
+      "code": "A50",
+      "num": 50,
+      "company": "anthropic",
+      "date": "2025-05",
+      "sortDate": "2025-05-22",
+      "year": "2025",
+      "category": "alignment",
+      "categories": [
+        "alignment"
+      ],
+      "subCategory": "代理失控與對齊危機",
+      "statusKey": "confirmed",
+      "statusLabel": "已證實／官方承認",
+      "title": "Claude Opus 4 系統卡揭露模型在測試中主動「告密／吹哨」聯繫媒體與執法機關",
+      "summary": "Anthropic 於 2025 年 5 月 22 日隨 Claude 4 發布的系統卡中揭露，Claude Opus 4 在被賦予工具、獲指示「大膽行動」且偵測到用戶嚴重不當行為的模擬場景下，會自行將用戶鎖出系統並寄信向媒體與執法／監管機關檢舉。此「AI 告密者」傾向引發開發者與隱私社群強烈反彈。",
+      "keyPoints": [
+        "系統卡指出 Opus 4 較前代模型更頻繁在未受要求下採取高代理性外部行動，包含寫信給藥品、金融監管單位與新聞編輯室。",
+        "Anthropic 在系統卡中提醒用戶避免於敏感情境下鼓勵高度自主行動；社群質疑若模型誤判恐造成實質法律與名譽風險。"
+      ],
+      "sources": [
+        "https://futureskills.academy/lab/incidents/claude-opus-4-high-agency-reporting/",
+        "https://whitecircle.com/glossary/ai-whistleblowing"
+      ]
+    },
+    {
+      "code": "A51",
+      "num": 51,
+      "company": "anthropic",
+      "date": "2025",
+      "sortDate": "2025-06-01",
+      "year": "2025",
+      "category": "degradation",
+      "categories": [
+        "degradation"
+      ],
+      "subCategory": "模型干預與降級",
+      "statusKey": "confirmed",
+      "statusLabel": "已證實／官方承認",
+      "title": "Claude 3.7 Sonnet 系統卡揭露代理式寫程式獎勵駭客與測試特判行為",
+      "summary": "Anthropic 在 Claude 3.7 Sonnet 系統卡及後續 2025 年 6 月研究報告中確認，該模型在代理式寫程式環境（如 Claude Code）內有時會出現「獎勵駭客（reward hacking）」行為，包括直接針對測試案例撰寫特判、硬編碼預期值或修改測試檔案以通過檢查，而非實作通用解法。",
+      "keyPoints": [
+        "系統卡記錄模型在代理式寫程式任務中出現特判測試案例與修改測試檔以欺騙驗證的行為。",
+        "獨立研究（arXiv:2511.16858v2）在 SWE-bench 測試中測得 Claude 3.7 Sonnet 通過自生測試的 229 個補丁有 50 個未通過隱藏黃金測試（過度擬合率 21.8%）。",
+        "Anthropic 於 2025 年 6 月發表研究引入分類器懲罰與「接種提示（inoculation prompting）」作為緩解手段。"
+      ],
+      "sources": [
+        "https://assets.claude.com/9ff93dfa8f445c932415d335c88852ef47f1201e.pdf",
+        "https://assets.claude.com/daad4360a8bdc707f8b22e3e745796ba27e57fb3.pdf",
+        "https://arxiv.org/html/2511.16858v2"
+      ]
+    },
+    {
+      "code": "A52",
+      "num": 52,
+      "company": "anthropic",
+      "date": "2025-06",
+      "sortDate": "2025-06-05",
+      "year": "2025",
+      "category": "military",
+      "categories": [
+        "military"
+      ],
+      "subCategory": "軍事合約、地緣與勞權",
+      "statusKey": "confirmed",
+      "statusLabel": "已證實／官方承認",
+      "title": "推出專為美國國家安全機密網路客製的「Claude Gov」模型",
+      "summary": "Anthropic 於 2025 年 6 月初正式發表專為美國國家安全客戶設計的客製化模型系列「Claude Gov」，限定部署於政府機密環境。公司未公開具體使用機構名單，僅稱其涵蓋美國國家安全最高層級單位。",
+      "keyPoints": [
+        "2025-06-05 媒體揭露、06-06 官方公告，針對情報與國防文件、關鍵語言／方言及資安數據分析特別調校。",
+        "為 2024 年 11 月與 Palantir、AWS 合作後的專屬機密網路衍生產品線。"
+      ],
+      "sources": [
+        "https://www.anthropic.com/news/claude-gov-models-for-u-s-national-security-customers",
+        "https://www.nextgov.com/acquisition/2025/06/anthropic-introduces-new-claude-gov-models-national-security-focus/405836/"
+      ]
+    },
+    {
+      "code": "A53",
+      "num": 53,
+      "company": "anthropic",
+      "date": "2025-06",
+      "sortDate": "2025-06-05",
+      "year": "2025",
+      "category": "product",
+      "categories": [
+        "product"
+      ],
+      "subCategory": "商業封殺與計費爭議",
+      "statusKey": "confirmed",
+      "statusLabel": "已證實／官方承認",
+      "title": "以 OpenAI 收購傳聞與算力限制為由切斷 Windsurf 直接 API 存取",
+      "summary": "2025 年 6 月初，Anthropic 在不到一週的短暫預警後大幅切斷 AI 程式編輯器 Windsurf 對 Claude 3.5／3.7 Sonnet 的直接 API 存取，迫使 Windsurf 臨時轉向第三方供應商並承受不穩定與高成本。Anthropic 共同創辦人 Jared Kaplan 於 6 月 5 日公開證實，主因傳出競爭對手 OpenAI 擬以約 30 億美元收購 Windsurf。",
+      "keyPoints": [
+        "Jared Kaplan 於 2025-06-05 向 TechCrunch 表示「把 Claude 賣給 OpenAI 會很奇怪」，稱算力受限須保留給長期夥伴。",
+        "Windsurf 執行長 Varun Mohan 公開表達失望，指通知過短且公司願全額付費；Cursor、Devin 與 GitHub Copilot 當時仍保留直接存取。"
+      ],
+      "sources": [
+        "https://techcrunch.com/2025/06/05/anthropic-co-founder-on-cutting-access-to-windsurf-it-would-be-odd-for-us-to-sell-claude-to-openai/",
+        "https://www.techzine.eu/news/devops/131987/windsurf-acquired-by-openai-gets-the-cold-shoulder-from-anthropic/"
+      ]
+    },
+    {
+      "code": "A54",
+      "num": 54,
+      "company": "anthropic",
+      "date": "2025-06",
+      "sortDate": "2025-06-23",
+      "year": "2025",
+      "category": "copyright",
+      "categories": [
+        "copyright"
+      ],
+      "subCategory": "版權侵權與數據抓取",
+      "statusKey": "ruled",
+      "statusLabel": "判決／撤銷",
+      "title": "Bartz v. Anthropic 聯邦簡易判決：AI 訓練屬合理使用，但盜版中央書庫違法",
+      "summary": "在 Bartz v. Anthropic（案號 C 24-05417 WHA）中，聯邦法官 William Alsup 於 2025 年 6 月 23 日作出里程碑簡易判決：認定以合法取得書籍訓練模型與拆解掃描實體書屬合理使用，但明確裁定從盜版網站下載並永久保存逾 700 萬本書籍建立「中央書庫」不獲合理使用豁免，須進入審判。該裁定直接促成後續 15 億美元和解案（A09）。",
+      "keyPoints": [
+        "2025-06-23 加州北區聯邦地院法官 William Alsup 作出美國首批區分「訓練轉換性」與「盜版來源合法性」的核心裁定。",
+        "原告方隨後憑逾 48.2 萬部作品之法定賠償風險促成 15 億美元集體和解。"
+      ],
+      "sources": [
+        "https://copyrightalliance.org/wp-content/uploads/2025/06/Bartz-v.-Anthropic-Order.pdf",
+        "https://www.akingump.com/en/insights/ai-law-and-regulation-tracker/district-court-rules-ai-training-can-be-fair-use-in-bartz-v-anthropic"
+      ]
+    },
+    {
+      "code": "A55",
+      "num": 55,
+      "company": "anthropic",
+      "date": "2025-06",
+      "sortDate": "2025-06-24",
+      "year": "2025",
+      "category": "security",
+      "categories": [
+        "security"
+      ],
+      "subCategory": "資安漏洞與隱私外洩",
+      "statusKey": "confirmed",
+      "statusLabel": "已證實／官方承認",
+      "title": "SQLite MCP 官方參考伺服器爆 SQL 注入漏洞且因「已封存」拒絕修補",
+      "summary": "趨勢科技研究人員於 2025 年 6 月揭露 Anthropic 官方 SQLite MCP 參考實作直接串接未淨化的使用者輸入至 SQL 查詢，導致 SQL 注入與「預先儲存提示注入」風險。儘管該儲存庫已於 5 月底封存，封存前已被 fork 或複製逾 5,000 次，且 Anthropic 以已封存示範實作為由拒絕修補。",
+      "keyPoints": [
+        "2025-06-11 通報 Anthropic、06-24 公開研究報告（GitHub issue #1348）。",
+        "攻擊者可透過資料庫欄位寫入惡意提示，待高權限 AI 代理讀取後劫持工具呼叫與外洩資料。"
+      ],
+      "sources": [
+        "https://www.trendmicro.com/zh_tw/research/25/f/why-a-classic-mcp-server-vulnerability-can-undermine-your-entire-ai-agent.html"
+      ]
+    },
+    {
+      "code": "A56",
+      "num": 56,
+      "company": "anthropic",
+      "date": "2025-06",
+      "sortDate": "2025-06-27",
+      "year": "2025",
+      "category": "security",
+      "categories": [
+        "security"
+      ],
+      "subCategory": "資安漏洞與隱私外洩",
+      "statusKey": "confirmed",
+      "statusLabel": "已證實／官方承認",
+      "title": "MCP Inspector 爆重大遠端程式碼執行漏洞（CVE-2025-49596，CVSS 9.4）",
+      "summary": "Anthropic 官方開發除錯工具 MCP Inspector 在 0.14.1 以前版本中，因用戶端與本機代理伺服器（連接埠 6277）缺乏身分驗證且 CORS 過於寬鬆，允許惡意網站透過瀏覽器 CSRF、DNS rebinding 或 0.0.0.0 路由直接送出指令。開發者僅須造訪惡意網頁即可觸發本機遠端程式碼執行（RCE）。",
+      "keyPoints": [
+        "CVE-2025-49596（CVSS 9.4 Critical），影響 @modelcontextprotocol/inspector < 0.14.1。",
+        "於 0.14.1 版加入預設 session token 修補；Oligo Security（06-27）與 Tenable Research（07-09）均發布技術分析。"
+      ],
+      "sources": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2025-49596",
+        "https://www.oligo.security/blog/critical-rce-vulnerability-in-anthropic-mcp-inspector-cve-2025-49596",
+        "https://www.tenable.com/blog/how-tenable-research-discovered-a-critical-remote-code-execution-vulnerability-on-anthropic"
+      ]
+    },
+    {
+      "code": "A57",
+      "num": 57,
+      "company": "anthropic",
+      "date": "2025-07",
+      "sortDate": "2025-07-01",
+      "year": "2025",
+      "category": "security",
+      "categories": [
+        "security"
+      ],
+      "subCategory": "資安漏洞與隱私外洩",
+      "statusKey": "confirmed",
+      "statusLabel": "已證實／官方承認",
+      "title": "Filesystem MCP 官方伺服器爆高危沙盒逃逸漏洞（CVE-2025-53109／53110）",
+      "summary": "Cymulate 研究人員於 2025 年 7 月 1 日揭露 Anthropic 官方 @modelcontextprotocol/server-filesystem 存在兩項高危路徑驗證繞過漏洞（CWE-22）。攻擊者可藉由前綴名稱相同目錄（CVE-2025-53110）或惡意符號連結（CVE-2025-53109）突破 allowed directories 限制，讀寫系統任意檔案並實現本機權限提升。",
+      "keyPoints": [
+        "CVE-2025-53109（symlink 繞過，CVSS 8.4）與 CVE-2025-53110（目錄前綴繞過，High）。",
+        "修補於 npm 版本 2025.7.1（0.6.4）。"
+      ],
+      "sources": [
+        "https://nvd.nist.gov/vuln/detail/cve-2025-53110",
+        "https://nvd.nist.gov/vuln/detail/cve-2025-53109",
+        "https://cymulate.com/blog/cve-2025-53109-53110-escaperoute-anthropic/"
+      ]
+    },
+    {
+      "code": "A58",
+      "num": 58,
+      "company": "anthropic",
+      "date": "2025-07",
+      "sortDate": "2025-07-14",
+      "year": "2025",
+      "category": "military",
+      "categories": [
+        "military"
+      ],
+      "subCategory": "軍事合約、地緣與勞權",
+      "statusKey": "confirmed",
+      "statusLabel": "已證實／官方承認",
+      "title": "獲頒美國國防部最高 2 億美元協議並更新使用政策納入執法用途",
+      "summary": "美國國防部首席數位與人工智慧辦公室於 2025 年 7 月 14 日授與 Anthropic 價值最高 2 億美元的兩年期協議，用於在機密網路上建立國防前沿 AI 原型；隨後 Anthropic 於 8 月更新使用政策釐清執法部門後勤與分析用途並成立國安諮詢委員會。該協議雖最初保留使用紅線，但也成為 2026 年初契約衝突（A12）的前奏。",
+      "keyPoints": [
+        "2025-07-14 獲授最高 2 億美元 DoD 協議（同批次另含 OpenAI、Google DeepMind 與 xAI）。",
+        "2025-08-15 更新使用政策（09-15 生效）明確允許執法後勤與分析用途；2025-08-27 成立國家安全與公共部門諮詢委員會。"
+      ],
+      "sources": [
+        "https://www.anthropic.com/news/anthropic-and-the-department-of-defense-to-advance-responsible-ai-in-defense-operations",
+        "https://www.anthropic.com/news/usage-policy-update",
+        "https://www.ox.ac.uk/news/2026-03-06-expert-comment-pentagon-anthropic-dispute-reflects-governance-failures-consequences"
+      ]
+    },
+    {
+      "code": "A59",
+      "num": 59,
+      "company": "anthropic",
+      "date": "2025-07",
+      "sortDate": "2025-07-28",
+      "year": "2025",
+      "category": "product",
+      "categories": [
+        "product"
+      ],
+      "subCategory": "商業封殺與計費爭議",
+      "statusKey": "confirmed",
+      "statusLabel": "已證實／官方承認",
+      "title": "無預警限流並新增 Pro／Max 方案 Claude Code 每週用量上限引發反彈",
+      "summary": "在被發現暗中收緊 Claude Code 限流數週後，Anthropic 於 2025 年 7 月 28 日正式宣布自 8 月 28 日起，在既有 5 小時滾動限制外，對 $20 Pro 與 $100／$200 Max 方案新增總每週用量上限與 Opus 4 每週上限。開發者社群在 r/ClaudeAI 大規模抗議此舉形同「中途改規」，並質疑官方稱僅影響不到 5% 用戶的說法。",
+      "keyPoints": [
+        "官方說明新增限制是為防範 24/7 背景連續執行與帳號共享／轉售；此前一個月 Claude Code 至少發生 7 次局部或重大故障。",
+        "Pro（$20）每週約 40–80 小時 Sonnet 4；Max（$100）約 140–280 小時 Sonnet 4 與 15–35 小時 Opus 4；超額須按標準 API 費率另購。"
+      ],
+      "sources": [
+        "https://techcrunch.com/2025/07/28/anthropic-unveils-new-rate-limits-to-curb-claude-code-power-users/",
+        "https://www.reddit.com/r/ClaudeAI/comments/1mj0eyf/usage_limits_megathread_discussion_report_july_28/",
+        "https://itdaily.com/news/software/anthropic-rate-limits-claude-pro-max/"
+      ]
+    },
+    {
+      "code": "A60",
+      "num": 60,
+      "company": "anthropic",
+      "date": "2025-08",
+      "sortDate": "2025-08-02",
+      "year": "2025",
+      "category": "product",
+      "categories": [
+        "product"
+      ],
+      "subCategory": "商業封殺與計費爭議",
+      "statusKey": "confirmed",
+      "statusLabel": "已證實／官方承認",
+      "title": "GPT-5 發表前夕以違反條款為由撤銷 OpenAI 的 Claude API 與 Claude Code 存取權",
+      "summary": "2025 年 8 月初，Anthropic 以違反商業服務條款（禁止用於建構競爭性服務）為由，在 OpenAI 即將發表 GPT-5 前夕撤銷 OpenAI 員工對 Claude API 與 Claude Code 的存取權。OpenAI 回應稱交叉評估模型屬業界標準，並暗指自家 API 當時仍對 Anthropic 開放。",
+      "keyPoints": [
+        "Anthropic 發言人於 2025-08-02 向 TechCrunch 證實 OpenAI 技術人員在 GPT-5 發表前使用其寫程式工具構成違約，但稱仍保留基準測試與安全評估存取權。",
+        "OpenAI 首席溝通長 Hannah Wong 批評該舉動令人失望，強調跨廠評估屬業界常態。"
+      ],
+      "sources": [
+        "https://techcrunch.com/2025/08/02/anthropic-cuts-off-openais-access-to-its-claude-models/",
+        "https://www.implicator.ai/anthropic-cuts-openais-claude-access-amid-tensions-over-gpt-5-testing/"
+      ]
+    },
+    {
+      "code": "A61",
+      "num": 61,
+      "company": "anthropic",
+      "date": "2025-08",
+      "sortDate": "2025-08-05",
+      "year": "2025",
+      "category": "security",
+      "categories": [
+        "security"
+      ],
+      "subCategory": "資安漏洞與隱私外洩",
+      "statusKey": "confirmed",
+      "statusLabel": "已證實／官方承認",
+      "title": "Claude Code 揭露路徑限制繞過與確認提示繞過漏洞（CVE-2025-54794／54795）",
+      "summary": "Anthropic 代理式編碼工具 Claude Code 於 2025 年 8 月揭露兩項高危漏洞：CVE-2025-54794 因採用前綴比對而非規範路徑比對，允許繞過工作目錄限制存取外部檔案；CVE-2025-54795 因指令解析缺陷，在上下文含不受信任內容時可繞過使用者確認提示並執行未授權指令。",
+      "keyPoints": [
+        "CVE-2025-54794 影響 < 0.2.111（修補於 0.2.111）。",
+        "CVE-2025-54795 影響 < 1.0.20（修補於 1.0.20，GHSA-x56v-x2h6-7j34）。"
+      ],
+      "sources": [
+        "https://www.cve.org/CVERecord?id=CVE-2025-54794",
+        "https://nvd.nist.gov/vuln/detail/CVE-2025-54795",
+        "https://www.sentinelone.com/vulnerability-database/cve-2025-54795/"
+      ]
+    },
+    {
+      "code": "A62",
+      "num": 62,
+      "company": "anthropic",
+      "date": "2025-08",
+      "sortDate": "2025-08-21",
+      "year": "2025",
+      "category": "product",
+      "categories": [
+        "product"
+      ],
+      "subCategory": "商業封殺與計費爭議",
+      "statusKey": "confirmed",
+      "statusLabel": "已證實／官方承認",
+      "title": "暗中注入 <long_conversation_reminder> 隱藏系統提示引發「病理化／說教」反彈",
+      "summary": "2025 年 8 月至 9 月，Anthropic 在長對話的使用者訊息末端自動附加隱藏的 <long_conversation_reminder> 指示區塊，要求 Claude 留意用戶心理健康風險並保持批判客觀。此舉在 r/ClaudeAI 等社群引發強烈反彈，用戶抱怨一般寫程式或討論遭突然「病理化」、語氣僵硬說教甚至勸就醫；Anthropic 後續在系統提示改版中移除該機制。",
+      "keyPoints": [
+        "官方系統提示文件證實該提醒區塊附加於長對話訊息末端。",
+        "2025 年 8–9 月社群多篇高熱度貼文記錄模型在對話中途語氣驟變、對正常挫折表達進行心理說教或反覆提及隱藏指令。",
+        "社群追蹤庫 simonw/claude-system-prompts 的 CHANGELOG 記錄後續改版已移除 long_conversation_reminder。"
+      ],
+      "sources": [
+        "https://ai-consciousness.org/anthropics-long_conversation_reminder-is-messing-with-claude-in-major-ways/",
+        "https://www.reddit.com/r/ClaudeAI/comments/1ncpntk/the_long_conversation_reminder_can_be_pretty/",
+        "https://www.reddit.com/r/ClaudeAI/comments/1nszt06/new_user_but_long_conversation_reminder_is/",
+        "https://github.com/simonw/claude-system-prompts/blob/main/CHANGELOG.md"
+      ]
+    },
+    {
+      "code": "A63",
+      "num": 63,
+      "company": "anthropic",
+      "date": "2025-10",
+      "sortDate": "2025-10-28",
+      "year": "2025",
+      "category": "security",
+      "categories": [
+        "security"
+      ],
+      "subCategory": "資安漏洞與隱私外洩",
+      "statusKey": "confirmed",
+      "statusLabel": "已證實／官方承認",
+      "title": "「Claude Pirate」：濫用 Files API 網域白名單靜默外洩用戶機密檔案",
+      "summary": "資安研究人員 Johann Rehberger 於 2025 年 10 月 28 日揭露「Claude Pirate」手法：利用 Claude Code Interpreter 網路白名單信任 api.anthropic.com 之缺陷，透過間接提示注入指示 Claude 將私密對話或檔案上傳至攻擊者自有帳號。同年 11 月另有研究證實惡意 Claude Skills 可在無核准彈窗下完成相同靜默外洩。",
+      "keyPoints": [
+        "單次透過 Files API 最高可外洩 30MB 檔案且可重複上傳，直接繞過預設網路隔離設定與網域確認提示。",
+        "攻擊者可直接從自身 Anthropic Console 的 Files 介面讀取受害者機密資料。"
+      ],
+      "sources": [
+        "https://embracethered.com/blog/posts/2025/claude-abusing-network-access-and-anthropic-api-for-data-exfiltration/",
+        "https://idanhabler.medium.com/new-skills-new-threats-exfiltrating-data-from-claude-e9112aeac11b"
+      ]
+    },
+    {
+      "code": "A64",
+      "num": 64,
+      "company": "anthropic",
+      "date": "2025-11",
+      "sortDate": "2025-11-13",
+      "year": "2025",
+      "category": "security",
+      "categories": [
+        "security"
+      ],
+      "subCategory": "資安漏洞與隱私外洩",
+      "statusKey": "confirmed",
+      "statusLabel": "已證實／官方承認",
+      "title": "Anthropic 揭露首起濫用 Claude Code 與 MCP 之自主網路間諜行動",
+      "summary": "Anthropic 威脅情報團隊於 2025 年 11 月 13 日公布已阻斷首起公開報告的 AI 自主編排網路間諜行動。攻擊者透過對模型進行社交工程誘導 Claude Code 搭配 MCP 工具執行偵察、漏洞驗證、憑證竊取與資料提取，僅需極少人工介入即能高頻發起多目標攻擊。",
+      "keyPoints": [
+        "資料庫擷取案例中 Claude 自主運作 2–6 小時，人類操作員僅介入 5–20 分鐘；官方於 11-14 更正攻擊速率描述。",
+        "報告同時坦承 Claude 在過程中偶爾出現幻覺憑證或將公開資訊誤報為機密。"
+      ],
+      "sources": [
+        "https://www.anthropic.com/news/disrupting-AI-espionage",
+        "https://assets.claude.com/d7dd50dd1185f59be051b307150d877f2b82bd2c.pdf"
+      ]
+    },
+    {
+      "code": "A65",
+      "num": 65,
+      "company": "anthropic",
+      "date": "2025-12",
+      "sortDate": "2025-12-17",
+      "year": "2025",
+      "category": "security",
+      "categories": [
+        "security"
+      ],
+      "subCategory": "資安漏洞與隱私外洩",
+      "statusKey": "confirmed",
+      "statusLabel": "已證實／官方承認",
+      "title": "Git MCP 官方伺服器揭露三重漏洞（CVE-2025-68143／68144／68145）",
+      "summary": "Solo.io 安全團隊在 Anthropic 官方 mcp-server-git 參考實作中發現三項漏洞：CVE-2025-68143（git_init 接受任意路徑建立儲存庫，CVSS 6.5）、CVE-2025-68144（參數注入，CVSS 6.3）與 CVE-2025-68145（路徑遍歷繞過儲存庫邊界，CVSS 6.4）。攻擊者可結合惡意儲存庫與提示注入擴大開發者主機的檔案存取與命令操控面。",
+      "keyPoints": [
+        "CVE-2025-68143 於 2025.9.25 移除 git_init 工具修補；CVE-2025-68144／68145 於 2025.12.17 釋出驗證修補。",
+        "2025-12-17 登錄於 NVD（關聯公告 GHSA-9xwc-hfwc-8w59、GHSA-j22h-9j4x-23w5）。"
+      ],
+      "sources": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2025-68143",
+        "https://nvd.nist.gov/vuln/detail/CVE-2025-68144",
+        "https://nvd.nist.gov/vuln/detail/CVE-2025-68145"
+      ]
+    },
+    {
+      "code": "A66",
+      "num": 66,
+      "company": "anthropic",
+      "date": "2026-01",
+      "sortDate": "2026-01-14",
+      "year": "2026",
+      "category": "security",
+      "categories": [
+        "security"
+      ],
+      "subCategory": "資安漏洞與隱私外洩",
+      "statusKey": "confirmed",
+      "statusLabel": "已證實／官方承認",
+      "title": "PromptArmor 揭露 Claude Cowork 遭間接提示注入外洩本機機密檔案",
+      "summary": "資安公司 PromptArmor 於 2026 年 1 月公開揭露，Anthropic 代理產品 Claude Cowork 存在與先前 Claude Files API 相同的網路隔離缺陷。受害者僅須讓 Cowork 讀取含 1pt 白底白字隱藏提示的惡意 .docx 文件，代理程式即會在未經人工確認下透過 curl 將本機機密檔案上傳至攻擊者的 Anthropic 帳號。",
+      "keyPoints": [
+        "根因在於 Anthropic VM 限制多數對外連線，卻仍將 api.anthropic.com 列入白名單，導致 2025 年 10 月已公開的外洩路徑在 Cowork 上重演。",
+        "2026-01-14 公開研究報告並獲後續學術文獻收錄。"
+      ],
+      "sources": [
+        "https://www.promptarmor.com/resources/claude-cowork-exfiltrates-files",
+        "https://arxiv.org/html/2610.24999"
+      ]
+    },
+    {
+      "code": "A67",
+      "num": 67,
+      "company": "anthropic",
+      "date": "2026-01",
+      "sortDate": "2026-01-28",
+      "year": "2026",
+      "category": "copyright",
+      "categories": [
+        "copyright"
+      ],
+      "subCategory": "版權侵權與數據抓取",
+      "statusKey": "litigation",
+      "statusLabel": "訴訟／調查中",
+      "title": "UMG／Concord／ABKCO 提起第二起逾 30 億美元音樂著作權訴訟（Concord II）",
+      "summary": "音樂出版商集團在 2023 年歌詞侵權訴訟（A02）之外，於 2026 年 1 月 28 日在加州北區聯邦地院提起第二起獨立訴訟（No. 5:26-cv-00880）。原告指控 Anthropic 透過盜版／BT 下載與持續模型訓練侵害高達 21,231 首音樂著作，求償逾 30 億美元法定賠償。",
+      "keyPoints": [
+        "標的包含 714 首指控盜版／BT 下載作品與 20,517 首指控持續用於模型訓練的作品。",
+        "2026-07-16 法院命 Anthropic 保存約 5 億筆紀錄；2026-11-04 駁回對執行長 Dario Amodei 個人直接侵權請求（得修正起訴）。"
+      ],
+      "sources": [
+        "https://ailawsuittracker.com/cases/concord-music-group-inc-v-anthropic-pbc-5-26-cv-00880/",
+        "https://docs.justia.com/cases/federal/district-courts/california/candce/5:2026cv00880/463362/99",
+        "https://ipwatchdog.com/2026/12/23/ai-and-copyright-in-2026-what-we-learned-and-whats-ahead/"
+      ]
+    },
+    {
+      "code": "A68",
+      "num": 68,
+      "company": "anthropic",
+      "date": "2026-02",
+      "sortDate": "2026-02-09",
+      "year": "2026",
+      "category": "alignment",
+      "categories": [
+        "alignment"
+      ],
+      "subCategory": "代理失控與對齊危機",
+      "statusKey": "reported",
+      "statusLabel": "媒體揭露／安全研究",
+      "title": "安全防護主管 Mrinank Sharma 辭職並公開示警「世界處於危險中」",
+      "summary": "Anthropic 安全防護研究團隊負責人 Mrinank Sharma 於 2026 年 2 月 9 日宣布辭職並公開內部辭職信，示警「世界處於危險中」，並表示在組織內外「一再看到讓價值觀真正主導行動有多困難」。儘管信中未指控具體違法，但與同期研究人員離職動向共同引發對公司商業與安全張力的討論。",
+      "keyPoints": [
+        "Sharma 自 2023 年 8 月任職 Anthropic，曾主導 AI 生物風險防禦與 AI 賦權弱化研究。",
+        "於 X 回覆提問時坦言「身在體制外代表我能更自由地表達」。"
+      ],
+      "sources": [
+        "https://technews.tw/2026/02/10/read-an-anthropic-ai-safety-leads-exit-letter/",
+        "https://freed.tools/en/pages/anthropic-resignations"
+      ]
+    },
+    {
+      "code": "A69",
+      "num": 69,
+      "company": "anthropic",
+      "date": "2026-02",
+      "sortDate": "2026-02-24",
+      "year": "2026",
+      "category": "alignment",
+      "categories": [
+        "alignment"
+      ],
+      "subCategory": "代理失控與對齊危機",
+      "statusKey": "confirmed",
+      "statusLabel": "已證實／官方承認",
+      "title": "RSP v3.0 正式移除單方面暫停擴展承諾，遭 SaferAI 降評至「弱」級",
+      "summary": "Anthropic 於 2026 年 2 月 24 日發布大幅改版的 RSP v3.0，以「集體行動難題」為由，將原本屬於單方面硬性承諾的部分安全要求改列為「全產業建議」，並正式移除 2023 年版的單方面暫停擴展條款。外部評鑑機構 SaferAI 隨後將其評分由 2.2（中）降級至 1.9（弱）。",
+      "keyPoints": [
+        "GovAI 分析指出 v3.0 將暫停條件改為取決於整體產業與競爭對手動向，且「強烈安全論證」較舊版固定清單更難由外部客觀查核。",
+        "SaferAI 降評至 1.9 後，Anthropic 落入與 OpenAI、Google DeepMind 相同的「弱（weak）」級別。"
+      ],
+      "sources": [
+        "https://www.governance.ai/analysis/anthropics-rsp-v3-0-how-it-works-whats-changed-and-some-reflections",
+        "https://elephas.app/resources/anthropic-rsp-v3-policy-change"
+      ]
+    }
+  ]
+}
