@@ -322,6 +322,18 @@ html[data-archetype] ::selection {
   background: var(--signal);
   color: var(--signal-ink);
 }
+html[data-archetype] svg::selection,
+html[data-archetype] svg :not(text):not(tspan):not(textPath)::selection {
+  background: transparent;
+}
+html[data-archetype] svg text::selection,
+html[data-archetype] svg tspan::selection,
+html[data-archetype] svg textPath::selection {
+  background: var(--signal);
+  color: var(--signal-ink);
+  fill: var(--signal-ink);
+  stroke: none;
+}
 html[data-archetype] [hidden] {
   display: none !important;
 }

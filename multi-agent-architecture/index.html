@@ -10,7 +10,7 @@
 <script>
 (function(){var r=document.documentElement,c;try{c=localStorage.getItem('prime-color-scheme');if(!c){var o=localStorage.getItem('theme');if(o==='light'||o==='dark'){c=o;localStorage.setItem('prime-color-scheme',c);localStorage.removeItem('theme');}}}catch(e){}if(c!=='light'&&c!=='dark')c='auto';r.dataset.colorSchemeChoice=c;r.dataset.colorScheme=c!=='auto'?c:matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';})();
 </script>
-<link rel="stylesheet" href="../assets/prime/prime.css?v=20261225">
+<link rel="stylesheet" href="../assets/prime/prime.css?v=20270101">
 <link rel="stylesheet" href="../assets/prime/reading.css?v=20261217">
 <link rel="icon" href="../assets/prime/favicon.svg?v=20261225" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../assets/prime/apple-touch-icon.png?v=20261225" sizes="180x180">
@@ -117,10 +117,109 @@
       <figure class="swiss-figure">
         <div class="swiss-fig-top">
           <span><strong>FIG. 01</strong> / SHARED RULES &amp; REPO MAP</span>
-          <span>1344 × 756</span>
+          <span>SVG SCHEMATIC</span>
         </div>
         <div class="swiss-figure-scroll" data-keyboard-scroll role="region" aria-label="圖 1，可左右捲動">
-          <img src="assets/fig1-cross-repo-problem.jpg" width="1344" height="756" alt="為什麼需要總機：左為各 repo 規則重複且彼此關聯看不到的困境，右為抽出全域共用規則與總機關聯地圖的解法" loading="lazy" data-light-plate>
+          <svg viewBox="0 0 880 344" role="img" aria-label="為什麼需要總機：左為各 repo 規則重複且彼此關聯看不到的困境，右為抽出全域共用規則與總機關聯地圖的解法">
+            <defs>
+              <marker id="ma1-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--ink)"/>
+              </marker>
+              <marker id="ma1-arr-sig" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--signal)"/>
+              </marker>
+            </defs>
+            <g font-family="var(--font-body)">
+              <!-- Left Panel: Problem -->
+              <rect x="16" y="16" width="320" height="312" rx="2" fill="var(--plate)" stroke="var(--status-danger)" stroke-width="1.5"/>
+              <rect x="16" y="16" width="320" height="34" rx="2" fill="var(--status-danger-soft)"/>
+              <line x1="16" y1="50" x2="336" y2="50" stroke="var(--status-danger)" stroke-opacity="0.35"/>
+              <text x="30" y="38" font-family="var(--font-mono)" font-size="11" font-weight="600" fill="var(--status-danger)">BEFORE // 各自為政的 REPO</text>
+
+              <!-- Dashed unknown links -->
+              <line x1="142" y1="100" x2="210" y2="100" stroke="var(--ink-muted)" stroke-width="1.2" stroke-dasharray="4 3"/>
+              <line x1="108" y1="128" x2="154" y2="178" stroke="var(--ink-muted)" stroke-width="1.2" stroke-dasharray="4 3"/>
+              <line x1="244" y1="128" x2="198" y2="178" stroke="var(--ink-muted)" stroke-width="1.2" stroke-dasharray="4 3"/>
+
+              <!-- Repo A / B / C -->
+              <rect x="34" y="72" width="108" height="56" rx="2" fill="var(--tint)" stroke="var(--status-danger)" stroke-width="1.2"/>
+              <text x="88" y="96" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">Repo A</text>
+              <text x="88" y="114" text-anchor="middle" font-size="11" fill="var(--ink-muted)">各自一份規則檔</text>
+
+              <rect x="210" y="72" width="108" height="56" rx="2" fill="var(--tint)" stroke="var(--status-danger)" stroke-width="1.2"/>
+              <text x="264" y="96" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">Repo B</text>
+              <text x="264" y="114" text-anchor="middle" font-size="11" fill="var(--ink-muted)">各自一份規則檔</text>
+
+              <rect x="122" y="178" width="108" height="56" rx="2" fill="var(--tint)" stroke="var(--status-danger)" stroke-width="1.2"/>
+              <text x="176" y="202" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">Repo C</text>
+              <text x="176" y="220" text-anchor="middle" font-size="11" fill="var(--ink-muted)">各自一份規則檔</text>
+
+              <!-- Question mark badges -->
+              <circle cx="176" cy="100" r="11" fill="var(--plate)" stroke="var(--status-danger)" stroke-width="1.2"/>
+              <text x="176" y="104" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="600" fill="var(--status-danger)">?</text>
+              <circle cx="130" cy="153" r="11" fill="var(--plate)" stroke="var(--status-danger)" stroke-width="1.2"/>
+              <text x="130" y="157" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="600" fill="var(--status-danger)">?</text>
+              <circle cx="222" cy="153" r="11" fill="var(--plate)" stroke="var(--status-danger)" stroke-width="1.2"/>
+              <text x="222" y="157" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="600" fill="var(--status-danger)">?</text>
+
+              <!-- Bottom warning summary -->
+              <line x1="30" y1="250" x2="322" y2="250" stroke="var(--rule)"/>
+              <text x="176" y="270" text-anchor="middle" font-size="11.5" fill="var(--ink-muted)">上下游與共用資源（Agent 看不到）</text>
+              <text x="34" y="294" font-size="11.5" font-weight="600" fill="var(--status-danger)">× 規則重複、版本飄移</text>
+              <text x="34" y="314" font-size="11.5" font-weight="600" fill="var(--status-danger)">× 跨 Repo 關聯靠人腦記</text>
+
+              <!-- Transition Arrow -->
+              <line x1="344" y1="172" x2="410" y2="172" stroke="var(--signal)" stroke-width="2" marker-end="url(#ma1-arr-sig)"/>
+              <text x="379" y="160" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--signal)">抽出共用層</text>
+
+              <!-- Right Panel: Solution -->
+              <rect x="422" y="16" width="442" height="312" rx="2" fill="var(--plate)" stroke="var(--rule-heavy)" stroke-width="1.5"/>
+              <rect x="422" y="16" width="442" height="34" rx="2" fill="var(--tint)"/>
+              <line x1="422" y1="50" x2="864" y2="50" stroke="var(--rule)"/>
+              <text x="436" y="38" font-family="var(--font-mono)" font-size="11" font-weight="600" fill="var(--signal)">AFTER // 全域規則＋總機目錄</text>
+
+              <!-- Global AGENTS.md -->
+              <rect x="440" y="64" width="406" height="64" rx="2" fill="var(--tint)" stroke="var(--rule-heavy)" stroke-width="1.4"/>
+              <text x="454" y="84" font-family="var(--font-mono)" font-size="10.5" font-weight="600" fill="var(--signal)">USER-LEVEL · SYMLINK TO ALL CLIS</text>
+              <text x="454" y="103" font-size="13.5" font-weight="600" fill="var(--ink)">全域 AGENTS.md</text>
+              <text x="454" y="120" font-size="11.5" fill="var(--ink-muted)">工具鏈、工作習慣、派工規範，改一次全部生效</text>
+
+              <line x1="643" y1="128" x2="643" y2="152" stroke="var(--signal)" stroke-width="1.5" marker-end="url(#ma1-arr-sig)"/>
+
+              <!-- Dispatch Hub -->
+              <rect x="440" y="156" width="406" height="64" rx="2" fill="var(--plate)" stroke="var(--signal)" stroke-width="1.6"/>
+              <text x="454" y="176" font-family="var(--font-mono)" font-size="10.5" font-weight="600" fill="var(--signal)">HUB // ROUTING &amp; CROSS-REPO MAP</text>
+              <text x="454" y="195" font-size="13.5" font-weight="600" fill="var(--ink)">總機目錄（Dispatch/）</text>
+              <text x="454" y="212" font-size="11.5" fill="var(--ink-muted)">任務路由表 ＋ 跨 Repo 關聯圖 ＋ 硬紅線</text>
+
+              <!-- Fan-out to Repos -->
+              <path d="M 643 220 L 643 236 L 494 236 L 494 252" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#ma1-arr)"/>
+              <line x1="643" y1="220" x2="643" y2="252" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#ma1-arr)"/>
+              <path d="M 643 220 L 643 236 L 792 236 L 792 252" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#ma1-arr)"/>
+
+              <!-- Connected Repos -->
+              <rect x="440" y="256" width="108" height="56" rx="2" fill="var(--tint)" stroke="var(--rule-heavy)" stroke-width="1.3"/>
+              <text x="494" y="281" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">Repo A</text>
+              <text x="494" y="299" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" fill="var(--ink-muted)">專案規則</text>
+
+              <rect x="589" y="256" width="108" height="56" rx="2" fill="var(--tint)" stroke="var(--rule-heavy)" stroke-width="1.3"/>
+              <text x="643" y="281" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">Repo B</text>
+              <text x="643" y="299" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" fill="var(--ink-muted)">專案規則</text>
+
+              <rect x="738" y="256" width="108" height="56" rx="2" fill="var(--tint)" stroke="var(--rule-heavy)" stroke-width="1.3"/>
+              <text x="792" y="281" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">Repo C</text>
+              <text x="792" y="299" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" fill="var(--ink-muted)">專案規則</text>
+
+              <!-- Explicit cross-repo relations -->
+              <line x1="548" y1="284" x2="589" y2="284" stroke="var(--signal)" stroke-width="1.4"/>
+              <text x="568.5" y="276" text-anchor="middle" font-size="10" font-weight="600" fill="var(--signal)">上下游</text>
+              <text x="568.5" y="299" text-anchor="middle" font-size="10" fill="var(--ink-muted)">依賴</text>
+
+              <line x1="697" y1="284" x2="738" y2="284" stroke="var(--signal)" stroke-width="1.4"/>
+              <text x="717.5" y="276" text-anchor="middle" font-size="10" font-weight="600" fill="var(--signal)">共用碟</text>
+              <text x="717.5" y="299" text-anchor="middle" font-size="10" fill="var(--ink-muted)">隔離</text>
+            </g>
+          </svg>
         </div>
         <figcaption>圖 1｜最初設總機的動機：把各 repo 重複寫的規則抽成一份全域設定，並把專案間的上下游依賴與共用資源集中在總機記下來。</figcaption>
       </figure>
@@ -146,10 +245,87 @@ Dispatch/（純路由與跨專案記憶，不含程式碼）
       <figure class="swiss-figure">
         <div class="swiss-fig-top">
           <span><strong>FIG. 02</strong> / THREE-LAYER HUB</span>
-          <span>1344 × 756</span>
+          <span>SVG SCHEMATIC</span>
         </div>
         <div class="swiss-figure-scroll" data-keyboard-scroll role="region" aria-label="圖 2，可左右捲動">
-          <img src="assets/fig2-three-layer-hub.jpg" width="1344" height="756" alt="三層記憶總機架構：傳統單一龐大設定與總機按需載入模式比較" loading="lazy" data-light-plate>
+          <svg viewBox="0 0 880 344" role="img" aria-label="三層記憶總機架構：傳統單一龐大設定與總機按需載入模式比較">
+            <defs>
+              <marker id="ma2-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--ink-muted)"/>
+              </marker>
+              <marker id="ma2-arr-sig" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--signal)"/>
+              </marker>
+            </defs>
+            <g font-family="var(--font-body)">
+              <!-- Left Panel: Monolithic Context -->
+              <rect x="16" y="16" width="314" height="312" rx="2" fill="var(--plate)" stroke="var(--status-danger)" stroke-width="1.5"/>
+              <rect x="16" y="16" width="314" height="34" rx="2" fill="var(--status-danger-soft)"/>
+              <line x1="16" y1="50" x2="330" y2="50" stroke="var(--status-danger)" stroke-opacity="0.35"/>
+              <text x="30" y="38" font-family="var(--font-mono)" font-size="11" font-weight="600" fill="var(--status-danger)">MONOLITH // 單一龐大設定</text>
+
+              <!-- Stacked tangled doc cards -->
+              <rect x="52" y="74" width="136" height="92" rx="2" fill="var(--tint)" stroke="var(--status-danger)" stroke-opacity="0.5"/>
+              <line x1="66" y1="94" x2="150" y2="94" stroke="var(--rule-heavy)" stroke-opacity="0.25" stroke-width="2"/>
+              <line x1="66" y1="108" x2="170" y2="108" stroke="var(--rule-heavy)" stroke-opacity="0.25" stroke-width="2"/>
+              <line x1="66" y1="122" x2="140" y2="122" stroke="var(--rule-heavy)" stroke-opacity="0.25" stroke-width="2"/>
+
+              <rect x="148" y="88" width="144" height="96" rx="2" fill="var(--tint)" stroke="var(--status-danger)" stroke-opacity="0.6"/>
+              <line x1="162" y1="108" x2="262" y2="108" stroke="var(--rule-heavy)" stroke-opacity="0.25" stroke-width="2"/>
+              <line x1="162" y1="122" x2="274" y2="122" stroke="var(--rule-heavy)" stroke-opacity="0.25" stroke-width="2"/>
+              <line x1="162" y1="136" x2="246" y2="136" stroke="var(--rule-heavy)" stroke-opacity="0.25" stroke-width="2"/>
+
+              <rect x="86" y="114" width="174" height="106" rx="2" fill="var(--plate)" stroke="var(--status-danger)" stroke-width="1.3"/>
+              <text x="173" y="148" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="600" fill="var(--status-danger)">ALL-IN-ONE · 3,000+ LINES</text>
+              <text x="173" y="172" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--ink)">全部專案細節、歷史紀錄</text>
+              <text x="173" y="192" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--ink)">與過時規則一次灌進 Context</text>
+
+              <line x1="30" y1="244" x2="316" y2="244" stroke="var(--rule)"/>
+              <text x="34" y="270" font-size="12" font-weight="600" fill="var(--status-danger)">× 開場消耗大量 Token</text>
+              <text x="34" y="294" font-size="12" font-weight="600" fill="var(--status-danger)">× A 專案舊細節干擾 B 專案</text>
+              <text x="34" y="315" font-size="11.5" fill="var(--ink-muted)">單一專案線動輒 500–600 行</text>
+
+              <!-- Transition Arrow -->
+              <line x1="338" y1="172" x2="404" y2="172" stroke="var(--signal)" stroke-width="2" marker-end="url(#ma2-arr-sig)"/>
+              <text x="373" y="160" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--signal)">重構分層</text>
+
+              <!-- Right Panel: Three-Layer Hub -->
+              <rect x="416" y="16" width="448" height="312" rx="2" fill="var(--plate)" stroke="var(--rule-heavy)" stroke-width="1.5"/>
+              <rect x="416" y="16" width="448" height="34" rx="2" fill="var(--tint)"/>
+              <line x1="416" y1="50" x2="864" y2="50" stroke="var(--rule)"/>
+              <text x="430" y="38" font-family="var(--font-mono)" font-size="11" font-weight="600" fill="var(--signal)">DISPATCH HUB // 只讀最小集合（按需載入）</text>
+
+              <!-- Layer 0 -->
+              <rect x="434" y="62" width="412" height="64" rx="2" fill="var(--tint)" stroke="var(--rule-heavy)" stroke-width="1.5"/>
+              <text x="448" y="82" font-family="var(--font-mono)" font-size="10.5" font-weight="600" fill="var(--signal)">LAYER 0 // AUTO-LOAD</text>
+              <text x="448" y="101" font-size="13.5" font-weight="600" fill="var(--ink)">第 0 層｜總路由表（AGENTS.md）</text>
+              <text x="448" y="118" font-size="11.5" fill="var(--ink-muted)">跨專案地圖 ＋ 硬紅線（進總機自動載入）</text>
+
+              <line x1="640" y1="126" x2="640" y2="152" stroke="var(--signal)" stroke-width="1.5" marker-end="url(#ma2-arr-sig)"/>
+              <text x="652" y="143" font-size="11" font-weight="600" fill="var(--signal)">只讀相關 1–2 張</text>
+
+              <!-- Layer 1 -->
+              <rect x="434" y="156" width="412" height="64" rx="2" fill="var(--plate)" stroke="var(--signal)" stroke-width="1.6"/>
+              <text x="448" y="176" font-family="var(--font-mono)" font-size="10.5" font-weight="600" fill="var(--signal)">LAYER 1 // THIN ENTRY CARDS</text>
+              <text x="448" y="195" font-size="13.5" font-weight="600" fill="var(--ink)">第 1 層｜薄入口卡（handoff/）</text>
+              <text x="448" y="212" font-size="11.5" fill="var(--ink-muted)">每專案 30–60 行（≤ 2k tokens），只放邊界，不抄 README</text>
+
+              <line x1="550" y1="220" x2="550" y2="246" stroke="var(--ink-muted)" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#ma2-arr)"/>
+              <text x="562" y="237" font-size="11" fill="var(--ink-muted)">碰到細項才讀</text>
+
+              <!-- Layer 2 -->
+              <rect x="434" y="250" width="232" height="64" rx="2" fill="var(--plate)" stroke="var(--rule)" stroke-width="1.4"/>
+              <text x="448" y="270" font-family="var(--font-mono)" font-size="10.5" font-weight="600" fill="var(--ink-muted)">LAYER 2 // ON-DEMAND</text>
+              <text x="448" y="289" font-size="13" font-weight="600" fill="var(--ink)">按需參考（reference/）</text>
+              <text x="448" y="306" font-size="11" fill="var(--ink-muted)">歷史決策與深入踩坑紀錄</text>
+
+              <!-- Archive -->
+              <rect x="680" y="250" width="166" height="64" rx="2" fill="var(--tint)" stroke="var(--rule)" stroke-width="1.3" stroke-dasharray="4 3"/>
+              <text x="694" y="270" font-family="var(--font-mono)" font-size="10.5" font-weight="600" fill="var(--ink-muted)">COLD // ARCHIVE</text>
+              <text x="694" y="289" font-size="13" font-weight="600" fill="var(--ink)">封存區（archive/）</text>
+              <text x="694" y="306" font-size="11" fill="var(--ink-muted)">預設不載入、不提案</text>
+            </g>
+          </svg>
         </div>
         <figcaption>圖 2｜記憶集中進總機後很快膨脹，後來拆成三層：開場只讀路由表、跨 repo 關聯與相關的 1–2 張薄卡，避免互相干擾。</figcaption>
       </figure>
@@ -188,10 +364,90 @@ Dispatch/（純路由與跨專案記憶，不含程式碼）
       <figure class="swiss-figure">
         <div class="swiss-fig-top">
           <span><strong>FIG. 03</strong> / DISPATCH BOUNDARY</span>
-          <span>1344 × 756</span>
+          <span>SVG SCHEMATIC</span>
         </div>
         <div class="swiss-figure-scroll" data-keyboard-scroll role="region" aria-label="圖 3，可左右捲動">
-          <img src="assets/fig3-dispatch-dos-donts.jpg" width="1344" height="756" alt="跨 CLI 分層派工決策圖：適合派給外部 Agent 與必須留在主控處理的任務對照" loading="lazy" data-light-plate>
+          <svg viewBox="0 0 880 332" role="img" aria-label="跨 CLI 分層派工決策圖：適合派給外部 Agent 與必須留在主控處理的任務對照，以及三步驟派工與驗收流程">
+            <defs>
+              <marker id="ma3-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--signal)"/>
+              </marker>
+            </defs>
+            <g font-family="var(--font-body)">
+              <!-- Left Column: Delegate -->
+              <rect x="16" y="16" width="414" height="212" rx="2" fill="var(--plate)" stroke="var(--status-success)" stroke-width="1.6"/>
+              <rect x="16" y="16" width="414" height="44" rx="2" fill="var(--status-success-soft)"/>
+              <line x1="16" y1="60" x2="430" y2="60" stroke="var(--status-success)" stroke-opacity="0.35"/>
+              <text x="32" y="34" font-family="var(--font-mono)" font-size="10.5" font-weight="600" fill="var(--status-success)">DELEGATE // EXTERNAL CLI</text>
+              <text x="32" y="52" font-size="14" font-weight="700" fill="var(--ink)">適合派給外部 Agent</text>
+
+              <!-- 4 Delegate Items -->
+              <text x="32" y="88" font-family="var(--font-mono)" font-size="13" font-weight="700" fill="var(--status-success)">✓</text>
+              <text x="52" y="88" font-size="13" font-weight="600" fill="var(--ink)">明確規格的小改動</text>
+              <text x="200" y="88" font-size="11.5" fill="var(--ink-muted)">單一模組或批次機械式修改</text>
+
+              <line x1="32" y1="102" x2="414" y2="102" stroke="var(--rule)"/>
+              <text x="32" y="126" font-family="var(--font-mono)" font-size="13" font-weight="700" fill="var(--status-success)">✓</text>
+              <text x="52" y="126" font-size="13" font-weight="600" fill="var(--ink)">補寫或執行測試</text>
+              <text x="200" y="126" font-size="11.5" fill="var(--ink-muted)">單元測試、回歸驗證</text>
+
+              <line x1="32" y1="140" x2="414" y2="140" stroke="var(--rule)"/>
+              <text x="32" y="164" font-family="var(--font-mono)" font-size="13" font-weight="700" fill="var(--status-success)">✓</text>
+              <text x="52" y="164" font-size="13" font-weight="600" fill="var(--ink)">重現特定 Bug</text>
+              <text x="200" y="164" font-size="11.5" fill="var(--ink-muted)">獨立腳本驗證邊界條件</text>
+
+              <line x1="32" y1="178" x2="414" y2="178" stroke="var(--rule)"/>
+              <text x="32" y="204" font-family="var(--font-mono)" font-size="13" font-weight="700" fill="var(--status-success)">✓</text>
+              <text x="52" y="204" font-size="13" font-weight="600" fill="var(--ink)">跨家族第二意見審查</text>
+              <text x="200" y="204" font-size="11.5" fill="var(--ink-muted)">換不同模型做 Code Review</text>
+
+              <!-- Right Column: Keep in Orchestrator -->
+              <rect x="450" y="16" width="414" height="212" rx="2" fill="var(--plate)" stroke="var(--status-danger)" stroke-width="1.6"/>
+              <rect x="450" y="16" width="414" height="44" rx="2" fill="var(--status-danger-soft)"/>
+              <line x1="450" y1="60" x2="864" y2="60" stroke="var(--status-danger)" stroke-opacity="0.35"/>
+              <text x="466" y="34" font-family="var(--font-mono)" font-size="10.5" font-weight="600" fill="var(--status-danger)">KEEP LOCAL // ORCHESTRATOR ONLY</text>
+              <text x="466" y="52" font-size="14" font-weight="700" fill="var(--ink)">必須留在主控處理</text>
+
+              <!-- 4 Keep-Local Items -->
+              <text x="466" y="88" font-family="var(--font-mono)" font-size="13" font-weight="700" fill="var(--status-danger)">×</text>
+              <text x="486" y="88" font-size="13" font-weight="600" fill="var(--ink)">需求仍模糊的探索</text>
+              <text x="634" y="88" font-size="11.5" fill="var(--ink-muted)">需反覆對話確認方向</text>
+
+              <line x1="466" y1="102" x2="848" y2="102" stroke="var(--rule)"/>
+              <text x="466" y="126" font-family="var(--font-mono)" font-size="13" font-weight="700" fill="var(--status-danger)">×</text>
+              <text x="486" y="126" font-size="13" font-weight="600" fill="var(--ink)">系統架構與權衡決策</text>
+              <text x="634" y="126" font-size="11.5" fill="var(--ink-muted)">跨專案設計與規格取捨</text>
+
+              <line x1="466" y1="140" x2="848" y2="140" stroke="var(--rule)"/>
+              <text x="466" y="164" font-family="var(--font-mono)" font-size="13" font-weight="700" fill="var(--status-danger)">×</text>
+              <text x="486" y="164" font-size="13" font-weight="600" fill="var(--ink)">不可逆操作</text>
+              <text x="634" y="164" font-size="11.5" fill="var(--ink-muted)">刪除、Git Push、部署</text>
+
+              <line x1="466" y1="178" x2="848" y2="178" stroke="var(--rule)"/>
+              <text x="466" y="204" font-family="var(--font-mono)" font-size="13" font-weight="700" fill="var(--status-danger)">×</text>
+              <text x="486" y="204" font-size="13" font-weight="600" fill="var(--ink)">修改系統排程與憑證</text>
+              <text x="634" y="204" font-size="11.5" fill="var(--ink-muted)">launchd、密鑰與權限</text>
+
+              <!-- Bottom 3-Step Execution Protocol -->
+              <rect x="16" y="246" width="848" height="70" rx="2" fill="var(--tint)" stroke="var(--rule-heavy)" stroke-width="1.4"/>
+
+              <rect x="28" y="256" width="256" height="50" rx="2" fill="var(--plate)" stroke="var(--rule)"/>
+              <text x="40" y="275" font-family="var(--font-mono)" font-size="10.5" font-weight="600" fill="var(--signal)">01 / SELF-CONTAINED PROMPT</text>
+              <text x="40" y="294" font-size="12" font-weight="600" fill="var(--ink)">自足指令（附反遞迴聲明）</text>
+
+              <line x1="284" y1="281" x2="308" y2="281" stroke="var(--signal)" stroke-width="1.6" marker-end="url(#ma3-arr)"/>
+
+              <rect x="312" y="256" width="256" height="50" rx="2" fill="var(--plate)" stroke="var(--rule)"/>
+              <text x="324" y="275" font-family="var(--font-mono)" font-size="10.5" font-weight="600" fill="var(--signal)">02 / ISOLATED EXECUTION</text>
+              <text x="324" y="294" font-size="12" font-weight="600" fill="var(--ink)">外部 CLI 獨立執行並回報</text>
+
+              <line x1="568" y1="281" x2="592" y2="281" stroke="var(--signal)" stroke-width="1.6" marker-end="url(#ma3-arr)"/>
+
+              <rect x="596" y="256" width="256" height="50" rx="2" fill="var(--plate)" stroke="var(--signal)" stroke-width="1.5"/>
+              <text x="608" y="275" font-family="var(--font-mono)" font-size="10.5" font-weight="600" fill="var(--signal)">03 / ORCHESTRATOR VERIFY</text>
+              <text x="608" y="294" font-size="12" font-weight="600" fill="var(--ink)">主控看 Diff 與測試驗收</text>
+            </g>
+          </svg>
         </div>
         <figcaption>圖 3｜跨 CLI 派工分流：依任務模糊度與風險切分，派出去做的結果一律由主控驗收。</figcaption>
       </figure>
@@ -234,10 +490,112 @@ Dispatch/（純路由與跨專案記憶，不含程式碼）
       <figure class="swiss-figure">
         <div class="swiss-fig-top">
           <span><strong>FIG. 04</strong> / COUNCIL SANDBOX ISOLATION</span>
-          <span>1344 × 756</span>
+          <span>SVG SCHEMATIC</span>
         </div>
         <div class="swiss-figure-scroll" data-keyboard-scroll role="region" aria-label="圖 4，可左右捲動">
-          <img src="assets/fig4-council-sandbox.jpg" width="1344" height="756" alt="多模型獨立會診 Agent Council 與 OS 級 Sandbox 隔離架構圖" loading="lazy" data-light-plate>
+          <svg viewBox="0 0 880 394" role="img" aria-label="多模型獨立會診 Agent Council 與 OS 級 Sandbox 隔離架構圖：主持人派發中立 prompt，三位成員在各自 APFS 副本與 OS Sandbox 或 Tool Gate 中隔離查證，阻擋憑證與互看答案，最後由主持人交叉裁決">
+            <defs>
+              <marker id="ma4-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--ink)"/>
+              </marker>
+              <marker id="ma4-arr-sig" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--signal)"/>
+              </marker>
+              <marker id="ma4-arr-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--status-success)"/>
+              </marker>
+              <marker id="ma4-arr-err" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--status-danger)"/>
+              </marker>
+            </defs>
+            <g font-family="var(--font-body)">
+              <!-- Top Row: Orchestrator & Original Source -->
+              <rect x="131" y="16" width="360" height="64" rx="2" fill="var(--plate)" stroke="var(--rule-heavy)" stroke-width="1.6"/>
+              <text x="311" y="38" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="600" fill="var(--signal)">ORCHESTRATOR // 主持人</text>
+              <text x="311" y="61" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">平行派發同一份中立 prompt.md</text>
+
+              <rect x="554" y="16" width="310" height="64" rx="2" fill="var(--status-success-soft)" stroke="var(--status-success)" stroke-width="1.5"/>
+              <text x="709" y="38" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="600" fill="var(--status-success)">ORIGINAL REPO // 原始專案目錄</text>
+              <text x="709" y="61" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--ink)">完全不被修改（clonefile 唯讀來源）</text>
+
+              <!-- Fan-out arrows from Orchestrator -->
+              <path d="M 311 80 L 311 102 L 101 102 L 101 126" fill="none" stroke="var(--ink)" stroke-width="1.4" marker-end="url(#ma4-arr)"/>
+              <line x1="311" y1="80" x2="311" y2="126" stroke="var(--ink)" stroke-width="1.4" marker-end="url(#ma4-arr)"/>
+              <path d="M 311 80 L 311 102 L 521 102 L 521 126" fill="none" stroke="var(--ink)" stroke-width="1.4" marker-end="url(#ma4-arr)"/>
+
+              <!-- Clone feed from Original Repo -->
+              <path d="M 709 80 L 709 102 L 558 102 L 558 126" fill="none" stroke="var(--status-success)" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#ma4-arr-ok)"/>
+              <text x="720" y="106" font-family="var(--font-mono)" font-size="10.5" font-weight="600" fill="var(--status-success)">APFS 0.2s · 刪 .env</text>
+
+              <!-- Worker A -->
+              <rect x="16" y="130" width="170" height="156" rx="2" fill="var(--plate)" stroke="var(--rule-heavy)" stroke-width="1.4" stroke-dasharray="5 3"/>
+              <text x="101" y="152" text-anchor="middle" font-family="var(--font-mono)" font-size="10" font-weight="600" fill="var(--status-info)">APFS 副本 ＋ OS SANDBOX</text>
+              <rect x="41" y="168" width="120" height="36" rx="2" fill="var(--tint)" stroke="var(--rule-heavy)" stroke-width="1.3"/>
+              <text x="101" y="191" text-anchor="middle" font-size="13.5" font-weight="700" fill="var(--ink)">模型 A</text>
+              <text x="101" y="228" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" fill="var(--ink-muted)">sandbox-exec Seatbelt</text>
+              <text x="101" y="248" text-anchor="middle" font-size="11.5" fill="var(--ink-body)">可跑 Python / 測試查證</text>
+              <text x="101" y="268" text-anchor="middle" font-size="11" fill="var(--ink-muted)">只寫入自身副本</text>
+
+              <!-- Worker B -->
+              <rect x="226" y="130" width="170" height="156" rx="2" fill="var(--plate)" stroke="var(--rule-heavy)" stroke-width="1.4" stroke-dasharray="5 3"/>
+              <text x="311" y="152" text-anchor="middle" font-family="var(--font-mono)" font-size="10" font-weight="600" fill="var(--status-info)">APFS 副本 ＋ OS SANDBOX</text>
+              <rect x="251" y="168" width="120" height="36" rx="2" fill="var(--tint)" stroke="var(--rule-heavy)" stroke-width="1.3"/>
+              <text x="311" y="191" text-anchor="middle" font-size="13.5" font-weight="700" fill="var(--ink)">模型 B</text>
+              <text x="311" y="228" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" fill="var(--ink-muted)">sandbox-exec Seatbelt</text>
+              <text x="311" y="248" text-anchor="middle" font-size="11.5" fill="var(--ink-body)">可跑 Python / 測試查證</text>
+              <text x="311" y="268" text-anchor="middle" font-size="11" fill="var(--ink-muted)">只寫入自身副本</text>
+
+              <!-- Worker C -->
+              <rect x="436" y="130" width="170" height="156" rx="2" fill="var(--plate)" stroke="var(--signal)" stroke-width="1.6" stroke-dasharray="5 3"/>
+              <text x="521" y="152" text-anchor="middle" font-family="var(--font-mono)" font-size="10" font-weight="600" fill="var(--signal)">APFS 副本 ＋ TOOL GATE</text>
+              <rect x="461" y="168" width="120" height="36" rx="2" fill="var(--signal-soft)" stroke="var(--signal)" stroke-width="1.3"/>
+              <text x="521" y="191" text-anchor="middle" font-size="13.5" font-weight="700" fill="var(--ink)">模型 C</text>
+              <text x="521" y="228" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" fill="var(--ink-muted)">PreToolUse Fail-Closed</text>
+              <text x="521" y="248" text-anchor="middle" font-size="11.5" fill="var(--ink-body)">攔截 BypassSandbox</text>
+              <text x="521" y="268" text-anchor="middle" font-size="11" fill="var(--ink-muted)">realpath 解開 symlink</text>
+
+              <!-- Isolation walls A|B and B|C (rendered in clear 40px gaps) -->
+              <line x1="206" y1="138" x2="206" y2="278" stroke="var(--rule-heavy)" stroke-opacity="0.35" stroke-dasharray="3 3"/>
+              <rect x="189" y="190" width="34" height="34" rx="2" fill="var(--ground)" stroke="var(--rule)"/>
+              <text x="206" y="204" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--ink-muted)">互不見</text>
+              <text x="206" y="218" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--ink-muted)">答案</text>
+
+              <line x1="416" y1="138" x2="416" y2="278" stroke="var(--rule-heavy)" stroke-opacity="0.35" stroke-dasharray="3 3"/>
+              <rect x="399" y="190" width="34" height="34" rx="2" fill="var(--ground)" stroke="var(--rule)"/>
+              <text x="416" y="204" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--ink-muted)">互不見</text>
+              <text x="416" y="218" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--ink-muted)">答案</text>
+
+              <!-- Blocked Arrows -->
+              <line x1="606" y1="208" x2="672" y2="208" stroke="var(--status-danger)" stroke-width="1.5" marker-end="url(#ma4-arr-err)"/>
+              <rect x="628" y="197" width="20" height="20" rx="2" fill="var(--ground)"/>
+              <text x="638" y="211" text-anchor="middle" font-family="var(--font-mono)" font-size="12" font-weight="700" fill="var(--status-danger)">×</text>
+              <text x="642" y="178" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--status-danger)">強制攔截</text>
+              <text x="642" y="192" text-anchor="middle" font-size="10.5" fill="var(--status-danger)">拒絕讀取</text>
+
+              <!-- Execution-Layer Deny Panel -->
+              <rect x="678" y="130" width="186" height="156" rx="2" fill="var(--status-danger-soft)" stroke="var(--status-danger)" stroke-width="1.6"/>
+              <text x="771" y="152" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" font-weight="600" fill="var(--status-danger)">DENY // 執行層強制阻擋</text>
+
+              <rect x="692" y="166" width="158" height="30" rx="2" fill="var(--plate)" stroke="var(--status-danger)" stroke-opacity="0.6"/>
+              <text x="771" y="185" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink)">.env 與專案憑證</text>
+
+              <rect x="692" y="204" width="158" height="30" rx="2" fill="var(--plate)" stroke="var(--status-danger)" stroke-opacity="0.6"/>
+              <text x="771" y="223" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="600" fill="var(--ink)">~/.ssh &amp; Keychain</text>
+
+              <rect x="692" y="242" width="158" height="30" rx="2" fill="var(--plate)" stroke="var(--status-danger)" stroke-opacity="0.6"/>
+              <text x="771" y="261" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink)">其他成員輸出目錄</text>
+
+              <!-- Converge arrows to bottom Synthesis -->
+              <path d="M 101 286 L 101 306 L 311 306 L 311 322" fill="none" stroke="var(--signal)" stroke-width="1.5" marker-end="url(#ma4-arr-sig)"/>
+              <line x1="311" y1="286" x2="311" y2="322" stroke="var(--signal)" stroke-width="1.5" marker-end="url(#ma4-arr-sig)"/>
+              <path d="M 521 286 L 521 306 L 311 306 L 311 322" fill="none" stroke="var(--signal)" stroke-width="1.5" marker-end="url(#ma4-arr-sig)"/>
+
+              <!-- Synthesis Box -->
+              <rect x="111" y="326" width="400" height="52" rx="2" fill="var(--plate)" stroke="var(--signal)" stroke-width="1.6"/>
+              <text x="311" y="346" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" font-weight="600" fill="var(--signal)">SYNTHESIS // CROSS-CHECK &amp; VERIFY</text>
+              <text x="311" y="366" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">主持人交叉比對分歧、實測查證、裁決</text>
+            </g>
+          </svg>
         </div>
         <figcaption>圖 4｜Agent Council exec 模式的隔離方式：APFS 先複製一份刪掉 .env 的工作區，再依 CLI 搭 OS Sandbox 或 Tool Gate。</figcaption>
       </figure>

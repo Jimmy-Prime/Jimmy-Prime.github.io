@@ -10,7 +10,7 @@
 <script>
 (function(){var r=document.documentElement,c;try{c=localStorage.getItem('prime-color-scheme');if(!c){var o=localStorage.getItem('theme');if(o==='light'||o==='dark'){c=o;localStorage.setItem('prime-color-scheme',c);localStorage.removeItem('theme');}}}catch(e){}if(c!=='light'&&c!=='dark')c='auto';r.dataset.colorSchemeChoice=c;r.dataset.colorScheme=c!=='auto'?c:matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';})();
 </script>
-<link rel="stylesheet" href="../assets/prime/prime.css?v=20261225">
+<link rel="stylesheet" href="../assets/prime/prime.css?v=20270101">
 <link rel="stylesheet" href="../assets/prime/reading.css?v=20261217">
 <link rel="icon" href="../assets/prime/favicon.svg?v=20261225" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../assets/prime/apple-touch-icon.png?v=20261225" sizes="180x180">
@@ -112,10 +112,104 @@
       <figure class="swiss-figure">
         <div class="swiss-fig-top">
           <span><strong>FIG. 01</strong> / UNIFIED ENGINE &amp; DECOUPLED STYLES</span>
-          <span>1344 × 756</span>
+          <span>SVG SCHEMATIC</span>
         </div>
         <div class="swiss-figure-scroll" data-keyboard-scroll role="region" aria-label="圖 1，可左右捲動">
-          <img src="assets/fig1-pipeline-architecture.jpg" width="1344" height="756" alt="Montage Skill 架構圖：研究素材與音樂工程匯入單一來源 EDL，驅動統一算圖混音引擎與自動化 QA 閘門" loading="lazy" data-light-plate>
+          <svg viewBox="0 0 880 354" role="img" aria-label="Montage Skill 架構圖：研究素材與音樂工程匯入單一來源 EDL，搭配可插拔 Overlay 風格模組，驅動統一算圖混音引擎與自動化 QA 閘門">
+            <defs>
+              <marker id="mp1-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--ink)"/>
+              </marker>
+              <marker id="mp1-arr-sig" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--signal)"/>
+              </marker>
+            </defs>
+            <g font-family="var(--font-body)">
+              <!-- Col 1: Inputs (01 & 02) -->
+              <rect x="16" y="18" width="196" height="98" rx="2" fill="var(--plate)" stroke="var(--rule-heavy)" stroke-width="1.5"/>
+              <text x="28" y="39" font-family="var(--font-mono)" font-size="10.5" font-weight="600" fill="var(--signal)">01 / RESEARCH &amp; ASSETS</text>
+              <text x="28" y="60" font-size="13.5" font-weight="700" fill="var(--ink)">研究與素材</text>
+              <text x="28" y="81" font-size="11.5" fill="var(--ink-muted)">平行 Subagent · fxtwitter</text>
+              <text x="28" y="99" font-size="11.5" fill="var(--ink-muted)">yt-dlp · Demucs 分離人聲</text>
+
+              <rect x="16" y="132" width="196" height="98" rx="2" fill="var(--plate)" stroke="var(--rule-heavy)" stroke-width="1.5"/>
+              <text x="28" y="153" font-family="var(--font-mono)" font-size="10.5" font-weight="600" fill="var(--signal)">02 / MUSICLIB</text>
+              <text x="28" y="174" font-size="13.5" font-weight="700" fill="var(--ink)">音樂工程（musiclib）</text>
+              <text x="28" y="195" font-size="11.5" fill="var(--ink-muted)">dynamics · gridfit 擬合 BPM</text>
+              <text x="28" y="213" font-size="11.5" fill="var(--ink-muted)">輸出 edit.json 拍點 Marker</text>
+
+              <!-- Arrows 01 & 02 -> 03 -->
+              <path d="M 212 67 L 226 67 L 226 106 L 238 106" fill="none" stroke="var(--ink)" stroke-width="1.4" marker-end="url(#mp1-arr)"/>
+              <path d="M 212 181 L 226 181 L 226 142 L 238 142" fill="none" stroke="var(--ink)" stroke-width="1.4" marker-end="url(#mp1-arr)"/>
+
+              <!-- Col 2: Single-Source EDL -->
+              <rect x="242" y="18" width="188" height="212" rx="2" fill="var(--plate)" stroke="var(--signal)" stroke-width="1.6"/>
+              <rect x="242" y="18" width="188" height="52" rx="2" fill="var(--signal-soft)"/>
+              <line x1="242" y1="70" x2="430" y2="70" stroke="var(--signal)" stroke-opacity="0.4"/>
+              <text x="256" y="39" font-family="var(--font-mono)" font-size="10.5" font-weight="600" fill="var(--signal)">03 / SINGLE-SOURCE EDL</text>
+              <text x="256" y="59" font-size="13.5" font-weight="700" fill="var(--ink)">make_edl.py</text>
+
+              <rect x="256" y="86" width="160" height="38" rx="2" fill="var(--tint)" stroke="var(--rule)"/>
+              <text x="336" y="109" text-anchor="middle" font-family="var(--font-mono)" font-size="11.5" font-weight="600" fill="var(--ink)">edl_16x9.json (橫式)</text>
+
+              <rect x="256" y="134" width="160" height="38" rx="2" fill="var(--tint)" stroke="var(--rule)"/>
+              <text x="336" y="157" text-anchor="middle" font-family="var(--font-mono)" font-size="11.5" font-weight="600" fill="var(--ink)">edl_9x16.json (直式)</text>
+
+              <text x="336" y="196" text-anchor="middle" font-size="11" fill="var(--ink-muted)">依 Marker 排分鏡</text>
+              <text x="336" y="213" text-anchor="middle" font-size="11" fill="var(--ink-muted)">不寫死時間秒數</text>
+
+              <!-- Dashed link to Pluggable Overlays -->
+              <line x1="336" y1="230" x2="336" y2="262" stroke="var(--status-info)" stroke-width="1.4" stroke-dasharray="4 3"/>
+              <rect x="242" y="262" width="188" height="74" rx="2" fill="var(--status-info-soft)" stroke="var(--status-info)" stroke-width="1.4" stroke-dasharray="4 3"/>
+              <text x="256" y="282" font-family="var(--font-mono)" font-size="10.5" font-weight="600" fill="var(--status-info)">PLUGGABLE OVERLAYS</text>
+              <text x="256" y="302" font-size="13" font-weight="600" fill="var(--ink)">可插拔風格模組</text>
+              <text x="256" y="321" font-size="10.5" fill="var(--ink-muted)">紀錄片·迷因·貼文·陰謀牆·圖表</text>
+
+              <!-- Arrow 03 -> 04 -->
+              <line x1="430" y1="124" x2="456" y2="124" stroke="var(--ink)" stroke-width="1.4" marker-end="url(#mp1-arr)"/>
+
+              <!-- Col 3: Unified Engine -->
+              <rect x="460" y="18" width="196" height="212" rx="2" fill="var(--plate)" stroke="var(--rule-heavy)" stroke-width="1.5" stroke-dasharray="5 3"/>
+              <text x="474" y="39" font-family="var(--font-mono)" font-size="10.5" font-weight="600" fill="var(--signal)">04 / CORE ENGINE</text>
+              <text x="474" y="60" font-size="13.5" font-weight="700" fill="var(--ink)">統一算圖與混音引擎</text>
+
+              <rect x="474" y="76" width="168" height="66" rx="2" fill="var(--tint)" stroke="var(--rule)"/>
+              <text x="486" y="96" font-family="var(--font-mono)" font-size="11.5" font-weight="600" fill="var(--ink)">render.py 兩階段算圖</text>
+              <text x="486" y="114" font-size="11" fill="var(--ink-muted)">FFmpeg Hash 快取</text>
+              <text x="486" y="130" font-size="11" fill="var(--ink-muted)">＋ Python Compositor</text>
+
+              <rect x="474" y="152" width="168" height="66" rx="2" fill="var(--tint)" stroke="var(--rule)"/>
+              <text x="486" y="172" font-family="var(--font-mono)" font-size="11.5" font-weight="600" fill="var(--ink)">mix_audio.py + sfx.py</text>
+              <text x="486" y="190" font-size="11" fill="var(--ink-muted)">人聲壓低 Ducking</text>
+              <text x="486" y="206" font-size="11" fill="var(--ink-muted)">＋ 30+ 自合成音效</text>
+
+              <!-- Arrow 04 -> 05 -->
+              <line x1="656" y1="124" x2="682" y2="124" stroke="var(--signal)" stroke-width="1.6" marker-end="url(#mp1-arr-sig)"/>
+
+              <!-- Col 4: Automated QA Gate -->
+              <rect x="686" y="18" width="178" height="212" rx="2" fill="var(--status-warning-soft)" stroke="var(--status-warning)" stroke-width="1.6"/>
+              <text x="700" y="39" font-family="var(--font-mono)" font-size="10.5" font-weight="600" fill="var(--status-warning)">05 / AUTO QA GATE</text>
+              <text x="700" y="60" font-size="13.5" font-weight="700" fill="var(--ink)">自動化 QA 閘門</text>
+
+              <rect x="700" y="74" width="150" height="30" rx="2" fill="var(--plate)" stroke="var(--status-warning)" stroke-opacity="0.65"/>
+              <text x="775" y="93" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink)">edges.py 邊緣顯微鏡</text>
+
+              <rect x="700" y="112" width="150" height="30" rx="2" fill="var(--plate)" stroke="var(--status-warning)" stroke-opacity="0.65"/>
+              <text x="775" y="131" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink)">check_order.py 時間序</text>
+
+              <rect x="700" y="150" width="150" height="30" rx="2" fill="var(--plate)" stroke="var(--status-warning)" stroke-opacity="0.65"/>
+              <text x="775" y="169" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink)">voicefit.py 尾音保護</text>
+
+              <rect x="700" y="188" width="150" height="30" rx="2" fill="var(--plate)" stroke="var(--status-warning)" stroke-opacity="0.65"/>
+              <text x="775" y="207" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="600" fill="var(--ink)">mixcheck + loudnorm</text>
+
+              <!-- Bottom Decoupling Summary Strip -->
+              <rect x="460" y="262" width="404" height="74" rx="2" fill="var(--plate)" stroke="var(--rule)"/>
+              <text x="474" y="282" font-family="var(--font-mono)" font-size="10.5" font-weight="600" fill="var(--signal)">DECOUPLING BENEFIT // 解耦效益</text>
+              <text x="474" y="303" font-size="11.5" fill="var(--ink-body)">• 換整首配樂只需對齊舊 Marker，畫面像素比對 PSNR = inf</text>
+              <text x="474" y="322" font-size="11.5" fill="var(--ink-body)">• 改單一鏡頭靠參數 Hash 快取，局部重算僅需數秒</text>
+            </g>
+          </svg>
         </div>
         <figcaption>圖 1｜Montage Skill 的四段管線：一份 EDL 同時產 16:9 和 9:16，視覺風格拆到 Overlay 模組，最後過四個自動檢查腳本。</figcaption>
       </figure>
@@ -249,10 +343,130 @@
       <figure class="swiss-figure">
         <div class="swiss-fig-top">
           <span><strong>FIG. 02</strong> / GEMINI PACING BENCHMARK</span>
-          <span>1344 × 756</span>
+          <span>7-STAGE TENSION ARC</span>
         </div>
         <div class="swiss-figure-scroll" data-keyboard-scroll role="region" aria-label="圖 2，可左右捲動">
-          <img src="assets/fig2-gemini-pacing-arc.jpg" width="1344" height="756" alt="Gemini 節奏基準張力曲線圖：從前奏、Freeze 與 Tape Stop、Varispeed 下沉、3 秒谷底死寂、蓄力與靜音氣口、滿載 Drop 到片名硬停與 4 秒彩蛋" loading="lazy" data-light-plate>
+          <svg viewBox="0 0 880 374" role="img" aria-label="Gemini 節奏基準張力曲線圖：從前奏、Freeze 與 Tape Stop、Varispeed 下沉、3 秒谷底死寂、蓄力與靜音氣口、滿載 Drop 到片名硬停與 4 秒彩蛋">
+            <defs>
+              <marker id="mp2-axis" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--ink-muted)"/>
+              </marker>
+            </defs>
+            <g font-family="var(--font-body)">
+              <!-- Subtitle strip -->
+              <text x="456" y="26" text-anchor="middle" font-size="12" fill="var(--ink-muted)">每 2.4–3.4 秒一個節拍 · 貫穿全幕的進度 HUD（失望 #N → 連發 #N）</text>
+              <line x1="64" y1="38" x2="848" y2="38" stroke="var(--rule)"/>
+
+              <!-- Horizontal energy grid lines (y=84 高, y=160 中, y=236 低, baseline y=288) -->
+              <line x1="64" y1="84" x2="848" y2="84" stroke="var(--rule)" stroke-dasharray="3 3"/>
+              <line x1="64" y1="160" x2="848" y2="160" stroke="var(--rule)" stroke-dasharray="3 3"/>
+              <line x1="64" y1="236" x2="848" y2="236" stroke="var(--rule)" stroke-dasharray="3 3"/>
+
+              <!-- Vertical stage boundaries (7 stages x 112px: 64, 176, 288, 400, 512, 624, 736, 848) -->
+              <line x1="176" y1="54" x2="176" y2="288" stroke="var(--rule)" stroke-dasharray="3 3"/>
+              <line x1="288" y1="54" x2="288" y2="288" stroke="var(--rule)" stroke-dasharray="3 3"/>
+              <line x1="400" y1="54" x2="400" y2="288" stroke="var(--rule)" stroke-dasharray="3 3"/>
+              <line x1="512" y1="54" x2="512" y2="288" stroke="var(--rule)" stroke-dasharray="3 3"/>
+              <line x1="624" y1="54" x2="624" y2="288" stroke="var(--rule)" stroke-dasharray="3 3"/>
+              <line x1="736" y1="54" x2="736" y2="288" stroke="var(--rule)" stroke-dasharray="3 3"/>
+
+              <!-- Shaded Energy Areas -->
+              <!-- Stage 1 + 2a: Intro -> Freeze -->
+              <path d="M 64 288 L 64 160 L 232 160 L 232 288 Z" fill="var(--status-info-soft)"/>
+              <!-- Stage 2b + 3: Tape Stop + Varispeed Decline -->
+              <path d="M 232 288 L 232 204 C 296 204, 336 256, 400 260 L 400 288 Z" fill="var(--status-info-soft)" opacity="0.65"/>
+              <!-- Stage 4: ~3s Silence Floor -->
+              <rect x="400" y="260" width="112" height="28" fill="var(--tint)"/>
+              <!-- Stage 5: Build up to hole() -->
+              <path d="M 512 288 L 512 260 C 556 260, 586 196, 606 128 L 606 288 Z" fill="var(--status-success-soft)"/>
+              <!-- Stage 6: Full Drop -->
+              <path d="M 624 288 L 624 106 C 632 80, 646 76, 666 76 L 732 76 L 736 288 Z" fill="var(--status-warning-soft)"/>
+              <!-- Stage 7: 4s Stinger Bump -->
+              <path d="M 784 288 C 798 288, 804 260, 816 260 C 828 260, 834 288, 846 288 Z" fill="var(--status-info-soft)"/>
+
+              <!-- Tension Curve Strokes -->
+              <!-- Stage 1 + 2a solid -->
+              <path d="M 64 160 L 232 160 L 232 204" fill="none" stroke="var(--status-info)" stroke-width="2.6"/>
+              <!-- Stage 2b + 3 dashed varispeed decline -->
+              <path d="M 232 204 C 296 204, 336 256, 400 260" fill="none" stroke="var(--status-info)" stroke-width="2.4" stroke-dasharray="6 4"/>
+              <!-- Stage 4 flat floor -->
+              <line x1="400" y1="260" x2="512" y2="260" stroke="var(--ink-muted)" stroke-width="2.2"/>
+              <!-- Stage 5 build curve -->
+              <path d="M 512 260 C 556 260, 586 196, 606 128" fill="none" stroke="var(--status-success)" stroke-width="2.6"/>
+              <!-- Stage 6 explosive drop + hard stop -->
+              <path d="M 624 288 L 624 106 C 632 80, 646 76, 666 76 L 732 76 L 736 288" fill="none" stroke="var(--status-warning)" stroke-width="2.8"/>
+              <!-- Stage 7 silent line + 4s egg -->
+              <path d="M 736 288 L 784 288 C 798 288, 804 260, 816 260 C 828 260, 834 288, 846 288" fill="none" stroke="var(--status-info)" stroke-width="2.2"/>
+
+              <!-- Axes -->
+              <line x1="64" y1="288" x2="64" y2="50" stroke="var(--ink-muted)" stroke-width="1.4" marker-end="url(#mp2-axis)"/>
+              <line x1="64" y1="288" x2="858" y2="288" stroke="var(--ink-muted)" stroke-width="1.4" marker-end="url(#mp2-axis)"/>
+
+              <!-- Y-axis ticks & title -->
+              <text x="54" y="88" text-anchor="end" font-size="11.5" fill="var(--ink-muted)">高</text>
+              <text x="54" y="164" text-anchor="end" font-size="11.5" fill="var(--ink-muted)">中</text>
+              <text x="54" y="240" text-anchor="end" font-size="11.5" fill="var(--ink-muted)">低</text>
+              <text x="24" y="170" text-anchor="middle" font-size="11" fill="var(--ink-muted)" transform="rotate(-90 24 170)">音樂能量與張力</text>
+              <text x="848" y="304" text-anchor="end" font-size="10.5" fill="var(--ink-muted)">時間軸 / 敘事階段</text>
+
+              <!-- Callout Annotations -->
+              <!-- Freeze dot + badge -->
+              <circle cx="232" cy="160" r="5" fill="var(--status-warning)" stroke="var(--plate)" stroke-width="1.5"/>
+              <rect x="196" y="122" width="72" height="24" rx="2" fill="var(--status-warning-soft)" stroke="var(--status-warning)"/>
+              <text x="232" y="138" text-anchor="middle" font-size="11" font-weight="600" fill="var(--status-warning)">定格轉折</text>
+
+              <!-- Varispeed note -->
+              <circle cx="326" cy="233" r="3.5" fill="var(--status-info)"/>
+              <text x="344" y="176" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="600" fill="var(--ink)">Varispeed</text>
+              <text x="344" y="192" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" fill="var(--ink-muted)">0.85× → 0.55×</text>
+              <text x="344" y="208" text-anchor="middle" font-size="11" fill="var(--ink-muted)">低通濾波變悶</text>
+
+              <!-- Silence floor note -->
+              <text x="456" y="232" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink)">只留心跳聲＋</text>
+              <text x="456" y="248" text-anchor="middle" font-size="11.5" fill="var(--ink-muted)">關鍵原音</text>
+
+              <!-- hole() breath callout -->
+              <circle cx="614" cy="118" r="4" fill="var(--status-warning)"/>
+              <line x1="600" y1="106" x2="611" y2="115" stroke="var(--status-warning)" stroke-width="1.2"/>
+              <text x="588" y="88" text-anchor="end" font-family="var(--font-mono)" font-size="11" font-weight="600" fill="var(--status-warning)">0.2–0.3s hole()</text>
+              <text x="588" y="104" text-anchor="end" font-size="11" font-weight="600" fill="var(--status-warning)">靜音氣口</text>
+
+              <!-- Drop box callout -->
+              <text x="680" y="116" text-anchor="middle" font-family="var(--font-mono)" font-size="11.5" font-weight="600" fill="var(--ink)">≥ 10 dB 落差</text>
+              <text x="680" y="134" text-anchor="middle" font-size="11" fill="var(--ink-body)">結尾加速堆疊</text>
+
+              <!-- Hard stop callout -->
+              <circle cx="736" cy="176" r="4" fill="var(--status-warning)"/>
+              <line x1="740" y1="176" x2="758" y2="176" stroke="var(--status-warning)" stroke-width="1.2"/>
+              <text x="764" y="172" font-family="var(--font-mono)" font-size="11" font-weight="600" fill="var(--status-warning)">Hard Stop</text>
+              <text x="764" y="188" font-size="11" font-weight="600" fill="var(--status-warning)">片名硬停</text>
+
+              <!-- 4s Egg -->
+              <text x="816" y="248" text-anchor="middle" font-size="11" font-weight="600" fill="var(--status-info)">4s 彩蛋</text>
+
+              <!-- Bottom 7 Stage Labels -->
+              <text x="120" y="330" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">1. 前奏</text>
+              <text x="120" y="348" text-anchor="middle" font-family="var(--font-mono)" font-size="11" fill="var(--ink-muted)">Intro</text>
+
+              <text x="232" y="330" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">2. Freeze +</text>
+              <text x="232" y="348" text-anchor="middle" font-family="var(--font-mono)" font-size="11" fill="var(--ink-muted)">Tape Stop</text>
+
+              <text x="344" y="330" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">3. 低谷下沉</text>
+              <text x="344" y="348" text-anchor="middle" font-family="var(--font-mono)" font-size="11" fill="var(--ink-muted)">Decline</text>
+
+              <text x="456" y="330" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">4. 谷底死寂</text>
+              <text x="456" y="348" text-anchor="middle" font-family="var(--font-mono)" font-size="11" fill="var(--ink-muted)">~3s</text>
+
+              <text x="568" y="330" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">5. 蓄力</text>
+              <text x="568" y="348" text-anchor="middle" font-size="11" fill="var(--ink-muted)">Build + 氣口</text>
+
+              <text x="680" y="330" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">6. 滿載</text>
+              <text x="680" y="348" text-anchor="middle" font-size="11" fill="var(--ink-muted)">Drop 爆點</text>
+
+              <text x="792" y="330" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">7. 片名硬停</text>
+              <text x="792" y="348" text-anchor="middle" font-size="11" fill="var(--ink-muted)">+ 彩蛋</text>
+            </g>
+          </svg>
         </div>
         <figcaption>圖 2｜Gemini 節奏基準：每 2.4–3.4 秒一個節拍，配角落的進度 HUD，把配樂彎成七段起伏。</figcaption>
       </figure>
@@ -280,10 +494,68 @@
       <figure class="swiss-figure">
         <div class="swiss-fig-top">
           <span><strong>FIG. 03</strong> / CODE-LEVEL QA GUARDRAILS</span>
-          <span>1344 × 756</span>
+          <span>SVG SCHEMATIC</span>
         </div>
         <div class="swiss-figure-scroll" data-keyboard-scroll role="region" aria-label="圖 3，可左右捲動">
-          <img src="assets/fig3-qa-guardrails.jpg" width="1344" height="756" alt="四大 AI 媒體製作盲區與程式碼級自動護欄對照圖：尾音截斷對應 voicefit、邊緣殘影對應 edges、授權紅線對應 license.json、時間倒置對應 check_order" loading="lazy" data-light-plate>
+          <svg viewBox="0 0 880 374" role="img" aria-label="四大 AI 媒體製作盲區與程式碼級自動護欄對照圖：尾音截斷對應 voicefit、邊緣殘影對應 edges、授權紅線對應 license.json、時間倒置對應 check_order">
+            <defs>
+              <marker id="mp3-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--signal)"/>
+              </marker>
+            </defs>
+            <g font-family="var(--font-body)">
+              <!-- Column Headers -->
+              <rect x="16" y="16" width="394" height="36" rx="2" fill="var(--status-danger-soft)" stroke="var(--status-danger)" stroke-width="1.4"/>
+              <text x="32" y="39" font-family="var(--font-mono)" font-size="11" font-weight="600" fill="var(--status-danger)">BLIND SPOTS // AI 媒體製作盲區（踩坑實例）</text>
+
+              <rect x="470" y="16" width="394" height="36" rx="2" fill="var(--status-info-soft)" stroke="var(--status-info)" stroke-width="1.4"/>
+              <text x="486" y="39" font-family="var(--font-mono)" font-size="11" font-weight="600" fill="var(--status-info)">CODE GUARDRAILS // 程式碼級自動護欄（必過檢查）</text>
+
+              <!-- Row 1: Voice tail -->
+              <rect x="16" y="68" width="394" height="62" rx="2" fill="var(--plate)" stroke="var(--status-danger)" stroke-opacity="0.65" stroke-width="1.4"/>
+              <text x="32" y="92" font-size="13.5" font-weight="700" fill="var(--ink)">聽不見尾音被截斷</text>
+              <text x="32" y="114" font-size="12" fill="var(--ink-muted)">快語速 Whisper segment.end 早截 0.1–0.25s</text>
+
+              <line x1="416" y1="99" x2="462" y2="99" stroke="var(--signal)" stroke-width="1.8" marker-end="url(#mp3-arr)"/>
+
+              <rect x="470" y="68" width="394" height="62" rx="2" fill="var(--plate)" stroke="var(--status-info)" stroke-opacity="0.7" stroke-width="1.4"/>
+              <text x="486" y="92" font-size="13.5" font-weight="700" fill="var(--ink)">voicefit.py 波形尾音保護</text>
+              <text x="486" y="114" font-size="12" fill="var(--ink-muted)">250–3800 Hz 帶通能量偵測，找 ≥ 70 ms 真低谷</text>
+
+              <!-- Row 2: Edge artifacts -->
+              <rect x="16" y="144" width="394" height="62" rx="2" fill="var(--plate)" stroke="var(--status-danger)" stroke-opacity="0.65" stroke-width="1.4"/>
+              <text x="32" y="168" font-size="13.5" font-weight="700" fill="var(--ink)">看不見縮圖邊緣殘影</text>
+              <text x="32" y="190" font-size="12" fill="var(--ink-muted)">新聞跑馬燈與燒入字幕露出 5px</text>
+
+              <line x1="416" y1="175" x2="462" y2="175" stroke="var(--signal)" stroke-width="1.8" marker-end="url(#mp3-arr)"/>
+
+              <rect x="470" y="144" width="394" height="62" rx="2" fill="var(--plate)" stroke="var(--status-info)" stroke-opacity="0.7" stroke-width="1.4"/>
+              <text x="486" y="168" font-size="13.5" font-weight="700" fill="var(--ink)">edges.py 邊緣顯微鏡</text>
+              <text x="486" y="190" font-size="12" fill="var(--ink-muted)">擷取每鏡頭頂部 12% ＋ 底部 22% 紅底長條圖</text>
+
+              <!-- Row 3: License redlines -->
+              <rect x="16" y="220" width="394" height="62" rx="2" fill="var(--plate)" stroke="var(--status-danger)" stroke-opacity="0.65" stroke-width="1.4"/>
+              <text x="32" y="244" font-size="13.5" font-weight="700" fill="var(--ink)">誤踩音樂授權紅線</text>
+              <text x="32" y="266" font-size="12" fill="var(--ink-muted)">NCS 禁止變速改作，CC ND 禁止配影片</text>
+
+              <line x1="416" y1="251" x2="462" y2="251" stroke="var(--signal)" stroke-width="1.8" marker-end="url(#mp3-arr)"/>
+
+              <rect x="470" y="220" width="394" height="62" rx="2" fill="var(--plate)" stroke="var(--status-info)" stroke-opacity="0.7" stroke-width="1.4"/>
+              <text x="486" y="244" font-size="13.5" font-weight="700" fill="var(--ink)">license.json 程式鎖死</text>
+              <text x="486" y="266" font-size="12" fill="var(--ink-muted)">cut-only 曲目呼叫變速／濾波直接中止</text>
+
+              <!-- Row 4: Timeline & post verification -->
+              <rect x="16" y="296" width="394" height="62" rx="2" fill="var(--plate)" stroke="var(--status-danger)" stroke-opacity="0.65" stroke-width="1.4"/>
+              <text x="32" y="320" font-size="13.5" font-weight="700" fill="var(--ink)">鏡頭時間倒置／貼文失真</text>
+              <text x="32" y="342" font-size="12" fill="var(--ink-muted)">登頂前畫面誤剪在登頂後，憑記憶轉述原文</text>
+
+              <line x1="416" y1="327" x2="462" y2="327" stroke="var(--signal)" stroke-width="1.8" marker-end="url(#mp3-arr)"/>
+
+              <rect x="470" y="296" width="394" height="62" rx="2" fill="var(--plate)" stroke="var(--status-info)" stroke-opacity="0.7" stroke-width="1.4"/>
+              <text x="486" y="320" font-size="13.5" font-weight="700" fill="var(--ink)">check_order.py + fxtwitter 鎖死</text>
+              <text x="486" y="342" font-size="12" fill="var(--ink-muted)">強制時間序檢查，逐字驗證 API 原文</text>
+            </g>
+          </svg>
         </div>
         <figcaption>圖 3｜四個最常踩到的盲區與對應的自動檢查腳本：尾音、邊緣殘影、音樂授權、時間順序。</figcaption>
       </figure>
